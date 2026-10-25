@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="130dp"
+    android:viewportWidth="400"
+    android:viewportHeight="260">
+    <path
+        android:fillColor="#EEB2D5"
+        android:pathData="M0,0h400v260H0z"/>
+    <!-- Bowl -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M200,130m-80,0a80,80 0 1,0 160,0a80,80 0 1,0 -160,0"/>
+    <path
+        android:fillColor="#A61E4D"
+        android:pathData="M200,130m-65,0a65,65 0 1,0 130,0a65,65 0 1,0 -130,0"/>
+    <!-- Berry topping -->
+    <path
+        android:fillColor="#F783AC"
+        android:pathData="M170,120m-15,0a15,15 0 1,0 30,0a15,15 0 1,0 -30,0 M220,135m-18,0a18,18 0 1,0 36,0a18,18 0 1,0 -36,0"/>
+</vector>

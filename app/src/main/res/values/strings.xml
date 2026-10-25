@@ -1,0 +1,138 @@
+<resources>
+    <string name="app_name">Cooking Recipe UI</string>
+    <string name="onboarding_title">Let\'s cook something amazing!</string>
+    <string name="onboarding_subtitle">Cook fresh meals every day and enjoy healthy, delicious living</string>
+    <string name="btn_lets_cooking">Let\'s Cooking 🍲</string>
+
+    <string name="home_greeting_m">Good afternoon,</string>
+    <string name="home_username">Melissa Carter</string>
+    <string name="home_title_question">What\'s cooking today?</string>
+    <string name="search_hint_cook">Let\'s Cook something...</string>
+
+    <string name="cat_western">Western</string>
+    <string name="cat_dessert">Dessert</string>
+    <string name="cat_pizza">Pizza</string>
+    <string name="cat_burger">Burger</string>
+    <string name="cat_coffee">Coffee</string>
+
+    <string name="section_popular_lunch">Popular Lunch</string>
+    <string name="btn_lets_cook">Let\'s cook</string>
+
+    <string name="home_greeting">Hello, Alex 👋</string>
+    <string name="home_subtitle">What do you want to cook today?</string>
+    <string name="search_hint">Search any recipe...</string>
+    <string name="banner_title">Cook the best recipe at home</string>
+    <string name="banner_subtitle">Over 500+ easy recipes for you</string>
+    <string name="banner_btn">Explore Now</string>
+    <string name="category_all">All</string>
+    <string name="category_breakfast">Breakfast</string>
+    <string name="category_lunch">Lunch</string>
+    <string name="category_dinner">Dinner</string>
+
+    <string name="recipe1_title">Pan-Seared Salmon with Garlic Butter Vegetables &amp; Rice</string>
+    <string name="recipe1_category">Western</string>
+    <string name="recipe1_stats">25–30 min  •  ⭐ 4.8</string>
+    <string name="recipe1_short_desc">Fresh salmon served over a vibrant, crisp garden salad.</string>
+
+    <string name="recipe2_title">Creamy Tomato Basil Pasta</string>
+    <string name="recipe2_category">Italian</string>
+    <string name="recipe2_stats">20 min  •  ⭐ 4.6</string>
+
+    <string name="recipe3_title">Berry Crunch Smoothie Bowl</string>
+    <string name="recipe3_category">Dessert</string>
+    <string name="recipe3_stats">10 min  •  ⭐ 4.9</string>
+
+    <string name="category_healthy_dinner">HEALTHY DINNER</string>
+    <string name="recipe_title">Pan-Seared Salmon with Garlic Butter Vegetables &amp; Rice</string>
+    <string name="author_name">Dianne Russell</string>
+    <string name="author_role">Chef</string>
+    <string name="time_val">25–30 min</string>
+    <string name="time_label">Cooking Time</string>
+    <string name="calories_val">Western</string>
+    <string name="calories_label">Food Category</string>
+    <string name="rating_val">4.8</string>
+    <string name="rating_label">Rating</string>
+    <string name="section_description">Description</string>
+    <string name="recipe_description">A perfectly pan-seared salmon fillet served over a bed of fluffy rice, paired with fresh broccoli, asparagus, and cherry tomatoes in a rich garlic butter glaze.</string>
+    <string name="section_ingredients">Ingredients</string>
+    <string name="serving_count">1 Serving v</string>
+    <string name="ingredient_1">Salmon fillet (200g)</string>
+    <string name="ingredient_2">Cooked white rice (or risotto-style rice)</string>
+    <string name="ingredient_3">Broccoli florets &amp; fresh asparagus</string>
+    <string name="ingredient_4">Cherry tomatoes &amp; garlic butter glaze</string>
+    <string name="section_instructions">Step-by-Step Instructions</string>
+    <string name="step_1">1. Season salmon fillet with salt, pepper, and garlic butter.</string>
+    <string name="step_2">2. Pan-sear salmon on medium heat until golden and crispy.</string>
+    <string name="step_3">3. Sauté broccoli, asparagus, and cherry tomatoes in garlic butter.</string>
+    <string name="step_4">4. Serve over warm fluffy white rice and enjoy!</string>
+    <string name="btn_watch_video">Watch Video ▶</string>
+    <string name="desc_recipe_image">Recipe Image</string>
+    <string name="desc_back">Back</string>
+    <string name="desc_favorite">Favorite</string>
+    <string name="desc_timer">Timer Icon</string>
+    <string name="desc_calories">Calories Icon</string>
+    <string name="desc_rating">Rating Icon</string>
+    <string name="desc_notification">Notification Bell</string>
+    <string name="desc_search">Search Icon</string>
+    <string name="desc_filter">Filter Icon</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_saved">Saved</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Saved Screen Strings -->
+    <string name="saved_title">Saved Recipes ❤️</string>
+    <string name="saved_subtitle">Your favorite collected dishes</string>
+
+    <!-- Profile Screen Strings -->
+    <string name="profile_title">User Profile</string>
+    <string name="profile_name">Melissa Carter</string>
+    <string name="profile_email">melissa.carter@example.com</string>
+    <string name="profile_bio">Home Chef &amp; Food Explorer 🍳</string>
+    <string name="stat_saved_count">12</string>
+    <string name="stat_saved_label">Saved</string>
+    <string name="stat_cooked_count">48</string>
+    <string name="stat_cooked_label">Cooked</string>
+    <string name="stat_streak_count">7 Days</string>
+    <string name="stat_streak_label">Streak</string>
+    <string name="btn_login">Log In</string>
+    <string name="btn_signup">Sign Up / Register</string>
+    <string name="account_options">Account Settings</string>
+
+    <!-- Auth Strings -->
+    <string name="login_title">Welcome Back 👋</string>
+    <string name="login_subtitle">Log in to save and sync your favorite recipes</string>
+    <string name="label_email">Email Address</string>
+    <string name="hint_email">enter your email...</string>
+    <string name="label_password">Password</string>
+    <string name="hint_password">enter your password...</string>
+    <string name="prompt_register">Don\'t have an account? Register Here</string>
+
+    <string name="register_title">Create Account ✨</string>
+    <string name="register_subtitle">Join our community of passionate home chefs</string>
+    <string name="label_fullname">Full Name</string>
+    <string name="hint_fullname">enter your full name...</string>
+    <string name="label_confirm_password">Confirm Password</string>
+    <string name="hint_confirm_password">re-enter your password...</string>
+    <string name="btn_register_submit">Register Account</string>
+    <string name="prompt_login">Already have an account? Log In</string>
+
+    <!-- Add Menu / Add Recipe Strings -->
+    <string name="add_menu_title">Add New Recipe 🍳</string>
+    <string name="add_menu_subtitle">Create and save your custom cooking menu</string>
+    <string name="label_menu_title">Recipe / Menu Title</string>
+    <string name="hint_menu_title">e.g. Avocado Toast Deluxe</string>
+    <string name="label_menu_category">Category</string>
+    <string name="hint_menu_category">e.g. BREAKFAST / LUNCH / DINNER</string>
+    <string name="label_menu_time">Prep Time</string>
+    <string name="hint_menu_time">e.g. 15 Mins</string>
+    <string name="label_menu_calories">Calories</string>
+    <string name="hint_menu_calories">e.g. 320 kcal</string>
+    <string name="label_menu_description">Description</string>
+    <string name="hint_menu_description">e.g. Delicious toasted bread with smashed avocado...</string>
+    <string name="label_menu_ingredients">Ingredients (Comma Separated)</string>
+    <string name="hint_menu_ingredients">e.g. 2 Slices Sourdough, 1 Ripe Avocado, Salt, Olive Oil</string>
+    <string name="label_menu_steps">Instructions (Comma Separated)</string>
+    <string name="hint_menu_steps">e.g. Toast sourdough bread, Mash avocado, Spread over toast, Drizzle olive oil</string>
+    <string name="btn_save_menu">Save Recipe / Menu</string>
+    <string name="desc_add_menu">Add Menu</string>
+</resources>

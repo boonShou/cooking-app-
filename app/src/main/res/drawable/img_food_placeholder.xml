@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="130dp"
+    android:viewportWidth="400"
+    android:viewportHeight="260">
+    <path
+        android:fillColor="#FFE5D9"
+        android:pathData="M0,0h400v260H0z"/>
+    <!-- Background Circle Plate -->
+    <path
+        android:fillColor="#FFF3EE"
+        android:pathData="M200,130m-90,0a90,90 0 1,0 180,0a90,90 0 1,0 -180,0"/>
+    <path
+        android:fillColor="#FFD1B9"
+        android:pathData="M200,130m-75,0a75,75 0 1,0 150,0a75,75 0 1,0 -150,0"/>
+    <!-- Grilled Salmon Fillet Illustration -->
+    <path
+        android:fillColor="#FF6B35"
+        android:pathData="M150,110 C150,90 250,90 250,110 C260,140 240,165 200,165 C160,165 140,140 150,110 Z"/>
+    <!-- Grill marks -->
+    <path
+        android:strokeColor="#D94E1B"
+        android:strokeWidth="3"
+        android:pathData="M170,105 L210,145 M190,100 L230,140 M210,98 L245,133"/>
+    <!-- Avocado & Lemon accents -->
+    <path
+        android:fillColor="#70A288"
+        android:pathData="M140,140 C130,130 145,115 155,125 C165,135 150,150 140,140 Z"/>
+    <path
+        android:fillColor="#F2C94C"
+        android:pathData="M240,140 C255,130 265,150 245,155 Z"/>
+</vector>

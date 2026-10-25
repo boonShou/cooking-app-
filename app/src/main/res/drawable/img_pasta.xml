@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="130dp"
+    android:viewportWidth="400"
+    android:viewportHeight="260">
+    <path
+        android:fillColor="#FFE8E8"
+        android:pathData="M0,0h400v260H0z"/>
+    <!-- Bowl -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M200,130m-80,0a80,80 0 1,0 160,0a80,80 0 1,0 -160,0"/>
+    <path
+        android:fillColor="#E03131"
+        android:pathData="M200,130m-65,0a65,65 0 1,0 130,0a65,65 0 1,0 -130,0"/>
+    <!-- Pasta swirls -->
+    <path
+        android:strokeColor="#FFD8A8"
+        android:strokeWidth="8"
+        android:pathData="M160,120 C180,90 220,150 240,110 M150,140 C190,160 210,100 250,135"/>
+</vector>

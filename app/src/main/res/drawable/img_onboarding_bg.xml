@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="400"
+    android:viewportHeight="400">
+    <path
+        android:fillColor="#121212"
+        android:pathData="M0,0h400v400H0z"/>
+    <!-- Stir fry wok flame graphics -->
+    <path
+        android:fillColor="#FF6B35"
+        android:pathData="M200,250 C120,250 100,320 200,350 C300,320 280,250 200,250 Z"/>
+    <path
+        android:fillColor="#FF9F1C"
+        android:pathData="M200,280 C150,280 140,320 200,340 C260,320 250,280 200,280 Z"/>
+    <!-- Wok Pan -->
+    <path
+        android:fillColor="#222222"
+        android:pathData="M80,260 C80,340 320,340 320,260 Z"/>
+    <!-- Veggie flying pieces -->
+    <path
+        android:fillColor="#2EC4B6"
+        android:pathData="M160,180m-12,0a12,12 0 1,0 24,0a12,12 0 1,0 -24,0 M250,160m-15,0a15,15 0 1,0 30,0a15,15 0 1,0 -30,0"/>
+    <path
+        android:fillColor="#E71D36"
+        android:pathData="M210,140m-10,0a10,10 0 1,0 20,0a10,10 0 1,0 -20,0 M140,210m-8,0a8,8 0 1,0 16,0a8,8 0 1,0 -16,0"/>
+</vector>
