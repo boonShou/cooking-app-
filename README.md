@@ -4,9 +4,9 @@ A clean, modern, multi-screen Android mobile application built using **Kotlin**,
 
 ---
 
-## 📱 App Features & User Flow
+## 📱 App Features & User Flow (8 Interactive Screens)
 
-The application consists of an intuitive **multi-screen user navigation flow** centered around culinary exploration:
+The application consists of an intuitive **multi-screen user navigation flow** centered around culinary exploration. Navigation between screens is fully functional using Android explicit Intents.
 
 1. **Screen 1 — Welcome / Onboarding Page (`OnboardingActivity`)**:
    - Dark culinary wok stir-fry background (`#0D0D0D`).
@@ -17,31 +17,37 @@ The application consists of an intuitive **multi-screen user navigation flow** c
    - Top Header Bar: User avatar profile, greeting (*"Good afternoon, Melissa Carter"*), AI sparkle icon ✨, and notification bell 🔔.
    - Question Title: *"What's cooking today?"*
    - Search Bar: Input box (*"Let's Cook something..."*) with a round orange search button.
-   - Circular Categories: **Western**, **Dessert**, **Pizza**, **Burger**, and **Coffee**.
-   - Feed Section: *"Popular Lunch"* feed featuring recipe cards (*Grilled Salmon Fresh* & *Creamy Tomato Pasta*) with an orange **`"Let's cook"`** pill button.
+   - **Interactive Category Filters:** Circular badges for **Western**, **Dessert**, **Pizza**, **Burger**, and **Coffee**. Tapping a category dynamically filters the visible recipe feed below.
+   - Feed Section: *"Popular Lunch"* feed featuring recipe cards (*Pan-Seared Salmon*, *Creamy Tomato Pasta*, *Berry Crunch Smoothie Bowl*) with orange **`"Let's cook"`** pill buttons that launch unique recipe detail screens.
 
 3. **Screen 3 — Recipe Details & Ingredients Page (`RecipeDetailActivity`)**:
-   - Hero Banner Image: Pan-seared salmon fillet with floating overlay **Back**, **Favorite**, and **Share** buttons.
-   - Title & Rating: *"Pan-Seared Salmon with Garlic Butter Vegetables & Rice"* (`⭐ 4.8`).
+   - Dynamically populates based on the recipe selected from the Home Page.
+   - Hero Banner Image: Food image with floating overlay **Back**, **Favorite**, and **Share** buttons.
+   - Title & Rating: E.g., *"Pan-Seared Salmon with Garlic Butter Vegetables & Rice"* (`⭐ 4.8`).
    - Quick Stat Cards: **Cooking Time** (`25–30 min`) and **Food Category** (`Western`).
    - Chef Profile Badge: **Dianne Russell** (*Chef*) with direct message 💬 and phone call 📞 action buttons.
-   - Ingredients Checklist: Serving selector (`1 Serving v`) and interactive check boxes.
+   - Ingredients Checklist: Serving selector (`1 Serving v`) and interactive check boxes for ingredient tracking.
    - Bottom Floating CTA: **`"Watch Video ▶"`** pill button with play icon.
 
 4. **Screen 4 — Saved Recipes Page (`SavedActivity`)**:
-   - Dedicated collection screen displaying bookmarked favorite recipes with quick remove options.
+   - Top Header with Search Bar (*"Search saved recipes..."*).
+   - Horizontal Category scrollable filter row.
+   - Dedicated collection screen displaying bookmarked favorite recipes with quick remove options (Heart icon).
 
 5. **Screen 5 — User Profile Page (`ProfileActivity`)**:
-   - Displays user avatar, chef bio, user stats (*Saved: 12, Cooked: 48, Streak: 7 Days*), and entry buttons for authentication.
+   - Displays user avatar, chef bio, user stats (*Saved: 12, Cooked: 48, Streak: 7 Days*).
+   - Bottom entry buttons linking to **Log In** and **Sign Up / Register** screens.
 
 6. **Screen 6 — Login Page (`LoginActivity`)**:
-   - Authentication form featuring email address and password input fields.
+   - Authentication form featuring email address and password input fields with validation and a registration routing link.
 
 7. **Screen 7 — Sign Up / Register Page (`RegisterActivity`)**:
-   - Account registration form with full name, email, password, and confirm password fields.
+   - Account registration form with full name, email, password, and confirm password fields (includes password matching logic).
 
 8. **Screen 8 — Add Recipe / Add Menu Page (`AddRecipeActivity`)**:
+   - Accessible via the **`+ Add Menu`** header button on the Home Page.
    - Form for home chefs to create and save custom recipe items with title, category, prep time, calories, description, ingredients, and cooking steps.
+   - Automatically opens a populated `RecipeDetailActivity` upon successful creation!
 
 ---
 
@@ -50,7 +56,8 @@ The application consists of an intuitive **multi-screen user navigation flow** c
 * **Programming Language:** Kotlin
 * **UI Framework:** Android XML Layouts, Material Design 3
 * **Navigation Architecture:** Multi-Activity navigation using explicit `Intent` objects and Intent Extras
-* **UI ViewGroups & Widgets:** `RelativeLayout`, `LinearLayout`, `ScrollView`, `HorizontalScrollView`, `CardView`, `ImageView`, `ImageButton`, `EditText`, `CheckBox`, `MaterialButton`
+* **UI ViewGroups & Widgets:** `RelativeLayout`, `LinearLayout`, `FrameLayout`, `ScrollView`, `HorizontalScrollView`, `CardView`, `ImageView`, `ImageButton`, `EditText`, `CheckBox`, `MaterialButton`
+* **Custom Graphics:** Handcrafted XML Vector Drawables (`ic_western`, `ic_pizza`, `ic_dessert`) optimized for proper DPI scaling.
 * **Build System:** Gradle with Kotlin DSL (`build.gradle.kts`)
 * **Minimum SDK:** API 24 (Android 7.0) | **Target SDK:** API 37
 
@@ -87,7 +94,7 @@ mobile app/
 │   │   │   │   ├── drawable/                 # Vector Drawables & Food Graphic Assets
 │   │   │   │   │   ├── ic_western.xml, ic_dessert.xml, ic_pizza.xml, ic_burger.xml, ic_coffee.xml
 │   │   │   │   │   ├── ic_search.xml, ic_filter.xml, ic_bell.xml, ic_sparkle.xml, ic_play.xml
-│   │   │   │   │   └── img_food_placeholder.xml, img_pasta.xml, img_chef_dianne.xml
+│   │   │   │   │   └── img_food_placeholder.xml, img_pasta.xml, img_berry.xml, img_chef_dianne.xml
 │   │   │   │   │
 │   │   │   │   └── values/                   # Color Palette & String Definitions
 │   │   │   │       ├── colors.xml            # #FF6B35 Orange Primary & Soft Peach Tints
