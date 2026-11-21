@@ -82,6 +82,7 @@
     <!-- Saved Screen Strings -->
     <string name="saved_title">Saved Recipes ❤️</string>
     <string name="saved_subtitle">Your favorite collected dishes</string>
+    <string name="search_saved_hint">Search saved recipes...</string>
 
     <!-- Profile Screen Strings -->
     <string name="profile_title">User Profile</string>
