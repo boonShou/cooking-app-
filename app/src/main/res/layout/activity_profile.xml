@@ -5,10 +5,11 @@
     android:id="@+id/mainProfile"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_gray"
+    android:background="@color/background_light"
     tools:context=".ProfileActivity">
 
     <ScrollView
+        android:id="@+id/profileScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_above="@id/bottomNav"
@@ -23,38 +24,43 @@
             android:padding="20dp">
 
             <!-- Avatar Icon Card -->
-            <androidx.cardview.widget.CardView
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="100dp"
                 android:layout_height="100dp"
                 android:layout_marginTop="20dp"
-                app:cardBackgroundColor="@color/orange_header_bg"
+                app:cardBackgroundColor="@color/secondary_tint"
                 app:cardCornerRadius="50dp"
-                app:cardElevation="0dp">
+                app:cardElevation="0dp"
+                app:strokeColor="@color/divider_gray"
+                app:strokeWidth="1dp">
 
                 <ImageView
-                    android:layout_width="60dp"
-                    android:layout_height="60dp"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
                     android:layout_gravity="center"
                     android:contentDescription="@string/nav_profile"
-                    android:src="@drawable/ic_profile" />
-            </androidx.cardview.widget.CardView>
+                    android:src="@drawable/ic_profile"
+                    app:tint="@color/primary_color" />
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- User Name & Email -->
             <TextView
+                android:id="@+id/tvProfileName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:text="@string/profile_name"
-                android:textColor="@color/dark_text"
+                android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tvProfileEmail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/profile_email"
-                android:textColor="@color/subtext_gray"
+                android:textColor="@color/text_secondary"
                 android:textSize="14sp" />
 
             <TextView
@@ -62,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="@string/profile_bio"
-                android:textColor="@color/orange_primary"
+                android:textColor="@color/primary_color"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -72,18 +78,24 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:layout_marginBottom="24dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal"
                 android:weightSum="3">
 
                 <!-- Saved Stat -->
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardStatSaved"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@color/orange_soft"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp">
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/secondary_tint"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/divider_gray"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -93,10 +105,11 @@
                         android:padding="12dp">
 
                         <TextView
+                            android:id="@+id/tvStatSavedCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stat_saved_count"
-                            android:textColor="@color/orange_primary"
+                            android:textColor="@color/primary_color"
                             android:textSize="18sp"
                             android:textStyle="bold" />
 
@@ -104,20 +117,22 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stat_saved_label"
-                            android:textColor="@color/subtext_gray"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Cooked Stat -->
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@color/orange_soft"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp">
+                    app:cardBackgroundColor="@color/secondary_tint"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/divider_gray"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -127,10 +142,11 @@
                         android:padding="12dp">
 
                         <TextView
+                            android:id="@+id/tvStatCookedCount"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stat_cooked_count"
-                            android:textColor="@color/orange_primary"
+                            android:textColor="@color/primary_color"
                             android:textSize="18sp"
                             android:textStyle="bold" />
 
@@ -138,19 +154,21 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stat_cooked_label"
-                            android:textColor="@color/subtext_gray"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
 
                 <!-- Streak Stat -->
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    app:cardBackgroundColor="@color/orange_soft"
-                    app:cardCornerRadius="14dp"
-                    app:cardElevation="0dp">
+                    app:cardBackgroundColor="@color/secondary_tint"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/divider_gray"
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -163,7 +181,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stat_streak_count"
-                            android:textColor="@color/orange_primary"
+                            android:textColor="@color/primary_color"
                             android:textSize="18sp"
                             android:textStyle="bold" />
 
@@ -171,11 +189,252 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/stat_streak_label"
-                            android:textColor="@color/subtext_gray"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
+
+            <!-- Quick Recipe Action -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnProfileAddRecipe"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginBottom="20dp"
+                android:backgroundTint="@color/secondary_tint"
+                android:stateListAnimator="@null"
+                android:text="@string/btn_profile_add_recipe"
+                android:textAllCaps="false"
+                android:textColor="@color/primary_color"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:cornerRadius="24dp"
+                app:elevation="0dp"
+                app:strokeColor="@color/primary_color"
+                app:strokeWidth="1dp" />
+
+            <!-- Week 09: Cooking Preferences Card (SharedPreferences) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardCookingPreferences"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:cardBackgroundColor="@color/card_surface"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="@color/divider_gray"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/prefs_card_title"
+                        android:textColor="@color/text_primary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:layout_marginBottom="14dp"
+                        android:text="@string/prefs_card_subtitle"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <!-- 1. Chef Display Name (EditText + Save button) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
+                        android:text="@string/prefs_chef_name_label"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <EditText
+                            android:id="@+id/etPrefChefName"
+                            android:layout_width="0dp"
+                            android:layout_height="44dp"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:autofillHints="name"
+                            android:background="@drawable/bg_search_bar"
+                            android:hint="@string/prefs_chef_name_hint"
+                            android:inputType="textPersonName"
+                            android:paddingHorizontal="14dp"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="14sp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSaveChefName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:backgroundTint="@color/secondary_tint"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:minWidth="0dp"
+                            android:paddingHorizontal="16dp"
+                            android:text="@string/prefs_btn_save_name"
+                            android:textAllCaps="false"
+                            android:textColor="@color/primary_color"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="14dp"
+                            app:strokeColor="@color/primary_color"
+                            app:strokeWidth="1dp" />
+                    </LinearLayout>
+
+                    <!-- 2. Dietary Preference (ChipGroup single-selection) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
+                        android:text="@string/prefs_dietary_label"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chipGroupDietary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        app:selectionRequired="true"
+                        app:singleSelection="true">
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipDietAll"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checked="true"
+                            android:text="@string/dietary_all"
+                            android:textColor="@color/text_primary"
+                            app:chipBackgroundColor="@color/secondary_tint" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipDietHalal"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/dietary_halal"
+                            android:textColor="@color/text_primary"
+                            app:chipBackgroundColor="@color/secondary_tint" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipDietVegetarian"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/dietary_vegetarian"
+                            android:textColor="@color/text_primary"
+                            app:chipBackgroundColor="@color/secondary_tint" />
+
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chipDietHealthy"
+                            style="@style/Widget.Material3.Chip.Filter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/dietary_healthy"
+                            android:textColor="@color/text_primary"
+                            app:chipBackgroundColor="@color/secondary_tint" />
+                    </com.google.android.material.chip.ChipGroup>
+
+                    <!-- 3. Hands-Free Voice Read-Aloud (MaterialSwitch) -->
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchPrefVoiceReadAloud"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:checked="true"
+                        android:text="@string/prefs_voice_switch_label"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp" />
+
+                    <!-- 4. Default Meal Reminder (Spinner) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
+                        android:text="@string/prefs_default_reminder_label"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginBottom="16dp"
+                        android:background="@drawable/bg_search_bar"
+                        android:paddingHorizontal="12dp">
+
+                        <Spinner
+                            android:id="@+id/spinnerDefaultReminder"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:spinnerMode="dropdown" />
+                    </FrameLayout>
+
+                    <!-- Action Row: Save Preferences & Reset Defaults -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:weightSum="2">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSavePreferences"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:backgroundTint="@color/primary_color"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="@string/prefs_btn_save"
+                            android:textAllCaps="false"
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="22dp"
+                            app:elevation="0dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnResetPreferences"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:text="@string/prefs_btn_reset"
+                            android:textAllCaps="false"
+                            android:textColor="@color/primary_color"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="22dp"
+                            app:strokeColor="@color/primary_color"
+                            app:strokeWidth="1.2dp" />
+                    </LinearLayout>
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <!-- Authentication Actions Section -->
             <TextView
@@ -183,7 +442,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
                 android:text="@string/account_options"
-                android:textColor="@color/dark_text"
+                android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -192,30 +451,59 @@
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginBottom="12dp"
-                android:backgroundTint="@color/orange_primary"
+                android:backgroundTint="@color/primary_color"
+                android:stateListAnimator="@null"
                 android:text="@string/btn_login"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                app:cornerRadius="26dp" />
+                app:cornerRadius="24dp"
+                app:elevation="0dp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:backgroundTint="@color/white"
-                app:strokeColor="@color/orange_primary"
-                app:strokeWidth="2dp"
+                android:layout_marginBottom="12dp"
+                android:backgroundTint="@color/card_surface"
+                android:stateListAnimator="@null"
                 android:text="@string/btn_signup"
                 android:textAllCaps="false"
-                android:textColor="@color/orange_primary"
+                android:textColor="@color/primary_color"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                app:cornerRadius="26dp" />
+                app:cornerRadius="24dp"
+                app:elevation="0dp"
+                app:strokeColor="@color/primary_color"
+                app:strokeWidth="1.5dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLogout"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:backgroundTint="@color/card_surface"
+                android:stateListAnimator="@null"
+                android:text="@string/btn_logout"
+                android:textAllCaps="false"
+                android:textColor="@color/text_secondary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:cornerRadius="24dp"
+                app:elevation="0dp"
+                app:strokeColor="@color/divider_gray"
+                app:strokeWidth="1dp" />
 
         </LinearLayout>
     </ScrollView>
+
+    <!-- Hairline Divider above Bottom Navigation -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_above="@id/bottomNav"
+        android:background="@color/divider_gray" />
 
     <!-- Bottom Navigation Bar -->
     <LinearLayout
@@ -223,11 +511,13 @@
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:layout_alignParentBottom="true"
-        android:background="@color/white"
-        android:elevation="8dp"
+        android:background="@color/card_surface"
+        android:baselineAligned="false"
+        android:elevation="4dp"
         android:gravity="center"
         android:orientation="horizontal"
-        android:weightSum="3">
+        android:weightSum="4"
+        tools:ignore="UseCompoundDrawables">
 
         <LinearLayout
             android:id="@+id/navHome"
@@ -243,14 +533,41 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:contentDescription="@string/nav_home"
-                android:src="@drawable/ic_home" />
+                android:src="@drawable/ic_home"
+                app:tint="@color/text_secondary" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/nav_home"
-                android:textColor="@color/subtext_gray"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navPlan"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@string/nav_plan"
+                android:src="@drawable/ic_calendar"
+                app:tint="@color/text_secondary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/nav_plan"
+                android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -268,14 +585,15 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:contentDescription="@string/nav_saved"
-                android:src="@drawable/ic_bookmark" />
+                android:src="@drawable/ic_bookmark"
+                app:tint="@color/text_secondary" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/nav_saved"
-                android:textColor="@color/subtext_gray"
+                android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -293,14 +611,15 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:contentDescription="@string/nav_profile"
-                android:src="@drawable/ic_profile" />
+                android:src="@drawable/ic_profile"
+                app:tint="@color/primary_color" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/nav_profile"
-                android:textColor="@color/orange_primary"
+                android:textColor="@color/primary_color"
                 android:textSize="11sp"
                 android:textStyle="bold" />
         </LinearLayout>

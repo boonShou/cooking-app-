@@ -2,6 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -11,6 +20,16 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.CookingRecipeUI">
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
 
         <!-- First Screen: Welcome / Onboarding Activity (LAUNCHER) -->
         <activity
@@ -65,6 +84,43 @@
             android:name=".AddRecipeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <!-- Smart Kitchen Assistant Activity -->
+        <activity
+            android:name=".SmartAssistantActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Categories Activity -->
+        <activity
+            android:name=".CategoriesActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Week 08: Meal Planner & Cooking Schedule Activity -->
+        <activity
+            android:name=".MealPlannerActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Week 08: Alarm & Notification Action BroadcastReceiver -->
+        <receiver
+            android:name=".MealReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.example.cookingrecipeui.ACTION_PREP_REMINDER" />
+                <action android:name="com.example.cookingrecipeui.ACTION_COOK_TIME" />
+                <action android:name="com.example.cookingrecipeui.ACTION_SNOOZE_1HR" />
+                <action android:name="com.example.cookingrecipeui.ACTION_DEMO_BOTH" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Week 08: Background JobScheduler Service -->
+        <service
+            android:name=".MealScheduleCheckJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 
 </manifest>

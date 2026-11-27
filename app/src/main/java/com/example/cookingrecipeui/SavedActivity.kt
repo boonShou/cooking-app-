@@ -1,18 +1,50 @@
 package com.example.cookingrecipeui
 
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Typeface
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.LayoutInflater
 import android.view.View
+import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.Toast
+import android.widget.ScrollView
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import coil.load
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.snackbar.Snackbar
 
 class SavedActivity : AppCompatActivity() {
+
+    private lateinit var savedScrollView: ScrollView
+    private lateinit var etSearchSaved: EditText
+    private lateinit var llSavedContainer: LinearLayout
+    private lateinit var tvEmptySaved: TextView
+
+    private var selectedCategory: String? = null
+    private var searchQuery: String = ""
+    private var displayLimit: Int = 25
+
+    private data class CategoryChip(
+        val name: String,
+        val container: LinearLayout,
+        val card: MaterialCardView,
+        val icon: ImageView,
+        val label: TextView
+    )
+
+    private lateinit var categoryChips: List<CategoryChip>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,32 +58,55 @@ class SavedActivity : AppCompatActivity() {
             insets
         }
 
-        val cardSavedSalmon = findViewById<CardView>(R.id.cardSavedSalmon)
-        val cardSavedPasta = findViewById<CardView>(R.id.cardSavedPasta)
-        val btnRemoveSalmon = findViewById<ImageButton>(R.id.btnRemoveSalmon)
-        val btnRemovePasta = findViewById<ImageButton>(R.id.btnRemovePasta)
+        savedScrollView = findViewById(R.id.savedScrollView)
+        etSearchSaved = findViewById(R.id.etSearchSaved)
+        llSavedContainer = findViewById(R.id.llSavedContainer)
+        tvEmptySaved = findViewById(R.id.tvEmptySaved)
 
         val navHome = findViewById<LinearLayout>(R.id.navHome)
+        val navPlan = findViewById<LinearLayout>(R.id.navPlan)
+        val navSaved = findViewById<LinearLayout>(R.id.navSaved)
         val navProfile = findViewById<LinearLayout>(R.id.navProfile)
 
-        cardSavedSalmon.setOnClickListener {
-            val intent = Intent(this, RecipeDetailActivity::class.java)
+        categoryChips = listOf(
+            CategoryChip("Western", findViewById(R.id.catWesternSaved), findViewById(R.id.cardCatWesternSaved), findViewById(R.id.ivCatWesternSaved), findViewById(R.id.tvCatWesternSaved)),
+            CategoryChip("Dessert", findViewById(R.id.catDessertSaved), findViewById(R.id.cardCatDessertSaved), findViewById(R.id.ivCatDessertSaved), findViewById(R.id.tvCatDessertSaved)),
+            CategoryChip("Pizza", findViewById(R.id.catPizzaSaved), findViewById(R.id.cardCatPizzaSaved), findViewById(R.id.ivCatPizzaSaved), findViewById(R.id.tvCatPizzaSaved)),
+            CategoryChip("Burger", findViewById(R.id.catBurgerSaved), findViewById(R.id.cardCatBurgerSaved), findViewById(R.id.ivCatBurgerSaved), findViewById(R.id.tvCatBurgerSaved)),
+            CategoryChip("Coffee", findViewById(R.id.catCoffeeSaved), findViewById(R.id.cardCatCoffeeSaved), findViewById(R.id.ivCatCoffeeSaved), findViewById(R.id.tvCatCoffeeSaved))
+        )
+
+        categoryChips.forEach { chip ->
+            chip.container.setOnClickListener {
+                selectedCategory = if (selectedCategory == chip.name) null else chip.name
+                updateCategoryStyles()
+                renderSavedRecipes()
+            }
+        }
+
+        val tvSeeAllCategories = findViewById<TextView>(R.id.tvSeeAllSavedCategories)
+        val btnFilterCategories = findViewById<ImageButton>(R.id.btnFilterSavedCategories)
+
+        val openCategories: (String?) -> Unit = { category ->
+            val intent = Intent(this, CategoriesActivity::class.java).apply {
+                if (category != null) {
+                    putExtra("SELECTED_CATEGORY", category)
+                }
+            }
             startActivity(intent)
         }
 
-        cardSavedPasta.setOnClickListener {
-            Toast.makeText(this, "Opening Creamy Tomato Pasta...", Toast.LENGTH_SHORT).show()
-        }
+        tvSeeAllCategories.setOnClickListener { openCategories(selectedCategory) }
+        btnFilterCategories.setOnClickListener { openCategories(selectedCategory) }
 
-        btnRemoveSalmon.setOnClickListener {
-            cardSavedSalmon.visibility = View.GONE
-            Toast.makeText(this, "Removed Salmon Recipe from Saved", Toast.LENGTH_SHORT).show()
-        }
-
-        btnRemovePasta.setOnClickListener {
-            cardSavedPasta.visibility = View.GONE
-            Toast.makeText(this, "Removed Pasta Recipe from Saved", Toast.LENGTH_SHORT).show()
-        }
+        etSearchSaved.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                searchQuery = s?.toString()?.trim().orEmpty()
+                renderSavedRecipes()
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
 
         navHome.setOnClickListener {
             val intent = Intent(this, MainActivity::class.java)
@@ -59,9 +114,147 @@ class SavedActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
-        navProfile.setOnClickListener {
-            val intent = Intent(this, ProfileActivity::class.java)
-            startActivity(intent)
+        navPlan.setOnClickListener {
+            startActivity(Intent(this, MealPlannerActivity::class.java))
         }
+
+        navSaved.setOnClickListener {
+            savedScrollView.smoothScrollTo(0, 0)
+        }
+
+        navProfile.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
+        }
+
+        updateCategoryStyles()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        renderSavedRecipes()
+    }
+
+    private fun updateCategoryStyles() {
+        val activeBg = ContextCompat.getColor(this, R.color.secondary_tint)
+        val inactiveBg = ContextCompat.getColor(this, R.color.card_surface)
+        val activeStrokeColor = ContextCompat.getColor(this, R.color.primary_color)
+        val inactiveStrokeColor = ContextCompat.getColor(this, R.color.divider_gray)
+        val activeText = ContextCompat.getColor(this, R.color.primary_color)
+        val inactiveText = ContextCompat.getColor(this, R.color.text_secondary)
+        val activeBorderWidthPx = (2 * resources.displayMetrics.density).toInt()
+        val inactiveBorderWidthPx = (1 * resources.displayMetrics.density).toInt()
+
+        categoryChips.forEach { chip ->
+            val isSelected = chip.name == selectedCategory
+            chip.card.setCardBackgroundColor(if (isSelected) activeBg else inactiveBg)
+            chip.card.strokeColor = if (isSelected) activeStrokeColor else inactiveStrokeColor
+            chip.card.strokeWidth = if (isSelected) activeBorderWidthPx else inactiveBorderWidthPx
+            chip.icon.imageTintList = null
+            chip.label.setTextColor(if (isSelected) activeText else inactiveText)
+            chip.label.setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
+        }
+    }
+
+    private fun renderSavedRecipes() {
+        val savedRecipes = RecipeRepository.getAllRecipes(this).filter { recipe ->
+            val matchesSaved = recipe.isSaved
+            val matchesCategory = selectedCategory == null ||
+                recipe.category.equals(selectedCategory, ignoreCase = true)
+            val matchesQuery = searchQuery.isEmpty() ||
+                recipe.title.contains(searchQuery, ignoreCase = true) ||
+                recipe.category.contains(searchQuery, ignoreCase = true) ||
+                recipe.country.contains(searchQuery, ignoreCase = true)
+            matchesSaved && matchesCategory && matchesQuery
+        }
+
+        llSavedContainer.removeAllViews()
+
+        if (savedRecipes.isEmpty()) {
+            tvEmptySaved.visibility = View.VISIBLE
+            return
+        }
+
+        tvEmptySaved.visibility = View.GONE
+        val inflater = LayoutInflater.from(this)
+        val visibleRecipes = savedRecipes.take(displayLimit)
+
+        visibleRecipes.forEach { recipe ->
+            val cardView = inflater.inflate(R.layout.item_saved_recipe_card, llSavedContainer, false) as MaterialCardView
+            val ivThumb = cardView.findViewById<ImageView>(R.id.ivSavedThumb)
+            val btnRemove = cardView.findViewById<ImageButton>(R.id.btnRemoveSaved)
+            val tvTitle = cardView.findViewById<TextView>(R.id.tvSavedItemTitle)
+            val tvStats = cardView.findViewById<TextView>(R.id.tvSavedItemStats)
+            val btnLetsCook = cardView.findViewById<MaterialButton>(R.id.btnLetsCookSavedItem)
+            val btnCardAiAssist = cardView.findViewById<MaterialButton>(R.id.btnCardAiAssist)
+
+            tvTitle.text = recipe.title
+            tvStats.text = getString(R.string.recipe_meta_format, recipe.prepTime, recipe.rating, recipe.category, recipe.country)
+            btnRemove.imageTintList = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.favorite_red))
+
+            val fallbackRes = RecipeRepository.getFallbackDrawable(recipe.category)
+            if (!recipe.imageUri.isNullOrEmpty()) {
+                ivThumb.load(recipe.imageUri.toUri()) {
+                    crossfade(true)
+                    placeholder(fallbackRes)
+                    error(fallbackRes)
+                }
+            } else {
+                ivThumb.setImageResource(recipe.drawableResId ?: fallbackRes)
+            }
+
+            cardView.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = false) }
+            btnLetsCook.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = false) }
+            btnCardAiAssist.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = true) }
+
+            btnRemove.setOnClickListener {
+                RecipeRepository.toggleFavorite(this, recipe.id)
+                renderSavedRecipes()
+                showRemovedSnackbar(recipe)
+            }
+
+            llSavedContainer.addView(cardView)
+        }
+
+        if (savedRecipes.size > displayLimit) {
+            val remaining = savedRecipes.size - displayLimit
+            val btnLoadMore = MaterialButton(this).apply {
+                text = getString(R.string.btn_load_more_recipes, remaining)
+                isAllCaps = false
+                setBackgroundColor(ContextCompat.getColor(context, R.color.secondary_tint))
+                setTextColor(ContextCompat.getColor(context, R.color.primary_color))
+                cornerRadius = (24 * resources.displayMetrics.density).toInt()
+                setOnClickListener {
+                    displayLimit += 25
+                    renderSavedRecipes()
+                }
+            }
+            llSavedContainer.addView(btnLoadMore)
+        }
+    }
+
+    private fun showRemovedSnackbar(recipe: Recipe) {
+        val rootView = findViewById<View>(R.id.mainSaved)
+        val bottomNav = findViewById<View>(R.id.bottomNav)
+        Snackbar.make(
+            rootView,
+            getString(R.string.snackbar_removed_from_saved, recipe.title),
+            Snackbar.LENGTH_LONG
+        )
+            .setAnchorView(bottomNav)
+            .setTextMaxLines(3)
+            .setAction(R.string.action_undo) {
+                RecipeRepository.toggleFavorite(this, recipe.id)
+                renderSavedRecipes()
+            }
+            .setActionTextColor(ContextCompat.getColor(this, R.color.accent_gold))
+            .show()
+    }
+
+    private fun openRecipeDetail(recipeId: String, openAiBot: Boolean = false) {
+        val intent = Intent(this, RecipeDetailActivity::class.java).apply {
+            putExtra("RECIPE_ID", recipeId)
+            putExtra("OPEN_AI_BOT", openAiBot)
+        }
+        startActivity(intent)
     }
 }

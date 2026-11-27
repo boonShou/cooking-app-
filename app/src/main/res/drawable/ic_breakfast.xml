@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Crispy Bacon Strip 1 -->
+    <path
+        android:fillColor="#8D382B"
+        android:pathData="M8,10 C12,12 14,8 18,10 C22,12 24,8 28,10 C32,12 34,8 38,10 L38,14 C34,12 32,16 28,14 C24,12 22,16 18,14 C14,12 12,16 8,14 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Bacon Lean Meat Stripe -->
+    <path
+        android:fillColor="#D32F2F"
+        android:pathData="M9,11.5 C13,13.5 14,9.5 18,11.5 C22,13.5 24,9.5 28,11.5 C32,13.5 33,9.5 37,11.5 L37,12.5 C33,10.5 32,14.5 28,12.5 C24,10.5 22,14.5 18,12.5 C14,10.5 13,14.5 9,12.5 Z" />
+    <!-- Sunny-Side Up Egg White -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16,28 C14,24 18,20 23,21 C27,19 32,21 34,24 C38,26 39,31 36,35 C34,39 28,41 23,40 C17,39 12,37 13,32 C12,30 14,28 16,28 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Golden Egg Yolk -->
+    <path
+        android:fillColor="#FFB300"
+        android:pathData="M24,30.5 A6.5,6.5 0 1,1 23.99,30.5 Z"
+        android:strokeColor="#2C3532"
+        android:strokeWidth="1.5" />
+    <!-- Yolk shine highlight -->
+    <path
+        android:fillColor="#FFF9C4"
+        android:pathData="M22,27 A2,1.2 45 1,1 21.99,27 Z" />
+</vector>

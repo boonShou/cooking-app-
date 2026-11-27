@@ -5,7 +5,7 @@
     <string name="btn_lets_cooking">Let\'s Cooking 🍲</string>
 
     <string name="home_greeting_m">Good afternoon,</string>
-    <string name="home_username">Melissa Carter</string>
+    <string name="home_username">Guest Chef</string>
     <string name="home_title_question">What\'s cooking today?</string>
     <string name="search_hint_cook">Let\'s Cook something...</string>
 
@@ -65,7 +65,7 @@
     <string name="step_2">2. Pan-sear salmon on medium heat until golden and crispy.</string>
     <string name="step_3">3. Sauté broccoli, asparagus, and cherry tomatoes in garlic butter.</string>
     <string name="step_4">4. Serve over warm fluffy white rice and enjoy!</string>
-    <string name="btn_watch_video">Watch Video ▶</string>
+    <string name="btn_watch_video">Watch Video</string>
     <string name="desc_recipe_image">Recipe Image</string>
     <string name="desc_back">Back</string>
     <string name="desc_favorite">Favorite</string>
@@ -86,8 +86,8 @@
 
     <!-- Profile Screen Strings -->
     <string name="profile_title">User Profile</string>
-    <string name="profile_name">Melissa Carter</string>
-    <string name="profile_email">melissa.carter@example.com</string>
+    <string name="profile_name">Guest Chef</string>
+    <string name="profile_email">Log in or sign up to sync recipes</string>
     <string name="profile_bio">Home Chef &amp; Food Explorer 🍳</string>
     <string name="stat_saved_count">12</string>
     <string name="stat_saved_label">Saved</string>
@@ -136,4 +136,164 @@
     <string name="hint_menu_steps">e.g. Toast sourdough bread, Mash avocado, Spread over toast, Drizzle olive oil</string>
     <string name="btn_save_menu">Save Recipe / Menu</string>
     <string name="desc_add_menu">Add Menu</string>
+    <string name="add_menu_mlkit_subtitle">Capture or upload a real dish/menu photo — offline AI extracts text &amp; food category automatically</string>
+    <string name="btn_scan_menu_photo">📷 Camera Scan</string>
+    <string name="btn_upload_menu_photo">🖼️ Upload Photo</string>
+    <string name="ai_detected_description">Homemade %1$s recognized offline from your photo.</string>
+    <string name="label_menu_ingredients_multiline">Ingredients (One per line or comma separated)</string>
+    <string name="label_menu_steps_multiline">Instructions (One step per line)</string>
+    <string name="empty_home_recipes">No recipes match this filter yet.\nTap + above to scan or add a new recipe!</string>
+    <string name="empty_saved_recipes">No saved recipes yet.\nTap the heart icon on any recipe to save it here!</string>
+    <string name="btn_profile_add_recipe">Scan or Add New Recipe 📷</string>
+    <string name="btn_logout">Log Out</string>
+    <string name="recipe_meta_format">%1$s  •  ⭐ %2$s  •  %3$s  •  %4$s</string>
+    <string name="label_menu_country">Country / Cuisine Origin</string>
+    <string name="hint_menu_country">Select Country / Cuisine Origin</string>
+
+    <!-- Smart Kitchen Assistant Strings -->
+    <string name="assistant_title">Smart Kitchen Assistant ✨</string>
+    <string name="assistant_subtitle">100% Offline AI Menu Scanner &amp; Chef</string>
+    <string name="assistant_scan_title">Scan Printed Menu or Dish</string>
+    <string name="assistant_scan_subtitle">Snap a photo to automatically extract ingredients, food category, and auto-save to your recipes.</string>
+    <string name="btn_capture_menu">📷 Capture Menu</string>
+    <string name="btn_pick_gallery">🖼️ Pick from Gallery</string>
+    <string name="assistant_matcher_title">Cook With What You Have</string>
+    <string name="assistant_matcher_hint">e.g., salmon, pasta, tomato, berry…</string>
+    <string name="btn_find_matching">Find Matching Recipes</string>
+    <string name="assistant_matcher_empty">Select an ingredient tag or type what\'s in your fridge to find matching recipes.</string>
+    <string name="assistant_matcher_no_results">No recipes matched those ingredients yet. Try another keyword or scan a new menu!</string>
+    <string name="assistant_surprise_badge">CHEF\'S PICK</string>
+    <string name="assistant_surprise_title">Not Sure What to Eat?</string>
+    <string name="btn_shuffle_dish">🎲 Shuffle Dish</string>
+    <string name="btn_surprise_cook">Let\'s Cook ➔</string>
+    <string name="chip_chicken">Chicken</string>
+    <string name="chip_pasta">Pasta</string>
+    <string name="chip_salmon">Salmon</string>
+    <string name="chip_tomato">Tomato</string>
+    <string name="chip_berry">Berry</string>
+    <string name="chip_cheese">Cheese</string>
+    <string name="chip_egg">Egg</string>
+    <string name="assistant_time_format">⏱ %1$s</string>
+    <string name="assistant_calories_format">🔥 %1$s</string>
+    <plurals name="assistant_match_count">
+        <item quantity="one">Found %d matching recipe:</item>
+        <item quantity="other">Found %d matching recipes:</item>
+    </plurals>
+
+    <!-- AI Cooking Coach Bot Strings -->
+    <string name="desc_ai_coach">AI Cooking Coach</string>
+    <string name="btn_ask_ai_chef">Ask AI Chef</string>
+    <string name="ai_coach_title">AI Cooking Coach ✨</string>
+    <string name="ai_coach_reading_prefix">Reading: %1$s</string>
+    <string name="chip_coach_next_step">Next Step ➔</string>
+    <string name="chip_coach_fix_problem">Fix a Problem 🛠️</string>
+    <string name="chip_coach_ingredients">Ingredients 📋</string>
+    <string name="chip_coach_learned">Learned 🧠</string>
+    <string name="chip_coach_substitute">Substitute 🔄</string>
+    <string name="chip_coach_check_food">Check My Cooking 📷</string>
+    <string name="btn_snap_food">📷 Snap My Food for Step Help</string>
+    <string name="hint_coach_ask">Ask a problem, read steps/ingredients…</string>
+    <string name="btn_voice_off">🔇</string>
+    <string name="btn_voice_on">🔊</string>
+    <string name="coach_speak_btn">🔊 Listen</string>
+    <string name="coach_sender_name">AI Chef Dianne</string>
+    <string name="desc_toggle_voice">Toggle Voice Read-Aloud</string>
+    <string name="desc_send">Send Message</string>
+    <!-- Categories Screen Strings -->
+    <string name="title_categories">Categories</string>
+    <string name="see_all">See All</string>
+    <string name="desc_filter_categories">Filter Categories</string>
+    <string name="title_explore_categories">Explore Categories</string>
+    <string name="subtitle_explore_categories">Browse recipes by culinary type</string>
+    <string name="search_hint_categories">Search categories or dishes…</string>
+    <string name="title_all_categories">All Categories</string>
+    <string name="empty_category_dishes">No dishes found in this category yet.\nTap + on Home to scan or add one!</string>
+    <string name="desc_close">Close</string>
+    <string name="label_dishes">Dishes</string>
+
+    <!-- Social / Google Auth & Validation Strings -->
+    <string name="divider_or_continue_with">or continue with</string>
+    <string name="btn_register_google">Sign up with Google</string>
+    <string name="btn_register_guest">Continue as Guest Chef 🍳</string>
+    <string name="btn_login_google">Sign in with Google</string>
+    <string name="btn_login_guest">Continue as Guest Chef 🍳</string>
+    <string name="dialog_google_accounts_title">Choose Google Account</string>
+    <string name="dialog_missing_ingredients_title">No Ingredients Detected</string>
+    <string name="dialog_missing_ingredients_msg">Your photo doesn\'t show any ingredient list. Would you like to enter them manually, or use standard %1$s ingredients?</string>
+    <string name="btn_enter_ingredients">Add Manually ✏️</string>
+    <string name="btn_use_suggested_ingredients">Use %1$s Ingredients 🍲</string>
+
+    <!-- PDF Food Book AI Import Strings -->
+    <string name="btn_upload_pdf_food_book">Import PDF Food Book / Recipe</string>
+    <string name="toast_pdf_analyzing">Reading PDF cookbook page with Smart AI…</string>
+    <string name="toast_pdf_success">PDF Food Book parsed! AI categorized as: %1$s</string>
+    <string name="toast_pdf_error">Unable to render or parse selected PDF food book</string>
+    <string name="pdf_imported_desc">Imported from PDF Food Book: %1$s (%2$s  •  %3$s)</string>
+
+    <!-- Multi-Recipe / Batch Cookbook Import Strings -->
+    <string name="batch_import_title">AI Cookbook Discovered ✨</string>
+    <string name="batch_import_subtitle">AI identified %d dishes. Each is categorized and ready.</string>
+    <string name="batch_import_subtitle_validated">AI read all %1$d pages and validated %2$d recipes with book food photos &amp; ingredients (skipped %3$d story/non-photo sections).</string>
+    <string name="batch_import_subtitle_smart_ai">AI read %1$d pages &amp; validated %2$d recipes by ingredients + food photos (skipped %3$d story/non-photo sections). Tap any category badge to teach AI.</string>
+    <string name="batch_import_subtitle_tap_hint">AI validated %1$d dishes by ingredients &amp; photos. Tap any category badge to teach AI.</string>
+    <string name="dialog_teach_ai_category_title">Change Category (Teach AI 🧠)</string>
+    <string name="category_badge_editable">%1$s ✎</string>
+    <string name="toast_ai_learned_category">Updated to %1$s • AI learned from ingredients &amp; photo!</string>
+    <string name="toast_ai_learned_batch_revalidated">Updated to %1$s • AI learned &amp; re-validated %2$d similar dishes!</string>
+    <string name="btn_import_all_batch">Import All (%d Recipes) 🍲</string>
+    <string name="btn_edit_single">Edit ➔</string>
+    <string name="toast_batch_imported">Successfully imported %d recipes to your collection!</string>
+    <string name="batch_item_stats_format">⏱ %1$s  •  %2$d ingredients</string>
+    <string name="pdf_progress_title">AI Reading Cookbook 📖</string>
+    <string name="pdf_progress_reading_pages">Reading page %1$d of %2$d…</string>
+    <string name="pdf_progress_ocr_pages">Scanning photo page %1$d of %2$d (%3$d menus found)…</string>
+    <string name="pdf_progress_thumbs">Validating dish photos &amp; ingredients (%1$d of %2$d)…</string>
+    <string name="country_international">🌍 International</string>
+    <string name="btn_load_more_recipes">Show More Recipes (%d remaining)</string>
+    <string name="snackbar_removed_from_saved">Removed \"%1$s\" from Saved</string>
+    <string name="action_undo">Undo</string>
+
+    <!-- Week 08 Meal Planner & Notifications Strings -->
+    <string name="nav_plan">Plan</string>
+    <string name="planner_title">Meal Planner &amp; Schedule 📅</string>
+    <string name="planner_subtitle">Schedule dishes, get 1-day-early prep checklists &amp; cook-time alerts</string>
+    <string name="planner_select_dish_label">Choose Dish to Cook</string>
+    <string name="planner_select_dish_hint">Select a recipe from your cookbook…</string>
+    <string name="planner_date_label">📅 Cooking Date</string>
+    <string name="planner_time_label">⏰ Preferred Time</string>
+    <string name="planner_switch_remind_early">Remind me 1 day early (Ingredients Checklist)</string>
+    <string name="btn_save_cooking_schedule">Save Cooking Schedule 🔔</string>
+    <string name="btn_test_reminder_5sec">⚡ Test Reminder (5 sec)</string>
+    <string name="planner_quick_sync_label">Quick Multi-Channel Sync (Offline Native Intents)</string>
+    <string name="btn_sync_google_calendar">📅 Google Calendar</string>
+    <string name="btn_sync_email_plan">✉️ Email Plan</string>
+    <string name="btn_sync_phone_alarm">⏰ Phone Alarm</string>
+    <string name="planner_upcoming_meals_title">Upcoming Scheduled Meals</string>
+    <string name="planner_empty_meals">No meals scheduled yet.\nPick a dish, date &amp; time above to schedule your next cook!</string>
+    <string name="btn_cancel_schedule">Cancel</string>
+    <string name="btn_schedule_to_cook">📅 Schedule to Cook</string>
+    <string name="channel_meal_reminders_name">Cooking Time Reminders</string>
+    <string name="channel_meal_reminders_desc">High-priority alerts when it is time to start cooking a scheduled dish</string>
+    <string name="channel_prep_updates_name">1-Day-Early Prep &amp; Schedule Updates</string>
+    <string name="channel_prep_updates_desc">Ingredient checklist reminders 24 hours before cooking and daily schedule checks</string>
+    <string name="notif_action_cook_now">COOK NOW</string>
+    <string name="notif_action_snooze_1hr">SNOOZE 1 HR</string>
+
+    <!-- Week 09 SharedPreferences (Cooking Preferences) Strings -->
+    <string name="prefs_card_title">Cooking Preferences ⚙️</string>
+    <string name="prefs_card_subtitle">Saved locally via SharedPreferences across app restarts</string>
+    <string name="prefs_chef_name_label">Chef Display Name</string>
+    <string name="prefs_chef_name_hint">Enter your display name…</string>
+    <string name="prefs_btn_save_name">Save</string>
+    <string name="prefs_dietary_label">Dietary Preference</string>
+    <string name="dietary_all">All</string>
+    <string name="dietary_halal">Halal</string>
+    <string name="dietary_vegetarian">Vegetarian</string>
+    <string name="dietary_healthy">Healthy</string>
+    <string name="prefs_voice_switch_label">Auto-enable Voice Read-Aloud while cooking</string>
+    <string name="prefs_default_reminder_label">Default Meal Reminder</string>
+    <string name="prefs_btn_save">Save Preferences</string>
+    <string name="prefs_btn_reset">Reset Defaults</string>
+    <string name="toast_prefs_saved">Preferences saved locally</string>
+    <string name="toast_prefs_reset">Preferences reset to defaults</string>
 </resources>

@@ -1,9 +1,58 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-  <path
-      android:fillColor="#FF6B35"
-      android:pathData="M21.9,9C21.42,5.06 17.06,2 12,2 6.94,2 2.58,5.06 2.1,9h19.8zM2,12v1c0,0.55 0.45,1 1,1h18c0.55,0 1,-0.45 1,-1v-1H2zm0,4v1c0,2.21 4.48,4 10,4s10,-1.79 10,-4v-1H2z"/>
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Bottom golden bun -->
+    <path
+        android:fillColor="#E6A15C"
+        android:pathData="M10,33 L38,33 L38,35.5 C38,38.5 34.5,40 24,40 C13.5,40 10,38.5 10,35.5 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Juicy brown patty -->
+    <path
+        android:fillColor="#6D4C41"
+        android:pathData="M8.5,29 C8.5,27.2 10,26 12,26 L36,26 C38,26 39.5,27.2 39.5,29 C39.5,31.2 38,32.5 36,32.5 L12,32.5 C10,32.5 8.5,31.2 8.5,29 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Melted yellow cheese slice -->
+    <path
+        android:fillColor="#FFC107"
+        android:pathData="M9.5,23.5 L38.5,23.5 L38.5,26.5 L29,26.5 L24,30.5 L19,26.5 L9.5,26.5 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Red tomato slice -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M10.5,20.5 L37.5,20.5 C38.5,20.5 39,21.4 39,22.3 C39,23.2 38.5,24 37.5,24 L10.5,24 C9.5,24 9,23.2 9,22.3 C9,21.4 9.5,20.5 10.5,20.5 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Crisp green lettuce wave -->
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M8,19.5 C9.5,17.5 12,17.5 14,19.2 C16,20.8 18.5,20.8 20.5,19.2 C22.5,17.5 25.5,17.5 27.5,19.2 C29.5,20.8 32,20.8 34,19.2 C36,17.5 38.5,17.5 40,19.5 C40,21.2 38,22 36,21.5 C34,21 31.5,22.2 29,21.5 C26.5,20.8 24,22.2 21.5,21.5 C19,20.8 16.5,22.2 14,21.5 C11.5,20.8 8.5,21.5 8,19.5 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Top golden sesame seed bun -->
+    <path
+        android:fillColor="#E6A15C"
+        android:pathData="M9.5,18.2 C9.5,11 15.5,7.5 24,7.5 C32.5,7.5 38.5,11 38.5,18.2 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Sesame seeds -->
+    <path
+        android:fillColor="#FFF3D6"
+        android:pathData="M18,12.2 A1.2,0.8 0 1,1 17.99,12.2 Z M24,10.5 A1.2,0.8 0 1,1 23.99,10.5 Z M30,12.2 A1.2,0.8 0 1,1 29.99,12.2 Z M21,14.8 A1.2,0.8 0 1,1 20.99,14.8 Z M27.5,14.8 A1.2,0.8 0 1,1 27.49,14.8 Z" />
 </vector>

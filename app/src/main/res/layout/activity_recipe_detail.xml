@@ -5,7 +5,7 @@
     android:id="@+id/mainDetail"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_gray"
+    android:background="@color/background_light"
     tools:context=".RecipeDetailActivity">
 
     <!-- Scrollable Content -->
@@ -13,7 +13,7 @@
         android:id="@+id/scrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_above="@id/btnWatchVideo"
+        android:layout_above="@id/bottomActionContainer"
         android:fillViewport="true"
         android:scrollbars="none">
 
@@ -26,7 +26,7 @@
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="280dp"
-                android:background="@color/orange_header_bg">
+                android:background="@color/secondary_tint">
 
                 <ImageView
                     android:id="@+id/imgRecipe"
@@ -34,7 +34,7 @@
                     android:layout_height="match_parent"
                     android:contentDescription="@string/desc_recipe_image"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/img_food_placeholder" />
+                    android:src="@drawable/photo_salmon" />
 
                 <!-- Back Button Overlay -->
                 <ImageButton
@@ -84,9 +84,43 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@color/white"
+                android:background="@color/card_surface"
                 android:orientation="vertical"
                 android:padding="20dp">
+
+                <!-- Badges Row: Category & Country of Origin -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvCategoryBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_category_unselected"
+                        android:backgroundTint="@color/peach_tint"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="@color/primary_color"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvCountryBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_category_unselected"
+                        android:backgroundTint="@color/secondary_tint"
+                        android:paddingHorizontal="10dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="@color/primary_color"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
 
                 <!-- Recipe Title & Rating Row -->
                 <RelativeLayout
@@ -100,7 +134,7 @@
                         android:layout_height="wrap_content"
                         android:layout_toStartOf="@id/tvStatRating"
                         android:text="@string/recipe_title"
-                        android:textColor="@color/dark_text"
+                        android:textColor="@color/text_primary"
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
@@ -109,8 +143,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:text="⭐ 4.8"
-                        android:textColor="@color/dark_text"
+                        android:text="@string/rating_val"
+                        android:textColor="@color/accent_gold"
                         android:textSize="14sp"
                         android:textStyle="bold" />
                 </RelativeLayout>
@@ -123,7 +157,7 @@
                     android:layout_marginBottom="20dp"
                     android:lineSpacingExtra="4dp"
                     android:text="@string/recipe_description"
-                    android:textColor="@color/body_text"
+                    android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
                 <!-- Quick Stats Row (Cooking Time & Food Category) -->
@@ -131,18 +165,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="20dp"
+                    android:baselineAligned="false"
                     android:orientation="horizontal"
                     android:weightSum="2">
 
                     <!-- Cooking Time Card -->
-                    <androidx.cardview.widget.CardView
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
                         android:layout_weight="1"
-                        app:cardBackgroundColor="#F8F9FA"
-                        app:cardCornerRadius="14dp"
-                        app:cardElevation="0dp">
+                        app:cardBackgroundColor="@color/background_light"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/divider_gray"
+                        app:strokeWidth="1dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -167,7 +204,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="@string/time_label"
-                                    android:textColor="@color/subtext_gray"
+                                    android:textColor="@color/text_secondary"
                                     android:textSize="11sp" />
 
                                 <TextView
@@ -176,21 +213,23 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="@string/time_val"
-                                    android:textColor="@color/dark_text"
+                                    android:textColor="@color/text_primary"
                                     android:textSize="14sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
-                    </androidx.cardview.widget.CardView>
+                    </com.google.android.material.card.MaterialCardView>
 
                     <!-- Food Category Card -->
-                    <androidx.cardview.widget.CardView
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        app:cardBackgroundColor="#F8F9FA"
-                        app:cardCornerRadius="14dp"
-                        app:cardElevation="0dp">
+                        app:cardBackgroundColor="@color/background_light"
+                        app:cardCornerRadius="16dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/divider_gray"
+                        app:strokeWidth="1dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -215,7 +254,7 @@
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="@string/calories_label"
-                                    android:textColor="@color/subtext_gray"
+                                    android:textColor="@color/text_secondary"
                                     android:textSize="11sp" />
 
                                 <TextView
@@ -224,49 +263,54 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="2dp"
                                     android:text="@string/calories_val"
-                                    android:textColor="@color/dark_text"
+                                    android:textColor="@color/text_primary"
                                     android:textSize="14sp"
                                     android:textStyle="bold" />
                             </LinearLayout>
                         </LinearLayout>
-                    </androidx.cardview.widget.CardView>
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
 
                 <!-- Chef Profile Card (Dianne Russell) -->
-                <androidx.cardview.widget.CardView
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="24dp"
-                    app:cardBackgroundColor="#F8F9FA"
+                    app:cardBackgroundColor="@color/background_light"
                     app:cardCornerRadius="16dp"
-                    app:cardElevation="0dp">
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/divider_gray"
+                    app:strokeWidth="1dp">
 
                     <RelativeLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:padding="12dp">
 
-                        <androidx.cardview.widget.CardView
+                        <com.google.android.material.card.MaterialCardView
                             android:id="@+id/cardChefAvatar"
                             android:layout_width="44dp"
                             android:layout_height="44dp"
                             android:layout_alignParentStart="true"
                             android:layout_centerVertical="true"
                             app:cardCornerRadius="22dp"
-                            app:cardElevation="0dp">
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/divider_gray"
+                            app:strokeWidth="1dp">
 
                             <ImageView
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:contentDescription="@string/author_name"
                                 android:src="@drawable/img_chef_dianne" />
-                        </androidx.cardview.widget.CardView>
+                        </com.google.android.material.card.MaterialCardView>
 
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_centerVertical="true"
                             android:layout_marginStart="12dp"
+                            android:layout_toStartOf="@id/llChefActions"
                             android:layout_toEndOf="@id/cardChefAvatar"
                             android:orientation="vertical">
 
@@ -275,7 +319,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/author_name"
-                                android:textColor="@color/dark_text"
+                                android:textColor="@color/text_primary"
                                 android:textSize="14sp"
                                 android:textStyle="bold" />
 
@@ -283,11 +327,12 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/author_role"
-                                android:textColor="@color/subtext_gray"
+                                android:textColor="@color/text_secondary"
                                 android:textSize="12sp" />
                         </LinearLayout>
 
                         <LinearLayout
+                            android:id="@+id/llChefActions"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
@@ -316,9 +361,31 @@
                                 android:src="@drawable/ic_call" />
                         </LinearLayout>
                     </RelativeLayout>
-                </androidx.cardview.widget.CardView>
+                </com.google.android.material.card.MaterialCardView>
 
-                <!-- Ingredients Header Row -->
+                <!-- Week 08: Schedule to Cook Button -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnScheduleCook"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="46dp"
+                    android:layout_marginBottom="20dp"
+                    android:backgroundTint="@color/secondary_tint"
+                    android:text="@string/btn_schedule_to_cook"
+                    android:textAllCaps="false"
+                    android:textColor="@color/primary_color"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="23dp"
+                    app:icon="@drawable/ic_calendar"
+                    app:iconGravity="textStart"
+                    app:iconPadding="8dp"
+                    app:iconSize="18dp"
+                    app:iconTint="@color/primary_color"
+                    app:strokeColor="@color/primary_color"
+                    app:strokeWidth="1.2dp" />
+
+                <!-- Ingredients Header Row with Stepper (+ / -) -->
                 <RelativeLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -327,86 +394,154 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
+                        android:layout_toStartOf="@id/llServingStepper"
                         android:text="@string/section_ingredients"
-                        android:textColor="@color/dark_text"
+                        android:textColor="@color/text_primary"
                         android:textSize="18sp"
                         android:textStyle="bold" />
 
-                    <TextView
+                    <LinearLayout
+                        android:id="@+id/llServingStepper"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentEnd="true"
-                        android:text="@string/serving_count"
-                        android:textColor="@color/subtext_gray"
-                        android:textSize="13sp" />
+                        android:layout_centerVertical="true"
+                        android:background="@drawable/bg_serving_stepper"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="3dp">
+
+                        <ImageButton
+                            android:id="@+id/btnServingMinus"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_stepper_button"
+                            android:contentDescription="@string/desc_back"
+                            android:padding="6dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_minus"
+                            app:tint="@color/primary_color" />
+
+                        <TextView
+                            android:id="@+id/tvServingCount"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:minWidth="64dp"
+                            android:paddingHorizontal="6dp"
+                            android:text="@string/serving_count"
+                            android:textColor="@color/primary_color"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <ImageButton
+                            android:id="@+id/btnServingPlus"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:background="@drawable/bg_stepper_button"
+                            android:contentDescription="@string/desc_back"
+                            android:padding="6dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_add"
+                            app:tint="@color/primary_color" />
+                    </LinearLayout>
                 </RelativeLayout>
 
-                <!-- Ingredients Checklist -->
-                <CheckBox
-                    android:id="@+id/cbIngredient1"
+                <!-- Dynamic Ingredients Checklist -->
+                <LinearLayout
+                    android:id="@+id/llIngredientsContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:buttonTint="@color/orange_primary"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="0dp"
-                    android:text="@string/ingredient_1"
-                    android:textColor="@color/dark_text"
-                    android:textSize="14sp" />
+                    android:layout_marginBottom="20dp"
+                    android:orientation="vertical" />
 
-                <CheckBox
-                    android:id="@+id/cbIngredient2"
+                <!-- Step-by-Step Instructions Section -->
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:buttonTint="@color/orange_primary"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="0dp"
-                    android:text="@string/ingredient_2"
-                    android:textColor="@color/dark_text"
-                    android:textSize="14sp" />
+                    android:layout_marginBottom="10dp"
+                    android:text="@string/section_instructions"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
 
-                <CheckBox
-                    android:id="@+id/cbIngredient3"
+                <LinearLayout
+                    android:id="@+id/llStepsContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:buttonTint="@color/orange_primary"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="0dp"
-                    android:text="@string/ingredient_3"
-                    android:textColor="@color/dark_text"
-                    android:textSize="14sp" />
-
-                <CheckBox
-                    android:id="@+id/cbIngredient4"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:buttonTint="@color/orange_primary"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="0dp"
-                    android:text="@string/ingredient_4"
-                    android:textColor="@color/dark_text"
-                    android:textSize="14sp" />
+                    android:orientation="vertical" />
 
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
-    <!-- Bottom Floating "Watch Video ▶" CTA Button -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnWatchVideo"
+    <!-- Bottom Action Container: "Ask AI Chef" + "Watch Video" -->
+    <LinearLayout
+        android:id="@+id/bottomActionContainer"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:layout_margin="16dp"
-        android:backgroundTint="@color/orange_primary"
-        android:text="@string/btn_watch_video"
-        android:textAllCaps="false"
-        android:textColor="@color/white"
-        android:textSize="16sp"
-        android:textStyle="bold"
-        app:cornerRadius="28dp"
-        app:icon="@drawable/ic_play"
-        app:iconGravity="textStart"
-        app:iconPadding="8dp"
-        app:iconTint="@color/white" />
+        android:background="@color/background_light"
+        android:elevation="8dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAskAiChef"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/secondary_tint"
+            android:ellipsize="end"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:paddingHorizontal="12dp"
+            android:stateListAnimator="@null"
+            android:text="@string/btn_ask_ai_chef"
+            android:textAllCaps="false"
+            android:textColor="@color/primary_color"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:cornerRadius="26dp"
+            app:elevation="0dp"
+            app:icon="@drawable/ic_sparkle"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconSize="18dp"
+            app:iconTint="@color/primary_color"
+            app:strokeColor="@color/primary_color"
+            app:strokeWidth="1.5dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnWatchVideo"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/primary_color"
+            android:ellipsize="end"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:maxLines="1"
+            android:paddingHorizontal="12dp"
+            android:stateListAnimator="@null"
+            android:text="@string/btn_watch_video"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:cornerRadius="26dp"
+            app:elevation="0dp"
+            app:icon="@drawable/ic_play"
+            app:iconGravity="textStart"
+            app:iconPadding="6dp"
+            app:iconSize="18dp"
+            app:iconTint="@color/white" />
+    </LinearLayout>
 
 </RelativeLayout>

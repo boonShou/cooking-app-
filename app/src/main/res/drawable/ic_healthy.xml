@@ -1,0 +1,53 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Green Bowl Base -->
+    <path
+        android:fillColor="#81C784"
+        android:pathData="M8,24 C8,36 15,41 24,41 C33,41 40,36 40,24 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Bowl rim stripe -->
+    <path
+        android:fillColor="#388E3C"
+        android:pathData="M8,24 C8,21.5 15,21.5 24,21.5 C33,21.5 40,21.5 40,24 C40,26.5 33,26.5 24,26.5 C15,26.5 8,26.5 8,24 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Crisp Lettuce Leaves -->
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M11,22 C10,16 16,13 20,16 C22,12 28,12 30,16 C34,13 38,17 37,22 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Tomato wedges -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M14,19 C14,15 18,14 20,17 C19,19 16,20 14,19 Z"
+        android:strokeColor="#2C3532"
+        android:strokeWidth="1.2" />
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M30,19 C31,15 35,16 35,19 C33,20 31,20 30,19 Z"
+        android:strokeColor="#2C3532"
+        android:strokeWidth="1.2" />
+    <!-- Avocado Slice -->
+    <path
+        android:fillColor="#AED581"
+        android:pathData="M21,17 C23,14 27,14 28,18 C26,20 22,19 21,17 Z"
+        android:strokeColor="#2C3532"
+        android:strokeWidth="1.2" />
+    <!-- Cucumber slice -->
+    <path
+        android:fillColor="#C8E6C9"
+        android:pathData="M23,20 A3,3 0 1,1 22.99,20 Z"
+        android:strokeColor="#2E7D32"
+        android:strokeWidth="1" />
+</vector>

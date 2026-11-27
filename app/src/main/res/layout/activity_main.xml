@@ -5,7 +5,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_gray"
+    android:background="@color/background_light"
     tools:context=".MainActivity">
 
     <!-- Scrollable Content -->
@@ -38,6 +38,18 @@
                     android:orientation="horizontal">
 
                     <ImageButton
+                        android:id="@+id/btnAddMenu"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/bg_button_orange"
+                        android:contentDescription="@string/desc_add_menu"
+                        android:padding="10dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_add"
+                        app:tint="@color/white" />
+
+                    <ImageButton
                         android:id="@+id/btnSparkle"
                         android:layout_width="40dp"
                         android:layout_height="40dp"
@@ -68,20 +80,22 @@
                     android:orientation="horizontal">
 
                     <!-- Profile Avatar -->
-                    <androidx.cardview.widget.CardView
+                    <com.google.android.material.card.MaterialCardView
                         android:layout_width="44dp"
                         android:layout_height="44dp"
                         android:layout_marginEnd="12dp"
-                        app:cardBackgroundColor="@color/orange_header_bg"
+                        app:cardBackgroundColor="@color/secondary_tint"
                         app:cardCornerRadius="22dp"
-                        app:cardElevation="0dp">
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/divider_gray"
+                        app:strokeWidth="1dp">
 
                         <ImageView
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:contentDescription="@string/nav_profile"
                             android:src="@drawable/img_chef_dianne" />
-                    </androidx.cardview.widget.CardView>
+                    </com.google.android.material.card.MaterialCardView>
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -92,14 +106,15 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/home_greeting_m"
-                            android:textColor="@color/subtext_gray"
+                            android:textColor="@color/text_secondary"
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/tvGreetingName"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/home_username"
-                            android:textColor="@color/dark_text"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -113,11 +128,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="20dp"
                 android:text="@string/home_title_question"
-                android:textColor="@color/dark_text"
+                android:textColor="@color/text_primary"
                 android:textSize="26sp"
                 android:textStyle="bold" />
 
-            <!-- Search Bar Row with Round Orange Button -->
+            <!-- Search Bar Row with Round Sage Button -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
@@ -143,10 +158,11 @@
                     android:autofillHints=""
                     android:background="@null"
                     android:hint="@string/search_hint_cook"
+                    android:imeOptions="actionSearch"
                     android:importantForAutofill="no"
                     android:inputType="text"
-                    android:textColor="@color/dark_text"
-                    android:textColorHint="@color/subtext_gray"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_secondary"
                     android:textSize="14sp" />
 
                 <ImageButton
@@ -157,14 +173,67 @@
                     android:contentDescription="@string/desc_search"
                     android:padding="11dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_search" />
+                    android:src="@drawable/ic_search"
+                    app:tint="@color/white" />
             </LinearLayout>
+
+            <!-- Categories Header: Title + See All / Filter -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentStart="true"
+                    android:layout_centerVertical="true"
+                    android:layout_toStartOf="@id/llCategoriesActions"
+                    android:text="@string/title_categories"
+                    android:textColor="@color/text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/llCategoriesActions"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentEnd="true"
+                    android:layout_centerVertical="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tvSeeAllCategories"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="?android:attr/selectableItemBackground"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="4dp"
+                        android:text="@string/see_all"
+                        android:textColor="@color/primary_color"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <ImageButton
+                        android:id="@+id/btnFilterCategories"
+                        android:layout_width="32dp"
+                        android:layout_height="32dp"
+                        android:layout_marginStart="2dp"
+                        android:background="@drawable/bg_card_stat"
+                        android:contentDescription="@string/desc_filter_categories"
+                        android:padding="6dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_filter"
+                        app:tint="@color/primary_color" />
+                </LinearLayout>
+            </RelativeLayout>
 
             <!-- Circular Category Row (Western, Dessert, Pizza, Burger, Coffee) -->
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="28dp"
+                android:layout_marginBottom="24dp"
                 android:scrollbars="none">
 
                 <LinearLayout
@@ -181,29 +250,33 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <androidx.cardview.widget.CardView
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardCatWestern"
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            app:cardBackgroundColor="@color/orange_soft"
+                            app:cardBackgroundColor="@color/card_surface"
                             app:cardCornerRadius="28dp"
-                            app:cardElevation="0dp">
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/divider_gray"
+                            app:strokeWidth="1dp">
 
                             <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
+                                android:id="@+id/ivCatWestern"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@string/cat_western"
                                 android:src="@drawable/ic_western" />
-                        </androidx.cardview.widget.CardView>
+                        </com.google.android.material.card.MaterialCardView>
 
                         <TextView
+                            android:id="@+id/tvCatWestern"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="@string/cat_western"
-                            android:textColor="@color/dark_text"
-                            android:textSize="12sp"
-                            android:textStyle="bold" />
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
                     </LinearLayout>
 
                     <!-- Dessert -->
@@ -215,27 +288,32 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <androidx.cardview.widget.CardView
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardCatDessert"
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            app:cardBackgroundColor="#F1F3F5"
+                            app:cardBackgroundColor="@color/card_surface"
                             app:cardCornerRadius="28dp"
-                            app:cardElevation="0dp">
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/divider_gray"
+                            app:strokeWidth="1dp">
 
                             <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
+                                android:id="@+id/ivCatDessert"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@string/cat_dessert"
                                 android:src="@drawable/ic_dessert" />
-                        </androidx.cardview.widget.CardView>
+                        </com.google.android.material.card.MaterialCardView>
 
                         <TextView
+                            android:id="@+id/tvCatDessert"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="@string/cat_dessert"
-                            android:textColor="@color/subtext_gray"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -248,27 +326,32 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <androidx.cardview.widget.CardView
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardCatPizza"
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            app:cardBackgroundColor="#F1F3F5"
+                            app:cardBackgroundColor="@color/card_surface"
                             app:cardCornerRadius="28dp"
-                            app:cardElevation="0dp">
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/divider_gray"
+                            app:strokeWidth="1dp">
 
                             <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
+                                android:id="@+id/ivCatPizza"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@string/cat_pizza"
                                 android:src="@drawable/ic_pizza" />
-                        </androidx.cardview.widget.CardView>
+                        </com.google.android.material.card.MaterialCardView>
 
                         <TextView
+                            android:id="@+id/tvCatPizza"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="@string/cat_pizza"
-                            android:textColor="@color/subtext_gray"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -281,27 +364,32 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <androidx.cardview.widget.CardView
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardCatBurger"
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            app:cardBackgroundColor="#F1F3F5"
+                            app:cardBackgroundColor="@color/card_surface"
                             app:cardCornerRadius="28dp"
-                            app:cardElevation="0dp">
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/divider_gray"
+                            app:strokeWidth="1dp">
 
                             <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
+                                android:id="@+id/ivCatBurger"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@string/cat_burger"
                                 android:src="@drawable/ic_burger" />
-                        </androidx.cardview.widget.CardView>
+                        </com.google.android.material.card.MaterialCardView>
 
                         <TextView
+                            android:id="@+id/tvCatBurger"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="@string/cat_burger"
-                            android:textColor="@color/subtext_gray"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
 
@@ -313,27 +401,32 @@
                         android:gravity="center"
                         android:orientation="vertical">
 
-                        <androidx.cardview.widget.CardView
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/cardCatCoffee"
                             android:layout_width="56dp"
                             android:layout_height="56dp"
-                            app:cardBackgroundColor="#F1F3F5"
+                            app:cardBackgroundColor="@color/card_surface"
                             app:cardCornerRadius="28dp"
-                            app:cardElevation="0dp">
+                            app:cardElevation="0dp"
+                            app:strokeColor="@color/divider_gray"
+                            app:strokeWidth="1dp">
 
                             <ImageView
-                                android:layout_width="26dp"
-                                android:layout_height="26dp"
+                                android:id="@+id/ivCatCoffee"
+                                android:layout_width="32dp"
+                                android:layout_height="32dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@string/cat_coffee"
                                 android:src="@drawable/ic_coffee" />
-                        </androidx.cardview.widget.CardView>
+                        </com.google.android.material.card.MaterialCardView>
 
                         <TextView
+                            android:id="@+id/tvCatCoffee"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:text="@string/cat_coffee"
-                            android:textColor="@color/subtext_gray"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -341,145 +434,43 @@
 
             <!-- Popular Lunch Header -->
             <TextView
+                android:id="@+id/tvSectionPopular"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:text="@string/section_popular_lunch"
-                android:textColor="@color/dark_text"
+                android:textColor="@color/text_primary"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
-            <!-- Popular Lunch Cards -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardSalmonRecipe"
+            <!-- Dynamic Recipe Cards Container -->
+            <LinearLayout
+                android:id="@+id/llRecipesContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
-                app:cardBackgroundColor="#FFF3EE"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="0dp">
+                android:orientation="vertical" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="120dp"
-                        android:layout_height="120dp"
-                        android:layout_marginBottom="12dp"
-                        app:cardCornerRadius="60dp"
-                        app:cardElevation="4dp">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:contentDescription="@string/desc_recipe_image"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/img_food_placeholder" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/recipe1_title"
-                        android:textColor="@color/dark_text"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginBottom="14dp"
-                        android:gravity="center"
-                        android:text="@string/recipe1_short_desc"
-                        android:textColor="@color/subtext_gray"
-                        android:textSize="13sp" />
-
-                    <!-- "Let's cook" Orange Button -->
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnLetsCookSalmon"
-                        android:layout_width="140dp"
-                        android:layout_height="44dp"
-                        android:backgroundTint="@color/orange_primary"
-                        android:text="@string/btn_lets_cook"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        app:cornerRadius="22dp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- Card 2: Creamy Tomato Pasta -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardPastaRecipe"
+            <!-- Empty State -->
+            <TextView
+                android:id="@+id/tvEmptyRecipes"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="20dp"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="24dp"
-                app:cardElevation="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_horizontal"
-                    android:orientation="vertical"
-                    android:padding="20dp">
-
-                    <androidx.cardview.widget.CardView
-                        android:layout_width="120dp"
-                        android:layout_height="120dp"
-                        android:layout_marginBottom="12dp"
-                        app:cardCornerRadius="60dp"
-                        app:cardElevation="4dp">
-
-                        <ImageView
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:contentDescription="@string/desc_recipe_image"
-                            android:scaleType="centerCrop"
-                            android:src="@drawable/img_pasta" />
-                    </androidx.cardview.widget.CardView>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/recipe2_title"
-                        android:textColor="@color/dark_text"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:layout_marginBottom="14dp"
-                        android:gravity="center"
-                        android:text="@string/recipe2_stats"
-                        android:textColor="@color/subtext_gray"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnLetsCookPasta"
-                        android:layout_width="140dp"
-                        android:layout_height="44dp"
-                        android:backgroundTint="@color/orange_primary"
-                        android:text="@string/btn_lets_cook"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="14sp"
-                        android:textStyle="bold"
-                        app:cornerRadius="22dp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
+                android:gravity="center"
+                android:paddingVertical="36dp"
+                android:text="@string/empty_home_recipes"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                android:visibility="gone" />
 
         </LinearLayout>
     </ScrollView>
+
+    <!-- Hairline Divider above Bottom Navigation -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_above="@id/bottomNav"
+        android:background="@color/divider_gray" />
 
     <!-- Bottom Navigation Bar -->
     <LinearLayout
@@ -487,12 +478,12 @@
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:layout_alignParentBottom="true"
-        android:background="@color/white"
+        android:background="@color/card_surface"
         android:baselineAligned="false"
-        android:elevation="8dp"
+        android:elevation="4dp"
         android:gravity="center"
         android:orientation="horizontal"
-        android:weightSum="3"
+        android:weightSum="4"
         tools:ignore="UseCompoundDrawables">
 
         <LinearLayout
@@ -509,16 +500,43 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:contentDescription="@string/nav_home"
-                android:src="@drawable/ic_home" />
+                android:src="@drawable/ic_home"
+                app:tint="@color/primary_color" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/nav_home"
-                android:textColor="@color/orange_primary"
+                android:textColor="@color/primary_color"
                 android:textSize="11sp"
                 android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navPlan"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@string/nav_plan"
+                android:src="@drawable/ic_calendar"
+                app:tint="@color/text_secondary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/nav_plan"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -535,14 +553,15 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:contentDescription="@string/nav_saved"
-                android:src="@drawable/ic_bookmark" />
+                android:src="@drawable/ic_bookmark"
+                app:tint="@color/text_secondary" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/nav_saved"
-                android:textColor="@color/subtext_gray"
+                android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -560,14 +579,15 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:contentDescription="@string/nav_profile"
-                android:src="@drawable/ic_profile" />
+                android:src="@drawable/ic_profile"
+                app:tint="@color/text_secondary" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/nav_profile"
-                android:textColor="@color/subtext_gray"
+                android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>

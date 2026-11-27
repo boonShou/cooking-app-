@@ -5,7 +5,7 @@
     android:viewportWidth="100"
     android:viewportHeight="100">
     <path
-        android:fillColor="#FFE5D9"
+        android:fillColor="@color/secondary_tint"
         android:pathData="M0,0h100v100H0z"/>
     <!-- Chef Hat -->
     <path
