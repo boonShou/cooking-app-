@@ -147,35 +147,64 @@ class RecipeDetailActivity : AppCompatActivity() {
 
         val openCategoryTeachDialog = View.OnClickListener {
             val target = currentRecipe ?: return@OnClickListener
-            val categories = SmartCategoryClassifier.supportedCategories.toTypedArray()
-            val currentIdx = categories.indexOfFirst { it.equals(target.category, ignoreCase = true) }
+            val baseCategories = RecipeRepository.getAllCategories(this)
+            val createNewOption = "+ Create New Category…"
+            val options = (baseCategories + createNewOption).toTypedArray()
+            val currentIdx = baseCategories.indexOfFirst { it.equals(target.category, ignoreCase = true) }
                 .coerceAtLeast(0)
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dialog_teach_ai_category_title)
-                .setSingleChoiceItems(categories, currentIdx) { dialog, which ->
-                    val newCategory = categories[which]
-                    val oldCategory = target.category
-                    if (!newCategory.equals(oldCategory, ignoreCase = true)) {
-                        val updated = target.copy(category = newCategory)
-                        currentRecipe = updated
-                        RecipeRepository.addOrUpdateRecipe(this, updated)
+
+            fun applyCategoryChange(newCategory: String) {
+                val normalized = RecipeRepository.normalizeCategoryLabel(newCategory) ?: return
+                val oldCategory = target.category
+                RecipeRepository.ensureCategoryRegistered(this, normalized)
+                if (!normalized.equals(oldCategory, ignoreCase = true)) {
+                    val updated = target.copy(category = normalized)
+                    currentRecipe = updated
+                    RecipeRepository.addOrUpdateRecipe(this, updated)
+                    if (normalized in SmartCategoryClassifier.supportedCategories) {
                         SmartCategoryLearner.learnUserCorrection(
                             context = this,
                             title = updated.title,
                             ingredients = updated.ingredients,
                             photoLabels = emptyList(),
-                            correctCategory = newCategory,
+                            correctCategory = normalized,
                             wrongCategory = oldCategory
                         )
-                        tvCategory.text = newCategory
-                        tvCategoryBadge.text = getString(R.string.category_badge_editable, newCategory)
-                        Toast.makeText(
-                            this,
-                            getString(R.string.toast_ai_learned_category, newCategory),
-                            Toast.LENGTH_LONG
-                        ).show()
                     }
+                    tvCategory.text = normalized
+                    tvCategoryBadge.text = getString(R.string.category_badge_editable, normalized)
+                    Toast.makeText(
+                        this,
+                        getString(R.string.toast_ai_learned_category, normalized),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
+
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dialog_teach_ai_category_title)
+                .setSingleChoiceItems(options, currentIdx) { dialog, which ->
+                    val chosen = options[which]
                     dialog.dismiss()
+                    if (chosen == createNewOption) {
+                        val input = EditText(this).apply {
+                            hint = "e.g. Dim Sum, Mexican, Seafood"
+                            setPadding(48, 32, 48, 16)
+                        }
+                        MaterialAlertDialogBuilder(this)
+                            .setTitle("Create New Category ✨")
+                            .setView(input)
+                            .setPositiveButton("Save") { _, _ ->
+                                val custom = input.text.toString().trim()
+                                if (custom.isNotEmpty()) {
+                                    applyCategoryChange(custom)
+                                }
+                            }
+                            .setNegativeButton(android.R.string.cancel, null)
+                            .show()
+                    } else {
+                        applyCategoryChange(chosen)
+                    }
                 }
                 .setNegativeButton(android.R.string.cancel, null)
                 .show()

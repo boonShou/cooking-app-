@@ -485,7 +485,38 @@ object CookingCoachAiEngine {
             )
         }
 
-        // 1f. Beginner / "I don't know how to cook / start / what to do" Guide
+        // 1f. Recipe Info / Menu Name / Dish Overview ("what is the menu name again?", "what am I cooking?", "about this dish")
+        if (matchesAny(
+                lower,
+                listOf(
+                    "menu name", "dish name", "recipe name", "name of the menu", "name of the dish",
+                    "name of this", "what is the menu", "what is this menu", "what is this dish",
+                    "what dish is this", "what recipe is this", "what am i cooking", "what are we cooking",
+                    "what is it called", "tell me about this", "describe this", "about this dish",
+                    "what category", "what cuisine", "which country", "where is this from"
+                )
+            )
+        ) {
+            val category = recipe?.category ?: "Homemade"
+            val country = recipe?.country?.takeIf { it.isNotBlank() } ?: "International"
+            val prepTime = recipe?.prepTime ?: "20–30 min"
+            val calories = recipe?.calories ?: "350 kcal"
+            val rating = recipe?.rating ?: "4.8"
+            val desc = recipe?.description?.takeIf { it.isNotBlank() }
+                ?: "A delicious freshly prepared dish."
+            return CoachReply(
+                message = buildString {
+                    append("🍽️ **Current Dish:** **$recipeTitle**\n\n")
+                    append("• **Category & Cuisine:** $category • $country\n")
+                    append("• **Prep Time:** $prepTime  |  **Calories:** $calories  |  **Rating:** ⭐ $rating\n")
+                    append("• **Details:** ${ingredients.size} ingredients, ${steps.size.coerceAtLeast(1)} steps (currently on **Step ${currentStepIndex + 1}**)\n\n")
+                    append("**About this dish:** $desc")
+                },
+                quickFollowUps = listOf("Read ingredients", "Read current step", "Guide me from Step 1")
+            )
+        }
+
+        // 1g. Beginner / "I don't know how to cook / start / what to do" Guide
         if (matchesAny(
                 lower,
                 listOf(

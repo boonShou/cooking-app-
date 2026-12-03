@@ -23,7 +23,6 @@ import androidx.core.view.WindowInsetsCompat
 import coil.load
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.snackbar.Snackbar
 
 class SavedActivity : AppCompatActivity() {
 
@@ -44,7 +43,10 @@ class SavedActivity : AppCompatActivity() {
         val label: TextView
     )
 
-    private lateinit var categoryChips: List<CategoryChip>
+    private lateinit var llSavedCategoriesRow: LinearLayout
+    private lateinit var baseCategoryChips: List<CategoryChip>
+    private val categoryChips = mutableListOf<CategoryChip>()
+    private val dynamicCategoryViews = mutableListOf<View>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -65,10 +67,13 @@ class SavedActivity : AppCompatActivity() {
 
         val navHome = findViewById<LinearLayout>(R.id.navHome)
         val navPlan = findViewById<LinearLayout>(R.id.navPlan)
+        val navExplore = findViewById<LinearLayout>(R.id.navExplore)
         val navSaved = findViewById<LinearLayout>(R.id.navSaved)
         val navProfile = findViewById<LinearLayout>(R.id.navProfile)
 
-        categoryChips = listOf(
+        llSavedCategoriesRow = findViewById(R.id.llSavedCategoriesRow)
+
+        baseCategoryChips = listOf(
             CategoryChip("Western", findViewById(R.id.catWesternSaved), findViewById(R.id.cardCatWesternSaved), findViewById(R.id.ivCatWesternSaved), findViewById(R.id.tvCatWesternSaved)),
             CategoryChip("Dessert", findViewById(R.id.catDessertSaved), findViewById(R.id.cardCatDessertSaved), findViewById(R.id.ivCatDessertSaved), findViewById(R.id.tvCatDessertSaved)),
             CategoryChip("Pizza", findViewById(R.id.catPizzaSaved), findViewById(R.id.cardCatPizzaSaved), findViewById(R.id.ivCatPizzaSaved), findViewById(R.id.tvCatPizzaSaved)),
@@ -76,13 +81,7 @@ class SavedActivity : AppCompatActivity() {
             CategoryChip("Coffee", findViewById(R.id.catCoffeeSaved), findViewById(R.id.cardCatCoffeeSaved), findViewById(R.id.ivCatCoffeeSaved), findViewById(R.id.tvCatCoffeeSaved))
         )
 
-        categoryChips.forEach { chip ->
-            chip.container.setOnClickListener {
-                selectedCategory = if (selectedCategory == chip.name) null else chip.name
-                updateCategoryStyles()
-                renderSavedRecipes()
-            }
-        }
+        syncDynamicCategoryChips()
 
         val tvSeeAllCategories = findViewById<TextView>(R.id.tvSeeAllSavedCategories)
         val btnFilterCategories = findViewById<ImageButton>(R.id.btnFilterSavedCategories)
@@ -118,6 +117,10 @@ class SavedActivity : AppCompatActivity() {
             startActivity(Intent(this, MealPlannerActivity::class.java))
         }
 
+        navExplore.setOnClickListener {
+            startActivity(Intent(this, ExploreMenuActivity::class.java))
+        }
+
         navSaved.setOnClickListener {
             savedScrollView.smoothScrollTo(0, 0)
         }
@@ -131,7 +134,77 @@ class SavedActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        syncDynamicCategoryChips()
+        updateCategoryStyles()
         renderSavedRecipes()
+    }
+
+    private fun syncDynamicCategoryChips() {
+        dynamicCategoryViews.forEach { llSavedCategoriesRow.removeView(it) }
+        dynamicCategoryViews.clear()
+        categoryChips.clear()
+        categoryChips.addAll(baseCategoryChips)
+
+        val baseNames = baseCategoryChips.map { it.name.lowercase() }.toSet()
+        val extraCategories = RecipeRepository.getAllCategories(this)
+            .filter { it.lowercase() !in baseNames }
+
+        val density = resources.displayMetrics.density
+        extraCategories.forEach { catName ->
+            val container = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    marginStart = (16 * density).toInt()
+                }
+            }
+            val card = MaterialCardView(this).apply {
+                layoutParams = LinearLayout.LayoutParams((56 * density).toInt(), (56 * density).toInt())
+                radius = 28 * density
+                cardElevation = 0f
+                setCardBackgroundColor(ContextCompat.getColor(context, R.color.card_surface))
+                strokeColor = ContextCompat.getColor(context, R.color.divider_gray)
+                strokeWidth = (1 * density).toInt()
+            }
+            val icon = ImageView(this).apply {
+                layoutParams = android.widget.FrameLayout.LayoutParams(
+                    (32 * density).toInt(),
+                    (32 * density).toInt(),
+                    android.view.Gravity.CENTER
+                )
+                setImageResource(RecipeRepository.getCategoryIconRes(catName))
+                contentDescription = catName
+            }
+            card.addView(icon)
+            val label = TextView(this).apply {
+                text = catName
+                textSize = 12f
+                setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+                maxLines = 1
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    topMargin = (6 * density).toInt()
+                }
+            }
+            container.addView(card)
+            container.addView(label)
+            llSavedCategoriesRow.addView(container)
+            dynamicCategoryViews.add(container)
+            categoryChips.add(CategoryChip(catName, container, card, icon, label))
+        }
+
+        categoryChips.forEach { chip ->
+            chip.container.setOnClickListener {
+                selectedCategory = if (selectedCategory == chip.name) null else chip.name
+                updateCategoryStyles()
+                renderSavedRecipes()
+            }
+        }
     }
 
     private fun updateCategoryStyles() {
@@ -235,19 +308,18 @@ class SavedActivity : AppCompatActivity() {
     private fun showRemovedSnackbar(recipe: Recipe) {
         val rootView = findViewById<View>(R.id.mainSaved)
         val bottomNav = findViewById<View>(R.id.bottomNav)
-        Snackbar.make(
-            rootView,
-            getString(R.string.snackbar_removed_from_saved, recipe.title),
-            Snackbar.LENGTH_LONG
-        )
-            .setAnchorView(bottomNav)
-            .setTextMaxLines(3)
-            .setAction(R.string.action_undo) {
+        AppNotificationBanner.show(
+            rootView = rootView,
+            title = "Removed from Saved",
+            message = "\"${recipe.title}\" removed from Saved Menu",
+            iconRes = R.drawable.ic_favorite,
+            anchorView = bottomNav,
+            actionLabel = getString(R.string.action_undo),
+            onAction = {
                 RecipeRepository.toggleFavorite(this, recipe.id)
                 renderSavedRecipes()
             }
-            .setActionTextColor(ContextCompat.getColor(this, R.color.accent_gold))
-            .show()
+        )
     }
 
     private fun openRecipeDetail(recipeId: String, openAiBot: Boolean = false) {

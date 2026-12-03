@@ -23,6 +23,25 @@ object UserPreferencesManager {
     private const val KEY_DIETARY_MODE = "preferred_dietary_mode"
     private const val KEY_VOICE_READ_ALOUD = "voice_read_aloud_enabled"
     private const val KEY_DEFAULT_REMINDER = "default_meal_reminder"
+    private const val KEY_AI_ENGINE_MODE = "preferred_ai_engine_mode"
+    private const val KEY_CUSTOM_API_PROVIDER = "custom_api_provider"
+    private const val KEY_CUSTOM_API_KEY = "custom_api_key"
+    private const val KEY_CUSTOM_API_MODEL = "custom_api_model"
+    private const val KEY_CUSTOM_API_ENDPOINT = "custom_api_endpoint"
+
+    // Supported AI Chef Engine Modes (Offline + Bring-Your-Own-Key Cloud API)
+    const val AI_ENGINE_AUTO = "Auto (Best Available)"
+    const val AI_ENGINE_QWEN = "Offline AI Chef (Built-in LLM)"
+    const val AI_ENGINE_GEMMA = "Offline Gemma 3 1B (Local LLM)"
+    const val AI_ENGINE_RULE_COACH = "Offline Rule Coach (Instant)"
+    const val AI_ENGINE_CUSTOM_API = "Custom AI API (Own Key) ☁️"
+
+    // Supported Custom API Providers
+    const val PROVIDER_GEMINI = "Google Gemini"
+    const val PROVIDER_OPENAI = "OpenAI"
+    const val PROVIDER_DEEPSEEK = "DeepSeek"
+    const val PROVIDER_OPENROUTER = "OpenRouter"
+    const val PROVIDER_CUSTOM = "Custom (OpenAI-Compatible)"
 
     // Default Values
     const val DEFAULT_CHEF_NAME = "Guest Chef"
@@ -30,6 +49,9 @@ object UserPreferencesManager {
     const val DEFAULT_DIETARY_MODE = "All"
     const val DEFAULT_VOICE_READ_ALOUD = true
     const val DEFAULT_REMINDER = "1 Day Early"
+    const val DEFAULT_AI_ENGINE_MODE = AI_ENGINE_AUTO
+    const val DEFAULT_API_PROVIDER = PROVIDER_GEMINI
+    const val DEFAULT_API_MODEL = "gemini-2.5-flash"
 
     private fun getPrefs(context: Context): SharedPreferences {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -77,12 +99,43 @@ object UserPreferencesManager {
         context: Context,
         dietaryMode: String,
         voiceEnabled: Boolean,
-        defaultReminder: String
+        defaultReminder: String,
+        aiEngineMode: String = getAiEngineMode(context)
     ) {
         getPrefs(context).edit()
             .putString(KEY_DIETARY_MODE, dietaryMode.ifBlank { DEFAULT_DIETARY_MODE })
             .putBoolean(KEY_VOICE_READ_ALOUD, voiceEnabled)
             .putString(KEY_DEFAULT_REMINDER, defaultReminder.ifBlank { DEFAULT_REMINDER })
+            .putString(KEY_AI_ENGINE_MODE, aiEngineMode.ifBlank { DEFAULT_AI_ENGINE_MODE })
+            .apply()
+    }
+
+    /**
+     * Saves or updates only the preferred AI Chef engine mode.
+     */
+    fun saveAiEngineMode(context: Context, aiEngineMode: String) {
+        getPrefs(context).edit()
+            .putString(KEY_AI_ENGINE_MODE, aiEngineMode.ifBlank { DEFAULT_AI_ENGINE_MODE })
+            .apply()
+    }
+
+    /**
+     * Saves or updates the user's own Cloud AI API configuration locally in private SharedPreferences.
+     */
+    fun saveCustomApiConfig(
+        context: Context,
+        provider: String,
+        apiKey: String,
+        model: String,
+        endpoint: String = ""
+    ) {
+        val cleanProvider = provider.trim().ifBlank { DEFAULT_API_PROVIDER }
+        val cleanModel = model.trim().ifBlank { CloudAiChefClient.defaultModelForProvider(cleanProvider) }
+        getPrefs(context).edit()
+            .putString(KEY_CUSTOM_API_PROVIDER, cleanProvider)
+            .putString(KEY_CUSTOM_API_KEY, apiKey.trim())
+            .putString(KEY_CUSTOM_API_MODEL, cleanModel)
+            .putString(KEY_CUSTOM_API_ENDPOINT, endpoint.trim())
             .apply()
     }
 
@@ -151,19 +204,55 @@ object UserPreferencesManager {
         return getPrefs(context).getString(KEY_DEFAULT_REMINDER, DEFAULT_REMINDER) ?: DEFAULT_REMINDER
     }
 
+    /**
+     * Retrieves the user's preferred AI Chef engine mode.
+     */
+    fun getAiEngineMode(context: Context): String {
+        return getPrefs(context).getString(KEY_AI_ENGINE_MODE, DEFAULT_AI_ENGINE_MODE)
+            ?: DEFAULT_AI_ENGINE_MODE
+    }
+
+    fun getCustomApiProvider(context: Context): String {
+        return getPrefs(context).getString(KEY_CUSTOM_API_PROVIDER, DEFAULT_API_PROVIDER)
+            ?: DEFAULT_API_PROVIDER
+    }
+
+    fun getCustomApiKey(context: Context): String {
+        return getPrefs(context).getString(KEY_CUSTOM_API_KEY, "")?.trim().orEmpty()
+    }
+
+    fun getCustomApiModel(context: Context): String {
+        val provider = getCustomApiProvider(context)
+        val saved = getPrefs(context).getString(KEY_CUSTOM_API_MODEL, null)?.trim()
+        return saved?.takeIf { it.isNotEmpty() } ?: CloudAiChefClient.defaultModelForProvider(provider)
+    }
+
+    fun getCustomApiEndpoint(context: Context): String {
+        return getPrefs(context).getString(KEY_CUSTOM_API_ENDPOINT, "")?.trim().orEmpty()
+    }
+
+    fun hasCustomApiKey(context: Context): Boolean {
+        return getCustomApiKey(context).isNotBlank()
+    }
+
     // =========================================================================
     // 4. CLEAR / RESET OPERATIONS
     // =========================================================================
 
     /**
-     * Resets cooking preferences (dietary mode, voice read-aloud, default reminder, and last category)
-     * back to their default values.
+     * Resets cooking preferences (dietary mode, voice read-aloud, default reminder,
+     * AI engine mode, custom API config, and last category) back to their default values.
      */
     fun resetCookingPreferences(context: Context) {
         getPrefs(context).edit()
             .putString(KEY_DIETARY_MODE, DEFAULT_DIETARY_MODE)
             .putBoolean(KEY_VOICE_READ_ALOUD, DEFAULT_VOICE_READ_ALOUD)
             .putString(KEY_DEFAULT_REMINDER, DEFAULT_REMINDER)
+            .putString(KEY_AI_ENGINE_MODE, DEFAULT_AI_ENGINE_MODE)
+            .putString(KEY_CUSTOM_API_PROVIDER, DEFAULT_API_PROVIDER)
+            .remove(KEY_CUSTOM_API_KEY)
+            .putString(KEY_CUSTOM_API_MODEL, DEFAULT_API_MODEL)
+            .remove(KEY_CUSTOM_API_ENDPOINT)
             .putString(KEY_LAST_CATEGORY, DEFAULT_CATEGORY)
             .apply()
     }

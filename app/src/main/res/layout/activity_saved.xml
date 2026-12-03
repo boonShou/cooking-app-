@@ -125,7 +125,7 @@
                 </LinearLayout>
             </RelativeLayout>
 
-            <!-- Circular Category Row (Western, Dessert, Pizza, Burger, Coffee) -->
+            <!-- Circular Category Row (Western, Dessert, Pizza, Burger, Coffee + Dynamic) -->
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -133,6 +133,7 @@
                 android:scrollbars="none">
 
                 <LinearLayout
+                    android:id="@+id/llSavedCategoriesRow"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
@@ -357,7 +358,7 @@
         android:layout_above="@id/bottomNav"
         android:background="@color/divider_gray" />
 
-    <!-- Bottom Navigation Bar -->
+    <!-- 5-Tab Bottom Navigation Bar -->
     <LinearLayout
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
@@ -368,7 +369,7 @@
         android:elevation="4dp"
         android:gravity="center"
         android:orientation="horizontal"
-        android:weightSum="4"
+        android:weightSum="5"
         tools:ignore="UseCompoundDrawables">
 
         <LinearLayout
@@ -419,6 +420,32 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/nav_plan"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navExplore"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@string/nav_explore"
+                android:src="@drawable/ic_explore"
+                app:tint="@color/text_secondary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/nav_explore"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>

@@ -24,11 +24,212 @@ data class Recipe(
 object RecipeRepository {
     private const val PREFS_NAME = "cooking_app_prefs"
     private const val KEY_RECIPES = "saved_recipes_json"
+    private const val KEY_CUSTOM_CATEGORIES = "custom_categories_json"
     private const val KEY_COOKED_COUNT = "cooked_count"
     private const val KEY_USER_NAME = "user_name"
     private const val KEY_USER_EMAIL = "user_email"
     private const val KEY_IS_LOGGED_IN = "is_logged_in"
     private val gson = Gson()
+
+    val DEFAULT_CATEGORIES: List<String> = listOf(
+        "Western", "Asian", "Dessert", "Pizza", "Burger", "Coffee", "Healthy", "Breakfast"
+    )
+
+    fun getCustomCategories(context: Context): MutableList<String> {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val json = prefs.getString(KEY_CUSTOM_CATEGORIES, null) ?: return mutableListOf()
+        return try {
+            val type = object : TypeToken<MutableList<String>>() {}.type
+            val list: MutableList<String>? = gson.fromJson(json, type)
+            list?.map { it.trim() }?.filter { it.isNotBlank() }?.toMutableList() ?: mutableListOf()
+        } catch (_: Throwable) {
+            mutableListOf()
+        }
+    }
+
+    /**
+     * Checks whether [rawCategory] already exists in [existingCategories] using case-insensitive
+     * and singular/plural normalization (e.g., "Dumpling" matches "Dumplings") so duplicate
+     * categories are never created.
+     */
+    fun findExistingCategory(
+        existingCategories: List<String>,
+        rawCategory: String
+    ): String? {
+        val normalized = normalizeCategoryLabel(rawCategory) ?: return null
+        val direct = existingCategories.firstOrNull { it.equals(normalized, ignoreCase = true) }
+        if (direct != null) return direct
+
+        val targetStem = singularizeCategoryKey(normalized)
+        return existingCategories.firstOrNull { singularizeCategoryKey(it) == targetStem }
+    }
+
+    private fun singularizeCategoryKey(label: String): String {
+        val lower = label.trim().lowercase()
+        return when {
+            lower.endsWith("ies") && lower.length > 4 -> lower.dropLast(3) + "y"
+            lower.endsWith("es") && lower.length > 4 &&
+                (lower.endsWith("ches") || lower.endsWith("shes") || lower.endsWith("xes")) ->
+                lower.dropLast(2)
+            lower.endsWith("s") && lower.length > 3 && !lower.endsWith("ss") ->
+                lower.dropLast(1)
+            else -> lower
+        }
+    }
+
+    /**
+     * Checks all existing built-in and custom categories first, and ONLY creates/registers a new
+     * category if it does not already exist. Returns `true` if a brand-new category was created.
+     */
+    fun ensureCategoryRegistered(context: Context, rawCategory: String): Boolean {
+        val normalized = normalizeCategoryLabel(rawCategory) ?: return false
+        val allExisting = getAllCategories(context)
+        if (findExistingCategory(allExisting, normalized) != null) {
+            return false
+        }
+        val existingCustom = getCustomCategories(context)
+        existingCustom.add(normalized)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_CUSTOM_CATEGORIES, gson.toJson(existingCustom)).apply()
+        return true
+    }
+
+    /**
+     * Checks whether a dish matching [dishTitle] (and optional [desiredCountry]) is already saved
+     * in the user's menu, returning that saved [Recipe] (with its existing category) if found.
+     */
+    fun findMatchingSavedRecipe(
+        context: Context,
+        dishTitle: String,
+        desiredCountry: String? = null
+    ): Recipe? {
+        return findMatchingSavedRecipe(
+            recipes = getAllRecipes(context),
+            dishTitle = dishTitle,
+            desiredCountry = desiredCountry
+        )
+    }
+
+    fun findMatchingSavedRecipe(
+        recipes: List<Recipe>,
+        dishTitle: String,
+        desiredCountry: String? = null
+    ): Recipe? {
+        val cleanTarget = normalizeDishNameForMatch(dishTitle)
+        if (cleanTarget.length < 3) return null
+        val targetTokens = cleanTarget.split(" ").filter { it.length >= 3 }.toSet()
+        val savedOnly = recipes.filter { it.isSaved }
+        if (savedOnly.isEmpty()) return null
+
+        val countryFilter = desiredCountry?.trim().orEmpty()
+        val enforceCountry = countryFilter.isNotBlank() && !countryFilter.equals("All", ignoreCase = true)
+
+        var bestMatch: Recipe? = null
+        var bestScore = 0.0
+
+        for (recipe in savedOnly) {
+            if (enforceCountry && !ExploreApiRepository.countryMatches(recipe.country, countryFilter)) {
+                continue
+            }
+            val candidateTitle = normalizeDishNameForMatch(recipe.title)
+            if (candidateTitle == cleanTarget) {
+                return recipe
+            }
+            val candidateTokens = candidateTitle.split(" ").filter { it.length >= 3 }.toSet()
+            if (targetTokens.isEmpty() || candidateTokens.isEmpty()) continue
+            val overlap = targetTokens.intersect(candidateTokens).size
+            val minSize = minOf(targetTokens.size, candidateTokens.size)
+            val maxSize = maxOf(targetTokens.size, candidateTokens.size)
+            val ratio = overlap.toDouble() / maxSize.toDouble()
+            if (overlap >= 2 && (ratio >= 0.72 || (overlap == minSize && maxSize <= minSize + 1))) {
+                if (ratio > bestScore) {
+                    bestScore = ratio
+                    bestMatch = recipe
+                }
+            }
+        }
+        return bestMatch
+    }
+
+    private fun normalizeDishNameForMatch(title: String): String {
+        val stopWords = setOf("the", "and", "with", "style", "homemade", "classic", "traditional", "recipe", "easy", "quick")
+        return title.lowercase()
+            .replace(Regex("[^a-z0-9 ]"), " ")
+            .split(Regex("\\s+"))
+            .filter { it.isNotBlank() && it !in stopWords }
+            .joinToString(" ")
+    }
+
+    /**
+     * Returns all built-in categories plus any auto-created or recipe-backed custom categories.
+     */
+    fun getAllCategories(context: Context): List<String> {
+        val result = LinkedHashMap<String, String>()
+        DEFAULT_CATEGORIES.forEach { result[it.lowercase()] = it }
+        getCustomCategories(context).forEach { cat ->
+            val key = cat.lowercase()
+            if (!result.containsKey(key)) result[key] = cat
+        }
+        getAllRecipesRaw(context).forEach { recipe ->
+            val clean = normalizeCategoryLabel(recipe.category) ?: return@forEach
+            val key = clean.lowercase()
+            if (!result.containsKey(key)) result[key] = clean
+        }
+        return result.values.toList()
+    }
+
+    fun normalizeCategoryLabel(rawCategory: String): String? {
+        val cleaned = rawCategory
+            .replace(Regex("[^A-Za-z0-9 &\\-]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+        if (cleaned.length !in 2..28) return null
+        val lower = cleaned.lowercase()
+        val blocked = setOf(
+            "all", "other", "misc", "miscellaneous", "unknown", "none", "n/a",
+            "food", "dish", "meal", "recipe", "general", "title", "category"
+        )
+        if (lower in blocked) return null
+        val builtIn = DEFAULT_CATEGORIES.firstOrNull { it.equals(cleaned, ignoreCase = true) }
+        if (builtIn != null) return builtIn
+        return cleaned.split(" ").joinToString(" ") { word ->
+            word.lowercase().replaceFirstChar { ch -> ch.uppercaseChar() }
+        }
+    }
+
+    fun getCategoryIconRes(category: String): Int {
+        val c = category.lowercase()
+        return when {
+            c == "all" -> R.drawable.ic_all_food
+            c == "western" || c.contains("pasta") || c.contains("italian") || c.contains("french") ||
+                c.contains("steak") || c.contains("grill") || c.contains("bbq") || c.contains("mexican") ||
+                c.contains("american") || c.contains("mediterranean") -> R.drawable.ic_western
+            c == "asian" || c.contains("dumpling") || c.contains("dim sum") || c.contains("chinese") ||
+                c.contains("japanese") || c.contains("korean") || c.contains("thai") || c.contains("indian") ||
+                c.contains("malaysian") || c.contains("vietnamese") || c.contains("noodle") ||
+                c.contains("ramen") || c.contains("curry") || c.contains("rice") -> R.drawable.ic_asian
+            c == "dessert" || c.contains("sweet") || c.contains("pastry") || c.contains("bakery") ||
+                c.contains("cake") -> R.drawable.ic_dessert
+            c == "pizza" || c.contains("flatbread") -> R.drawable.ic_pizza
+            c == "burger" || c.contains("sandwich") || c.contains("street") -> R.drawable.ic_burger
+            c == "healthy" || c.contains("salad") || c.contains("vegan") || c.contains("vegetarian") ||
+                c.contains("soup") || c.contains("seafood") || c.contains("bowl") -> R.drawable.ic_healthy
+            c == "breakfast" || c.contains("brunch") || c.contains("egg") -> R.drawable.ic_breakfast
+            c == "coffee" || c.contains("tea") || c.contains("drink") || c.contains("beverage") -> R.drawable.ic_coffee
+            else -> R.drawable.ic_all_food
+        }
+    }
+
+    private fun getAllRecipesRaw(context: Context): List<Recipe> {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val json = prefs.getString(KEY_RECIPES, null) ?: return emptyList()
+        return try {
+            val type = object : TypeToken<List<Recipe>>() {}.type
+            gson.fromJson<List<Recipe>>(json, type) ?: emptyList()
+        } catch (_: Throwable) {
+            emptyList()
+        }
+    }
 
     fun getAllRecipes(context: Context): MutableList<Recipe> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -42,6 +243,7 @@ object RecipeRepository {
                     loaded.add(def)
                 }
             }
+            val customCats = getCustomCategories(context).map { it.lowercase() }.toSet()
             return loaded.map { recipe ->
                 val country = when (recipe.id) {
                     "default_1" -> "🇳🇴 Norway"
@@ -56,17 +258,31 @@ object RecipeRepository {
                     else -> if (recipe.country.isBlank()) "🌍 International" else recipe.country
                 }
                 val rWithCountry = if (recipe.country != country) recipe.copy(country = country) else recipe
-                when (rWithCountry.id) {
-                    "default_1" -> if (rWithCountry.imageUri == null) rWithCountry.copy(drawableResId = R.drawable.photo_salmon) else rWithCountry
-                    "default_2" -> if (rWithCountry.imageUri == null) rWithCountry.copy(drawableResId = R.drawable.photo_pasta) else rWithCountry
-                    "default_3" -> if (rWithCountry.imageUri == null) rWithCountry.copy(drawableResId = R.drawable.photo_berry) else rWithCountry
-                    "default_4" -> if (rWithCountry.imageUri == null) rWithCountry.copy(drawableResId = R.drawable.photo_chicken) else rWithCountry
-                    "default_5" -> if (rWithCountry.imageUri == null) rWithCountry.copy(drawableResId = R.drawable.photo_salad) else rWithCountry
-                    "default_6" -> if (rWithCountry.imageUri == null) rWithCountry.copy(drawableResId = R.drawable.photo_pancakes) else rWithCountry
-                    "default_7" -> if (rWithCountry.imageUri == null) rWithCountry.copy(drawableResId = R.drawable.photo_pizza) else rWithCountry
-                    "default_8" -> if (rWithCountry.imageUri == null) rWithCountry.copy(drawableResId = R.drawable.photo_burger) else rWithCountry
-                    "default_9" -> if (rWithCountry.imageUri == null) rWithCountry.copy(drawableResId = R.drawable.photo_coffee) else rWithCountry
-                    else -> rWithCountry
+                val rWithCategory = if (
+                    rWithCountry.id.startsWith("mealdb_") &&
+                    rWithCountry.category !in SmartCategoryClassifier.supportedCategories &&
+                    rWithCountry.category.lowercase() !in customCats
+                ) {
+                    val mapped = ExploreApiRepository.resolveAppCategory(
+                        title = rWithCountry.title,
+                        rawCategory = rWithCountry.category,
+                        area = rWithCountry.chefName
+                    )
+                    rWithCountry.copy(category = mapped)
+                } else {
+                    rWithCountry
+                }
+                when (rWithCategory.id) {
+                    "default_1" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_salmon) else rWithCategory
+                    "default_2" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_pasta) else rWithCategory
+                    "default_3" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_berry) else rWithCategory
+                    "default_4" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_chicken) else rWithCategory
+                    "default_5" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_salad) else rWithCategory
+                    "default_6" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_pancakes) else rWithCategory
+                    "default_7" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_pizza) else rWithCategory
+                    "default_8" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_burger) else rWithCategory
+                    "default_9" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_coffee) else rWithCategory
+                    else -> rWithCategory
                 }
             }.toMutableList()
         }
@@ -82,6 +298,7 @@ object RecipeRepository {
     }
 
     fun addOrUpdateRecipe(context: Context, recipe: Recipe) {
+        ensureCategoryRegistered(context, recipe.category)
         val list = getAllRecipes(context)
         val index = list.indexOfFirst { it.id == recipe.id }
         if (index != -1) {
@@ -186,9 +403,40 @@ object RecipeRepository {
             "pizza" -> R.drawable.photo_pizza
             "burger" -> R.drawable.photo_burger
             "coffee" -> R.drawable.photo_coffee
-            "asian" -> R.drawable.photo_chicken
-            "western" -> R.drawable.photo_pasta
+            "asian", "dumplings", "dim sum", "chinese", "japanese", "korean", "thai", "indian", "noodles" ->
+                R.drawable.photo_chicken
+            "western", "pasta", "italian" -> R.drawable.photo_pasta
             else -> R.drawable.photo_salmon
+        }
+    }
+
+    /**
+     * Picks the closest local food photo drawable based on the dish title first, then category,
+     * so offline fallback images still make visual sense (e.g. never showing a salad for dumplings).
+     */
+    fun getFallbackDrawableForRecipe(title: String, category: String): Int {
+        val t = title.lowercase()
+        return when {
+            listOf("burger", "sandwich", "panini", "slider", "big mac", "filet-o-fish").any { t.contains(it) } ->
+                R.drawable.photo_burger
+            listOf("pizza", "calzone", "margherita", "flatbread").any { t.contains(it) } ->
+                R.drawable.photo_pizza
+            listOf("coffee", "espresso", "latte", "cappuccino", "matcha", "mocha", "chai").any { t.contains(it) } ->
+                R.drawable.photo_coffee
+            listOf("pancake", "waffle", "omelette", "omelet", "french toast", "breakfast", "egg").any { t.contains(it) } ->
+                R.drawable.photo_pancakes
+            listOf("cake", "brownie", "cookie", "tart", "pudding", "ice cream", "tiramisu", "smoothie", "berry", "pie").any { t.contains(it) } &&
+                listOf("fish cake", "rice cake", "fish pie", "meat pie", "pot pie").none { t.contains(it) } ->
+                R.drawable.photo_berry
+            listOf("pasta", "spaghetti", "penne", "fettuccine", "linguine", "lasagna", "macaroni", "alfredo").any { t.contains(it) } ->
+                R.drawable.photo_pasta
+            listOf("salmon", "fish", "cod", "tuna", "trout", "shrimp", "prawn", "seafood").any { t.contains(it) } ->
+                R.drawable.photo_salmon
+            listOf("salad", "quinoa", "avocado bowl", "buddha bowl", "greens").any { t.contains(it) } ->
+                R.drawable.photo_salad
+            listOf("chicken", "dumpling", "gyoza", "wonton", "bao", "dim sum", "ramen", "noodle", "curry", "fried rice", "teriyaki", "stir-fry", "stir fry", "beef", "pork", "tofu").any { t.contains(it) } ->
+                R.drawable.photo_chicken
+            else -> getFallbackDrawable(category)
         }
     }
 

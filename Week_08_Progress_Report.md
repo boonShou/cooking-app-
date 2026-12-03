@@ -139,6 +139,19 @@ OnboardingActivity (Animated Pan GIF + Logo)
 
 ---
 
+## TASK 5E: Week 08 Meal Planner & Notification System Verification Proofs
+
+| Proof Item | Description / Verification Point | Screenshot Evidence |
+| :--- | :--- | :---: |
+| **Proof 1.1: 4-Tab Bottom Navigation & Home Screen** | `MainActivity` displaying the updated 4-tab bottom navigation bar (`Home \| Plan \| Saved \| Profile`) and top notification bell shortcut. | ![Proof 1.1](report_screenshots/proof_1_1_bottom_nav_home.png) |
+| **Proof 1.2: Meal Planner Screen & Visual Dish Picker** | `MealPlannerActivity` showing the visual selected dish card, "Browse All Categories" picker in `CategoriesActivity`, Date/Time pickers, and Quick Sync row (Google Calendar, Email, Phone Alarm). | ![Proof 1.2](report_screenshots/proof_1_2_meal_planner_dish_picker.png) |
+| **Proof 1.3: InboxStyle Prep Reminder Notification** | Notification drawer showing the 1-day-early `InboxStyle` notification listing the dish's ingredients line-by-line. | ![Proof 1.3](report_screenshots/proof_1_3_inbox_style_notification.png) |
+| **Proof 1.4: BigPictureStyle Cook-Time Notification & Actions** | Heads-up / expanded `BigPictureStyle` notification showing the dish image with interactive `"COOK NOW"` and `"SNOOZE 1 HR"` `PendingIntent` buttons. | ![Proof 1.4](report_screenshots/proof_1_4_big_picture_notification.png) |
+| **Proof 1.5: Native Sync (Google Calendar / Email / Alarm)** | Native Android Intent launching Google Calendar pre-filled with the scheduled dish, date/time, and ingredients list, plus Phone Alarm sync. | ![Proof 1.5](report_screenshots/proof_1_5_native_calendar_alarm_sync.png) |
+| **Proof 1.6: Week 08 Source Code (Notifications & JobScheduler)** | Android Studio code screenshot of `MealNotificationHelper.kt` and `MealScheduleCheckJobService.kt` showing `NotificationChannel`, `BigPictureStyle`/`InboxStyle`, `FLAG_IMMUTABLE`, and `JobInfo` constraints. | ![Proof 1.6](report_screenshots/proof_1_6_source_code_notification_jobservice.png) |
+
+---
+
 ## TASK 5C: Development Status Summary
 
 *(Status values strictly use: **Completed** / **In Progress** / **Not Started**)*

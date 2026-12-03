@@ -82,6 +82,20 @@
                     android:textStyle="bold"
                     tools:text="Reading: Creamy Tomato Pasta" />
             </com.google.android.material.card.MaterialCardView>
+
+            <!-- Active AI Engine Status Badge -->
+            <TextView
+                android:id="@+id/tvAiEngineStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/ai_engine_fallback"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="Offline Gemma 3 1B Ready 🧠" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton

@@ -3,6 +3,7 @@ package com.example.cookingrecipeui
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -13,12 +14,15 @@ import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.cardview.widget.CardView
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.launch
 
 class ProfileActivity : AppCompatActivity() {
 
@@ -37,10 +41,36 @@ class ProfileActivity : AppCompatActivity() {
     private lateinit var chipGroupDietary: ChipGroup
     private lateinit var switchPrefVoiceReadAloud: MaterialSwitch
     private lateinit var spinnerDefaultReminder: Spinner
+    private lateinit var spinnerAiEngineMode: Spinner
+    private lateinit var tvAiEngineHint: TextView
+    private lateinit var llCustomApiConfig: LinearLayout
+    private lateinit var spinnerApiProvider: Spinner
+    private lateinit var etCustomApiKey: EditText
+    private lateinit var etCustomApiModel: EditText
+    private lateinit var llCustomApiEndpoint: LinearLayout
+    private lateinit var etCustomApiEndpoint: EditText
+    private lateinit var btnTestApiConnection: MaterialButton
+    private lateinit var tvApiTestStatus: TextView
     private lateinit var btnSavePreferences: MaterialButton
     private lateinit var btnResetPreferences: MaterialButton
 
+    private var isPopulatingUi = false
+
     private val reminderOptions = listOf("1 Day Early", "2 Hours Before", "Off")
+    private val aiEngineOptions = listOf(
+        UserPreferencesManager.AI_ENGINE_AUTO,
+        UserPreferencesManager.AI_ENGINE_QWEN,
+        UserPreferencesManager.AI_ENGINE_GEMMA,
+        UserPreferencesManager.AI_ENGINE_RULE_COACH,
+        UserPreferencesManager.AI_ENGINE_CUSTOM_API
+    )
+    private val apiProviderOptions = listOf(
+        UserPreferencesManager.PROVIDER_GEMINI,
+        UserPreferencesManager.PROVIDER_OPENAI,
+        UserPreferencesManager.PROVIDER_DEEPSEEK,
+        UserPreferencesManager.PROVIDER_OPENROUTER,
+        UserPreferencesManager.PROVIDER_CUSTOM
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +98,16 @@ class ProfileActivity : AppCompatActivity() {
         chipGroupDietary = findViewById(R.id.chipGroupDietary)
         switchPrefVoiceReadAloud = findViewById(R.id.switchPrefVoiceReadAloud)
         spinnerDefaultReminder = findViewById(R.id.spinnerDefaultReminder)
+        spinnerAiEngineMode = findViewById(R.id.spinnerAiEngineMode)
+        tvAiEngineHint = findViewById(R.id.tvAiEngineHint)
+        llCustomApiConfig = findViewById(R.id.llCustomApiConfig)
+        spinnerApiProvider = findViewById(R.id.spinnerApiProvider)
+        etCustomApiKey = findViewById(R.id.etCustomApiKey)
+        etCustomApiModel = findViewById(R.id.etCustomApiModel)
+        llCustomApiEndpoint = findViewById(R.id.llCustomApiEndpoint)
+        etCustomApiEndpoint = findViewById(R.id.etCustomApiEndpoint)
+        btnTestApiConnection = findViewById(R.id.btnTestApiConnection)
+        tvApiTestStatus = findViewById(R.id.tvApiTestStatus)
         btnSavePreferences = findViewById(R.id.btnSavePreferences)
         btnResetPreferences = findViewById(R.id.btnResetPreferences)
 
@@ -80,10 +120,85 @@ class ProfileActivity : AppCompatActivity() {
         }
         spinnerDefaultReminder.adapter = reminderAdapter
 
+        val aiEngineAdapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            aiEngineOptions
+        ).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        spinnerAiEngineMode.adapter = aiEngineAdapter
+
+        val apiProviderAdapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            apiProviderOptions
+        ).apply {
+            setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        spinnerApiProvider.adapter = apiProviderAdapter
+
+        spinnerAiEngineMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val selectedMode = aiEngineOptions.getOrElse(position) { UserPreferencesManager.DEFAULT_AI_ENGINE_MODE }
+                llCustomApiConfig.visibility =
+                    if (selectedMode == UserPreferencesManager.AI_ENGINE_CUSTOM_API) View.VISIBLE else View.GONE
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        spinnerApiProvider.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val provider = apiProviderOptions.getOrElse(position) { UserPreferencesManager.DEFAULT_API_PROVIDER }
+                llCustomApiEndpoint.visibility =
+                    if (provider == UserPreferencesManager.PROVIDER_CUSTOM) View.VISIBLE else View.GONE
+                if (!isPopulatingUi) {
+                    etCustomApiModel.setText(CloudAiChefClient.defaultModelForProvider(provider))
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+        }
+
+        btnTestApiConnection.setOnClickListener {
+            val provider = apiProviderOptions.getOrElse(spinnerApiProvider.selectedItemPosition) {
+                UserPreferencesManager.DEFAULT_API_PROVIDER
+            }
+            val apiKey = etCustomApiKey.text.toString().trim()
+            val model = etCustomApiModel.text.toString().trim()
+                .ifBlank { CloudAiChefClient.defaultModelForProvider(provider) }
+            val endpoint = etCustomApiEndpoint.text.toString().trim()
+
+            tvApiTestStatus.visibility = View.VISIBLE
+            tvApiTestStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+            tvApiTestStatus.text = "Testing connection to $provider ($model)…"
+            btnTestApiConnection.isEnabled = false
+
+            lifecycleScope.launch {
+                val result = CloudAiChefClient.testConnection(
+                    provider = provider,
+                    apiKey = apiKey,
+                    model = model,
+                    customEndpoint = endpoint
+                )
+                btnTestApiConnection.isEnabled = true
+                if (result.isSuccess) {
+                    tvApiTestStatus.setTextColor(ContextCompat.getColor(this@ProfileActivity, R.color.primary_color))
+                    tvApiTestStatus.text = "✅ Connected to $provider ($model)!"
+                } else {
+                    tvApiTestStatus.setTextColor(ContextCompat.getColor(this@ProfileActivity, R.color.favorite_red))
+                    val err = result.exceptionOrNull()?.message ?: "Connection failed"
+                    tvApiTestStatus.text = "❌ $err"
+                }
+            }
+        }
+
         val cardStatSaved = findViewById<CardView>(R.id.cardStatSaved)
         val btnProfileAddRecipe = findViewById<MaterialButton>(R.id.btnProfileAddRecipe)
         val navHome = findViewById<LinearLayout>(R.id.navHome)
         val navPlan = findViewById<LinearLayout>(R.id.navPlan)
+        val navExplore = findViewById<LinearLayout>(R.id.navExplore)
         val navSaved = findViewById<LinearLayout>(R.id.navSaved)
         val navProfile = findViewById<LinearLayout>(R.id.navProfile)
 
@@ -114,33 +229,55 @@ class ProfileActivity : AppCompatActivity() {
             val selectedReminder = reminderOptions.getOrElse(spinnerDefaultReminder.selectedItemPosition) {
                 UserPreferencesManager.DEFAULT_REMINDER
             }
+            val selectedAiEngine = aiEngineOptions.getOrElse(spinnerAiEngineMode.selectedItemPosition) {
+                UserPreferencesManager.DEFAULT_AI_ENGINE_MODE
+            }
 
             UserPreferencesManager.saveCookingPreferences(
                 context = this,
                 dietaryMode = selectedDietary,
                 voiceEnabled = voiceEnabled,
-                defaultReminder = selectedReminder
+                defaultReminder = selectedReminder,
+                aiEngineMode = selectedAiEngine
             )
 
+            val selectedProvider = apiProviderOptions.getOrElse(spinnerApiProvider.selectedItemPosition) {
+                UserPreferencesManager.DEFAULT_API_PROVIDER
+            }
+            UserPreferencesManager.saveCustomApiConfig(
+                context = this,
+                provider = selectedProvider,
+                apiKey = etCustomApiKey.text.toString(),
+                model = etCustomApiModel.text.toString(),
+                endpoint = etCustomApiEndpoint.text.toString()
+            )
+            LocalGemmaChefEngine.onEnginePreferenceChanged(applicationContext)
+
             tvProfileName.text = enteredName
-            Toast.makeText(this, getString(R.string.toast_prefs_saved), Toast.LENGTH_SHORT).show()
-            Snackbar.make(
-                findViewById(R.id.mainProfile),
-                getString(R.string.toast_prefs_saved),
-                Snackbar.LENGTH_SHORT
-            ).setAnchorView(findViewById(R.id.bottomNav)).show()
+            AppNotificationBanner.show(
+                rootView = findViewById(R.id.mainProfile),
+                title = "Preferences Saved",
+                message = getString(R.string.toast_prefs_saved),
+                iconRes = R.drawable.ic_check,
+                anchorView = findViewById(R.id.bottomNav),
+                duration = Snackbar.LENGTH_SHORT
+            )
         }
 
         // Reset Cooking Preferences to Defaults button
         btnResetPreferences.setOnClickListener {
             UserPreferencesManager.resetCookingPreferences(this)
+            LocalGemmaChefEngine.onEnginePreferenceChanged(applicationContext)
+            tvApiTestStatus.visibility = View.GONE
             loadPreferencesIntoUi()
-            Toast.makeText(this, getString(R.string.toast_prefs_reset), Toast.LENGTH_SHORT).show()
-            Snackbar.make(
-                findViewById(R.id.mainProfile),
-                getString(R.string.toast_prefs_reset),
-                Snackbar.LENGTH_SHORT
-            ).setAnchorView(findViewById(R.id.bottomNav)).show()
+            AppNotificationBanner.show(
+                rootView = findViewById(R.id.mainProfile),
+                title = "Defaults Restored",
+                message = getString(R.string.toast_prefs_reset),
+                iconRes = R.drawable.ic_check,
+                anchorView = findViewById(R.id.bottomNav),
+                duration = Snackbar.LENGTH_SHORT
+            )
         }
 
         cardStatSaved.setOnClickListener {
@@ -174,6 +311,10 @@ class ProfileActivity : AppCompatActivity() {
 
         navPlan.setOnClickListener {
             startActivity(Intent(this, MealPlannerActivity::class.java))
+        }
+
+        navExplore.setOnClickListener {
+            startActivity(Intent(this, ExploreMenuActivity::class.java))
         }
 
         navSaved.setOnClickListener {
@@ -210,22 +351,46 @@ class ProfileActivity : AppCompatActivity() {
     }
 
     private fun loadPreferencesIntoUi() {
-        val chefName = UserPreferencesManager.getChefName(this)
-        etPrefChefName.setText(chefName)
+        isPopulatingUi = true
+        try {
+            val chefName = UserPreferencesManager.getChefName(this)
+            etPrefChefName.setText(chefName)
 
-        when (UserPreferencesManager.getDietaryMode(this)) {
-            "Halal" -> chipGroupDietary.check(R.id.chipDietHalal)
-            "Vegetarian" -> chipGroupDietary.check(R.id.chipDietVegetarian)
-            "Healthy" -> chipGroupDietary.check(R.id.chipDietHealthy)
-            else -> chipGroupDietary.check(R.id.chipDietAll)
+            when (UserPreferencesManager.getDietaryMode(this)) {
+                "Halal" -> chipGroupDietary.check(R.id.chipDietHalal)
+                "Vegetarian" -> chipGroupDietary.check(R.id.chipDietVegetarian)
+                "Healthy" -> chipGroupDietary.check(R.id.chipDietHealthy)
+                else -> chipGroupDietary.check(R.id.chipDietAll)
+            }
+
+            switchPrefVoiceReadAloud.isChecked = UserPreferencesManager.isVoiceReadAloudEnabled(this)
+
+            val savedReminder = UserPreferencesManager.getDefaultReminder(this)
+            val reminderIndex = reminderOptions.indexOfFirst { it.equals(savedReminder, ignoreCase = true) }
+                .coerceAtLeast(0)
+            spinnerDefaultReminder.setSelection(reminderIndex)
+
+            val savedAiEngine = UserPreferencesManager.getAiEngineMode(this)
+            val aiEngineIndex = aiEngineOptions.indexOfFirst { it.equals(savedAiEngine, ignoreCase = true) }
+                .coerceAtLeast(0)
+            spinnerAiEngineMode.setSelection(aiEngineIndex)
+            llCustomApiConfig.visibility =
+                if (savedAiEngine == UserPreferencesManager.AI_ENGINE_CUSTOM_API) View.VISIBLE else View.GONE
+            tvAiEngineHint.text = LocalGemmaChefEngine.getAvailableModelsSummary(this)
+
+            val savedProvider = UserPreferencesManager.getCustomApiProvider(this)
+            val providerIndex = apiProviderOptions.indexOfFirst { it.equals(savedProvider, ignoreCase = true) }
+                .coerceAtLeast(0)
+            spinnerApiProvider.setSelection(providerIndex)
+            llCustomApiEndpoint.visibility =
+                if (savedProvider == UserPreferencesManager.PROVIDER_CUSTOM) View.VISIBLE else View.GONE
+
+            etCustomApiKey.setText(UserPreferencesManager.getCustomApiKey(this))
+            etCustomApiModel.setText(UserPreferencesManager.getCustomApiModel(this))
+            etCustomApiEndpoint.setText(UserPreferencesManager.getCustomApiEndpoint(this))
+        } finally {
+            isPopulatingUi = false
         }
-
-        switchPrefVoiceReadAloud.isChecked = UserPreferencesManager.isVoiceReadAloudEnabled(this)
-
-        val savedReminder = UserPreferencesManager.getDefaultReminder(this)
-        val reminderIndex = reminderOptions.indexOfFirst { it.equals(savedReminder, ignoreCase = true) }
-            .coerceAtLeast(0)
-        spinnerDefaultReminder.setSelection(reminderIndex)
     }
 
     private fun getSelectedDietaryFromChips(): String {

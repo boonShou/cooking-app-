@@ -34,7 +34,7 @@ class CategoriesActivity : AppCompatActivity() {
         val iconResId: Int
     )
 
-    private val allCategories = listOf(
+    private val builtInCategories = listOf(
         CulinaryCategory("All", "Every cookbook recipe", R.drawable.ic_all_food),
         CulinaryCategory("Western", "Pastas, steaks & grills", R.drawable.ic_western),
         CulinaryCategory("Asian", "Ramen, rice & curries", R.drawable.ic_asian),
@@ -46,9 +46,12 @@ class CategoriesActivity : AppCompatActivity() {
         CulinaryCategory("Coffee", "Espresso, lattes & brews", R.drawable.ic_coffee)
     )
 
+    private var allCategories: List<CulinaryCategory> = builtInCategories
+
     private var selectedCategory: String = "All"
     private var searchQuery: String = ""
     private var displayLimit: Int = 25
+    private var pickForMealPlanner: Boolean = false
 
     private lateinit var nestedScrollView: NestedScrollView
     private lateinit var etCategorySearch: EditText
@@ -71,7 +74,9 @@ class CategoriesActivity : AppCompatActivity() {
             insets
         }
 
-        // Support incoming category filter from MainActivity or other sources
+        pickForMealPlanner = intent.getBooleanExtra(EXTRA_PICK_FOR_MEAL_PLANNER, false)
+
+        // Support incoming category filter from MainActivity or MealPlannerActivity
         val incomingCategory = intent.getStringExtra("SELECTED_CATEGORY")
         if (!incomingCategory.isNullOrBlank()) {
             selectedCategory = incomingCategory
@@ -79,12 +84,17 @@ class CategoriesActivity : AppCompatActivity() {
 
         nestedScrollView = mainView as NestedScrollView
         val btnBack = findViewById<ImageButton>(R.id.btnBack)
+        val tvCategoriesTitle = findViewById<TextView>(R.id.tvCategoriesTitle)
         etCategorySearch = findViewById(R.id.etCategorySearch)
         btnClearCategorySearch = findViewById(R.id.btnClearCategorySearch)
         rvCategoriesGrid = findViewById(R.id.rvCategoriesGrid)
         tvDishesSectionTitle = findViewById(R.id.tvDishesSectionTitle)
         tvEmptyCategoryDishes = findViewById(R.id.tvEmptyCategoryDishes)
         llCategoryDishesContainer = findViewById(R.id.llCategoryDishesContainer)
+
+        if (pickForMealPlanner) {
+            tvCategoriesTitle.text = getString(R.string.title_pick_dish_for_planner)
+        }
 
         btnBack.setOnClickListener { finish() }
 
@@ -105,6 +115,7 @@ class CategoriesActivity : AppCompatActivity() {
             override fun afterTextChanged(s: Editable?) = Unit
         })
 
+        rebuildCategoriesList()
         rvCategoriesGrid.layoutManager = GridLayoutManager(this, 2)
         categoryAdapter = CategoryGridAdapter()
         rvCategoriesGrid.adapter = categoryAdapter
@@ -114,8 +125,27 @@ class CategoriesActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        rebuildCategoriesList()
         categoryAdapter.notifyDataSetChanged()
         renderFilteredDishes()
+    }
+
+    private fun rebuildCategoriesList() {
+        val dynamic = builtInCategories.toMutableList()
+        val knownLower = dynamic.map { it.name.lowercase() }.toMutableSet()
+        RecipeRepository.getAllCategories(this).forEach { catName ->
+            if (catName.lowercase() !in knownLower) {
+                knownLower.add(catName.lowercase())
+                dynamic.add(
+                    CulinaryCategory(
+                        name = catName,
+                        subtitle = "Auto-created category ✨",
+                        iconResId = RecipeRepository.getCategoryIconRes(catName)
+                    )
+                )
+            }
+        }
+        allCategories = dynamic
     }
 
     private inner class CategoryGridAdapter : RecyclerView.Adapter<CategoryGridAdapter.CategoryViewHolder>() {
@@ -232,9 +262,23 @@ class CategoriesActivity : AppCompatActivity() {
                 ivThumb.setImageResource(recipe.drawableResId ?: fallbackRes)
             }
 
-            cardView.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = false) }
-            btnLetsCook.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = false) }
-            btnCardAiAssist.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = true) }
+            if (pickForMealPlanner) {
+                btnLetsCook.text = getString(R.string.btn_select_for_plan)
+                btnCardAiAssist.visibility = View.GONE
+                val selectAction = View.OnClickListener {
+                    val resultIntent = Intent().apply {
+                        putExtra(EXTRA_SELECTED_RECIPE_ID, recipe.id)
+                    }
+                    setResult(RESULT_OK, resultIntent)
+                    finish()
+                }
+                cardView.setOnClickListener(selectAction)
+                btnLetsCook.setOnClickListener(selectAction)
+            } else {
+                cardView.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = false) }
+                btnLetsCook.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = false) }
+                btnCardAiAssist.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = true) }
+            }
 
             llCategoryDishesContainer.addView(cardView)
         }
@@ -262,5 +306,10 @@ class CategoriesActivity : AppCompatActivity() {
             putExtra("OPEN_AI_BOT", openAiBot)
         }
         startActivity(intent)
+    }
+
+    companion object {
+        const val EXTRA_PICK_FOR_MEAL_PLANNER = "PICK_FOR_MEAL_PLANNER"
+        const val EXTRA_SELECTED_RECIPE_ID = "SELECTED_RECIPE_ID"
     }
 }

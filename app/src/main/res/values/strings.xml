@@ -296,4 +296,65 @@
     <string name="prefs_btn_reset">Reset Defaults</string>
     <string name="toast_prefs_saved">Preferences saved locally</string>
     <string name="toast_prefs_reset">Preferences reset to defaults</string>
+    <string name="btn_change_dish_categories">Browse All Categories ➔</string>
+    <string name="title_pick_dish_for_planner">Choose Dish to Schedule 📅</string>
+    <string name="subtitle_pick_dish_for_planner">Tap a category, then select any dish for your cooking plan</string>
+    <string name="btn_select_for_plan">Select for Plan ✓</string>
+
+    <!-- Offline On-Device Gemma 3 1B & Custom API AI Coach Strings -->
+    <string name="ai_engine_loading">Checking Offline AI…</string>
+    <string name="ai_engine_preparing">Preparing Offline AI…</string>
+    <string name="ai_engine_gemma_ready">Offline Gemma 3 1B Ready 🧠</string>
+    <string name="ai_engine_fallback">Offline Rule Coach ⚡</string>
+    <string name="ai_engine_cloud_ready">%1$s API Ready ☁️</string>
+    <string name="ai_engine_cloud_missing_key">API Key Needed • Offline Fallback ⚡</string>
+    <string name="ai_coach_thinking">Chef Dianne is thinking…</string>
+    <string name="prefs_ai_engine_label">AI Chef Engine (Offline / Own API) 🧠</string>
+    <string name="prefs_api_provider_label">API Provider</string>
+    <string name="prefs_api_key_label">API Key (Stored Locally)</string>
+    <string name="prefs_api_key_hint">Paste your API key…</string>
+    <string name="prefs_api_model_label">Model Name</string>
+    <string name="prefs_api_model_hint">e.g. gemini-2.5-flash or gpt-4o-mini</string>
+    <string name="prefs_api_endpoint_label">Custom Chat Completions URL</string>
+    <string name="prefs_api_endpoint_hint">https://your-host/v1/chat/completions</string>
+    <string name="prefs_btn_test_api">Test API Connection 🔌</string>
+
+    <!-- 5th Bottom Nav Tab: Explore & Global AI Menu Strings -->
+    <string name="nav_explore">Explore</string>
+    <string name="cat_asian">Asian</string>
+    <string name="cat_beef">Beef</string>
+    <string name="cat_chicken">Chicken</string>
+    <string name="cat_seafood">Seafood</string>
+    <string name="cat_pasta">Pasta</string>
+    <string name="explore_title">Explore &amp; AI Menu</string>
+    <string name="explore_subtitle">Discover online dishes &amp; ask Gemini AI Chef</string>
+    <string name="explore_source_loading">Connecting API…</string>
+    <string name="explore_source_online">Online API 🌐</string>
+    <string name="explore_source_offline">Offline Fallback ⚡</string>
+    <string name="explore_ai_card_title">Global AI Chef ✨</string>
+    <string name="explore_ai_card_subtitle">Ask Gemini AI Chef anything or generate a custom dish to save into your menu</string>
+    <string name="explore_ai_hint">Ask AI Chef anything or generate a custom menu...</string>
+    <string name="explore_chip_fridge">Dinner from my fridge</string>
+    <string name="explore_chip_quick">Quick 15-min recipe</string>
+    <string name="explore_chip_healthy">Healthy meal idea</string>
+    <string name="explore_btn_save_ai_dish">💾 Save AI Dish to Menu</string>
+    <string name="explore_menu_section_title">Online &amp; Local Menu</string>
+    <string name="explore_search_hint">Search dish name (online &amp; local)…</string>
+    <string name="explore_btn_search">Search</string>
+    <string name="explore_country_label">Country / Cuisine</string>
+    <string name="explore_country_all">🌍 All Countries</string>
+    <string name="explore_ai_country_badge">🌍 %1$s</string>
+    <string name="explore_btn_save_to_menu">+ Save to Menu</string>
+    <string name="explore_btn_saved_check">Saved ✓</string>
+    <string name="explore_btn_ask_ai">Ask AI</string>
+    <string name="explore_btn_refresh_new">↻ New</string>
+    <string name="explore_empty_results">All matching dishes are already saved, or no new dishes matched.\nTap ↻ New for fresh dishes or ask Global AI Chef above!</string>
+    <string name="explore_ai_validating">Checking saved menu, photo &amp; category…</string>
+    <string name="explore_ai_validated_existing">✓ Verified photo &amp; existing category</string>
+    <string name="explore_ai_validated_new_cat">✨ New category \"%1$s\" will be auto-created</string>
+    <string name="explore_ai_already_saved">✓ Already saved in \"%1$s\" category</string>
+    <string name="explore_btn_open_saved_dish">✓ Already Saved • Open Recipe</string>
+    <string name="explore_ai_badge_gemini">Gemini 3.5</string>
+    <string name="snackbar_added_to_saved">Saved \"%1$s\" to your Saved Menu</string>
+    <string name="snackbar_added_new_category">Saved \"%1$s\" • Created new category \"%2$s\" ✨</string>
 </resources>

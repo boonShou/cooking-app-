@@ -12,8 +12,6 @@ import android.provider.CalendarContract
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -40,7 +38,9 @@ import java.util.UUID
 class MealPlannerActivity : AppCompatActivity() {
 
     private lateinit var plannerScrollView: NestedScrollView
-    private lateinit var actvDishSelector: AutoCompleteTextView
+    private lateinit var ivPlannerSelectedDishThumb: ImageView
+    private lateinit var tvPlannerSelectedDishTitle: TextView
+    private lateinit var tvPlannerSelectedDishMeta: TextView
     private lateinit var tvSelectedDate: TextView
     private lateinit var tvSelectedTime: TextView
     private lateinit var switchRemindEarly: MaterialSwitch
@@ -66,6 +66,27 @@ class MealPlannerActivity : AppCompatActivity() {
         pendingActionAfterPermission = null
     }
 
+    private val pickDishFromCategoriesLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            val pickedRecipeId = result.data?.getStringExtra(CategoriesActivity.EXTRA_SELECTED_RECIPE_ID)
+            if (!pickedRecipeId.isNullOrBlank()) {
+                recipes = RecipeRepository.getAllRecipes(this)
+                val matched = recipes.find { it.id == pickedRecipeId }
+                if (matched != null) {
+                    selectedRecipe = matched
+                    renderSelectedDishCard(matched)
+                    Toast.makeText(
+                        this,
+                        "Selected \"${matched.title}\" (${matched.category})",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
+
     private lateinit var scheduledAdapter: ScheduledMealsAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,13 +104,17 @@ class MealPlannerActivity : AppCompatActivity() {
         MealNotificationHelper.createNotificationChannels(this)
 
         plannerScrollView = findViewById(R.id.plannerScrollView)
-        actvDishSelector = findViewById(R.id.actvDishSelector)
+        ivPlannerSelectedDishThumb = findViewById(R.id.ivPlannerSelectedDishThumb)
+        tvPlannerSelectedDishTitle = findViewById(R.id.tvPlannerSelectedDishTitle)
+        tvPlannerSelectedDishMeta = findViewById(R.id.tvPlannerSelectedDishMeta)
         tvSelectedDate = findViewById(R.id.tvSelectedDate)
         tvSelectedTime = findViewById(R.id.tvSelectedTime)
         switchRemindEarly = findViewById(R.id.switchRemindEarly)
         rvScheduledMeals = findViewById(R.id.rvScheduledMeals)
         tvEmptyScheduledMeals = findViewById(R.id.tvEmptyScheduledMeals)
 
+        val cardChooseDishFromCategories = findViewById<MaterialCardView>(R.id.cardChooseDishFromCategories)
+        val tvBrowseAllCategoriesForDish = findViewById<TextView>(R.id.tvBrowseAllCategoriesForDish)
         val cardPickDate = findViewById<MaterialCardView>(R.id.cardPickDate)
         val cardPickTime = findViewById<MaterialCardView>(R.id.cardPickTime)
         val btnSaveSchedule = findViewById<MaterialButton>(R.id.btnSaveSchedule)
@@ -100,6 +125,7 @@ class MealPlannerActivity : AppCompatActivity() {
 
         val navHome = findViewById<LinearLayout>(R.id.navHome)
         val navPlan = findViewById<LinearLayout>(R.id.navPlan)
+        val navExplore = findViewById<LinearLayout>(R.id.navExplore)
         val navSaved = findViewById<LinearLayout>(R.id.navSaved)
         val navProfile = findViewById<LinearLayout>(R.id.navProfile)
 
@@ -107,8 +133,20 @@ class MealPlannerActivity : AppCompatActivity() {
         val defaultReminderPref = UserPreferencesManager.getDefaultReminder(this)
         switchRemindEarly.isChecked = !defaultReminderPref.equals("Off", ignoreCase = true)
 
-        setupDishDropdown()
+        setupInitialDishSelection()
         updateDateTimeLabels()
+
+        val openCategoriesPicker = View.OnClickListener {
+            val intent = Intent(this, CategoriesActivity::class.java).apply {
+                putExtra(CategoriesActivity.EXTRA_PICK_FOR_MEAL_PLANNER, true)
+                selectedRecipe?.category?.let { cat ->
+                    putExtra("SELECTED_CATEGORY", cat)
+                }
+            }
+            pickDishFromCategoriesLauncher.launch(intent)
+        }
+        cardChooseDishFromCategories.setOnClickListener(openCategoriesPicker)
+        tvBrowseAllCategoriesForDish.setOnClickListener(openCategoriesPicker)
 
         cardPickDate.setOnClickListener { openDatePicker() }
         cardPickTime.setOnClickListener { openTimePicker() }
@@ -161,6 +199,10 @@ class MealPlannerActivity : AppCompatActivity() {
             plannerScrollView.smoothScrollTo(0, 0)
         }
 
+        navExplore.setOnClickListener {
+            startActivity(Intent(this, ExploreMenuActivity::class.java))
+        }
+
         navSaved.setOnClickListener {
             startActivity(Intent(this, SavedActivity::class.java))
         }
@@ -177,21 +219,29 @@ class MealPlannerActivity : AppCompatActivity() {
         refreshScheduledMealsList()
     }
 
-    private fun setupDishDropdown() {
+    private fun setupInitialDishSelection() {
         recipes = RecipeRepository.getAllRecipes(this)
-        val titles = recipes.map { it.title }
-        val adapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, titles)
-        actvDishSelector.setAdapter(adapter)
-
         val passedRecipeId = intent.getStringExtra("RECIPE_ID")
         val initialRecipe = recipes.find { it.id == passedRecipeId } ?: recipes.firstOrNull()
         selectedRecipe = initialRecipe
         if (initialRecipe != null) {
-            actvDishSelector.setText(initialRecipe.title, false)
+            renderSelectedDishCard(initialRecipe)
         }
+    }
 
-        actvDishSelector.setOnItemClickListener { _, _, position, _ ->
-            selectedRecipe = recipes.getOrNull(position)
+    private fun renderSelectedDishCard(recipe: Recipe) {
+        tvPlannerSelectedDishTitle.text = recipe.title
+        tvPlannerSelectedDishMeta.text = "${recipe.category} • ⏱ ${recipe.prepTime} • Tap to browse categories"
+
+        val fallbackRes = RecipeRepository.getFallbackDrawable(recipe.category)
+        if (!recipe.imageUri.isNullOrEmpty()) {
+            ivPlannerSelectedDishThumb.load(recipe.imageUri.toUri()) {
+                crossfade(true)
+                placeholder(fallbackRes)
+                error(fallbackRes)
+            }
+        } else {
+            ivPlannerSelectedDishThumb.setImageResource(recipe.drawableResId ?: fallbackRes)
         }
     }
 
@@ -241,10 +291,7 @@ class MealPlannerActivity : AppCompatActivity() {
     }
 
     private fun getCurrentSelectedRecipe(): Recipe? {
-        val typedTitle = actvDishSelector.text?.toString()?.trim().orEmpty()
-        return recipes.find { it.title.equals(typedTitle, ignoreCase = true) }
-            ?: selectedRecipe
-            ?: recipes.firstOrNull()
+        return selectedRecipe ?: RecipeRepository.getAllRecipes(this).firstOrNull()
     }
 
     private fun saveCurrentCookingSchedule() {
@@ -306,19 +353,20 @@ class MealPlannerActivity : AppCompatActivity() {
             override fun onFinish() {
                 btnTest.isEnabled = true
                 btnTest.text = getString(R.string.btn_test_reminder_5sec)
-                com.google.android.material.snackbar.Snackbar.make(
-                    findViewById(R.id.mainMealPlanner),
-                    "🔔 Prep & Cook Notifications Sent for \"${recipe.title}\"!",
-                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-                )
-                    .setAnchorView(findViewById(R.id.bottomNav))
-                    .setAction("COOK NOW") {
+                AppNotificationBanner.show(
+                    rootView = findViewById(R.id.mainMealPlanner),
+                    title = "Cooking Reminder Sent",
+                    message = "Prep & cook alerts sent for \"${recipe.title}\"",
+                    iconRes = R.drawable.ic_bell,
+                    anchorView = findViewById(R.id.bottomNav),
+                    actionLabel = "Cook Now",
+                    onAction = {
                         val detailIntent = Intent(this@MealPlannerActivity, RecipeDetailActivity::class.java).apply {
                             putExtra("RECIPE_ID", recipe.id)
                         }
                         startActivity(detailIntent)
                     }
-                    .show()
+                )
             }
         }.start()
     }

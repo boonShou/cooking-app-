@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+*.task
+*.task.tmp
+app/src/main/assets/models/*.task

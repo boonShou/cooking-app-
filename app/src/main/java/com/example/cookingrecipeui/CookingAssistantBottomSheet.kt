@@ -31,6 +31,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.graphics.get
 import androidx.core.widget.NestedScrollView
+import androidx.lifecycle.lifecycleScope
 import coil.load
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -40,6 +41,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.label.ImageLabeling
 import com.google.mlkit.vision.label.defaults.ImageLabelerOptions
+import kotlinx.coroutines.launch
 import java.io.File
 import java.util.Locale
 import kotlin.math.max
@@ -51,6 +53,7 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
     private val userMessageHistory = mutableListOf<String>()
 
     private lateinit var tvCoachRecipeTitle: TextView
+    private lateinit var tvAiEngineStatus: TextView
     private lateinit var scrollCoachFeed: NestedScrollView
     private lateinit var llCoachChatFeed: LinearLayout
     private lateinit var etCoachQuestion: EditText
@@ -126,6 +129,7 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
             ?: RecipeRepository.getAllRecipes(ctx).firstOrNull()
 
         tvCoachRecipeTitle = view.findViewById(R.id.tvCoachRecipeTitle)
+        tvAiEngineStatus = view.findViewById(R.id.tvAiEngineStatus)
         scrollCoachFeed = view.findViewById(R.id.scrollCoachFeed)
         llCoachChatFeed = view.findViewById(R.id.llCoachChatFeed)
         etCoachQuestion = view.findViewById(R.id.etCoachQuestion)
@@ -143,6 +147,39 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
 
         val currentTitle = activeRecipe?.title ?: "Cooking Guide"
         tvCoachRecipeTitle.text = getString(R.string.ai_coach_reading_prefix, currentTitle)
+
+        // Initialize AI Coach according to the user's selected Cooking Preferences engine mode
+        val preferredEngineMode = UserPreferencesManager.getAiEngineMode(ctx)
+        when (preferredEngineMode) {
+            UserPreferencesManager.AI_ENGINE_RULE_COACH -> {
+                updateAiEngineStatusBadge(isGemmaReady = false)
+            }
+            UserPreferencesManager.AI_ENGINE_CUSTOM_API -> {
+                updateCustomApiStatusBadge()
+            }
+            else -> {
+                if (LocalGemmaChefEngine.isReady()) {
+                    updateAiEngineStatusBadge(isGemmaReady = true)
+                } else if (LocalGemmaChefEngine.isPreparingModel() || LocalGemmaChefEngine.isModelAvailable(ctx)) {
+                    tvAiEngineStatus.text = getString(R.string.ai_engine_preparing)
+                    tvAiEngineStatus.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
+                } else {
+                    updateAiEngineStatusBadge(isGemmaReady = false)
+                }
+                LocalGemmaChefEngine.initializeAsync(
+                    context = ctx,
+                    onStatusUpdate = { statusText ->
+                        if (!isAdded) return@initializeAsync
+                        tvAiEngineStatus.text = statusText
+                        tvAiEngineStatus.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
+                    },
+                    onReady = { isGemmaReady ->
+                        if (!isAdded) return@initializeAsync
+                        updateAiEngineStatusBadge(isGemmaReady)
+                    }
+                )
+            }
+        }
 
         // Week 09: Load default Voice Read-Aloud state from UserPreferencesManager
         autoSpeakEnabled = UserPreferencesManager.isVoiceReadAloudEnabled(ctx)
@@ -215,6 +252,33 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
         super.onDestroyView()
     }
 
+    private fun updateAiEngineStatusBadge(isGemmaReady: Boolean) {
+        val ctx = context ?: return
+        if (UserPreferencesManager.getAiEngineMode(ctx) == UserPreferencesManager.AI_ENGINE_CUSTOM_API) {
+            updateCustomApiStatusBadge()
+            return
+        }
+        if (isGemmaReady) {
+            tvAiEngineStatus.text = LocalGemmaChefEngine.getReadyBadgeText()
+            tvAiEngineStatus.setTextColor(ContextCompat.getColor(ctx, R.color.primary_color))
+        } else {
+            tvAiEngineStatus.text = getString(R.string.ai_engine_fallback)
+            tvAiEngineStatus.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
+        }
+    }
+
+    private fun updateCustomApiStatusBadge() {
+        val ctx = context ?: return
+        if (UserPreferencesManager.hasCustomApiKey(ctx)) {
+            val provider = UserPreferencesManager.getCustomApiProvider(ctx)
+            tvAiEngineStatus.text = getString(R.string.ai_engine_cloud_ready, provider)
+            tvAiEngineStatus.setTextColor(ContextCompat.getColor(ctx, R.color.primary_color))
+        } else {
+            tvAiEngineStatus.text = getString(R.string.ai_engine_cloud_missing_key)
+            tvAiEngineStatus.setTextColor(ContextCompat.getColor(ctx, R.color.text_secondary))
+        }
+    }
+
     private fun updateVoiceToggleUi() {
         val ctx = context ?: return
         if (autoSpeakEnabled) {
@@ -279,26 +343,73 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
 
     private fun advanceToNextStep() {
         val recipe = activeRecipe ?: return
-        val learnedRecords = CookingMistakeLearner.getAllRecords(requireContext())
-        val reply = CookingCoachAiEngine.buildNextStepReply(recipe, currentStepIndex, learnedRecords)
-        val nextStepNum = (reply.jumpToStepIndex ?: currentStepIndex) + 1
-        if (reply.jumpToStepIndex != null) {
-            currentStepIndex = reply.jumpToStepIndex
-            addUserMessage("Moving to Step $nextStepNum ➔")
+        val ctx = context ?: return
+        val learnedRecords = CookingMistakeLearner.getAllRecords(ctx)
+        val nextStepIndex = if (currentStepIndex + 1 < recipe.steps.size) currentStepIndex + 1 else null
+        val userLabel = if (nextStepIndex != null) {
+            currentStepIndex = nextStepIndex
+            "Moving to Step ${nextStepIndex + 1} ➔"
         } else {
-            addUserMessage("Finished all steps!")
+            "Finished all steps!"
         }
-        addCoachMessage(reply.message, reply.quickFollowUps)
+        addUserMessage(userLabel)
+
+        val promptForLlm = if (nextStepIndex != null) {
+            val stepText = recipe.steps[nextStepIndex].replace(Regex("^\\d+\\.\\s*"), "")
+            "Guide me through Step ${nextStepIndex + 1} of ${recipe.steps.size}: $stepText"
+        } else {
+            "I finished all steps of ${recipe.title}! Give me quick plating and serving tips."
+        }
+        val previousIndexForFallback = if (nextStepIndex != null) nextStepIndex - 1 else currentStepIndex
+        val thinkingBubble = addThinkingBubble()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val reply = LocalGemmaChefEngine.generateReply(
+                context = ctx,
+                rawQuery = promptForLlm,
+                recipe = recipe,
+                currentStepIndex = currentStepIndex,
+                conversationHistory = userMessageHistory.toList(),
+                learnedMistakes = learnedRecords,
+                fallbackOverride = {
+                    CookingCoachAiEngine.buildNextStepReply(recipe, previousIndexForFallback, learnedRecords)
+                }
+            )
+            if (!isAdded) return@launch
+            llCoachChatFeed.removeView(thinkingBubble)
+            updateAiEngineStatusBadge(LocalGemmaChefEngine.isReady())
+            reply.jumpToStepIndex?.let { currentStepIndex = it }
+            addCoachMessage(reply.message, reply.quickFollowUps)
+        }
     }
 
     private fun showIngredientSubstitutions() {
         val recipe = activeRecipe ?: return
+        val ctx = context ?: return
+        val learnedRecords = CookingMistakeLearner.getAllRecords(ctx)
         addUserMessage("Need ingredient substitutions 🔄")
-        val summary = CookingCoachAiEngine.buildRecipeSubstitutesSummary(recipe)
-        addCoachMessage(
-            summary,
-            quickFollowUps = listOf("Make it Halal", "Make it vegetarian", "No fish sauce", "Read ingredients")
-        )
+        val thinkingBubble = addThinkingBubble()
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            val reply = LocalGemmaChefEngine.generateReply(
+                context = ctx,
+                rawQuery = "Suggest practical ingredient substitutions for ${recipe.title}, respecting my dietary preference.",
+                recipe = recipe,
+                currentStepIndex = currentStepIndex,
+                conversationHistory = userMessageHistory.toList(),
+                learnedMistakes = learnedRecords,
+                fallbackOverride = {
+                    CoachReply(
+                        message = CookingCoachAiEngine.buildRecipeSubstitutesSummary(recipe),
+                        quickFollowUps = listOf("Make it Halal", "Make it vegetarian", "No fish sauce", "Read ingredients")
+                    )
+                }
+            )
+            if (!isAdded) return@launch
+            llCoachChatFeed.removeView(thinkingBubble)
+            updateAiEngineStatusBadge(LocalGemmaChefEngine.isReady())
+            addCoachMessage(reply.message, reply.quickFollowUps)
+        }
     }
 
     private fun submitUserQuestion() {
@@ -343,40 +454,49 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
         val savedMistake = detectedMistake?.let { CookingMistakeLearner.recordMistake(ctx, it) }
         val learnedRecords = CookingMistakeLearner.getAllRecords(ctx)
 
-        // 2. Generate tailored chef solution using recipe context + learned history
-        val reply = CookingCoachAiEngine.respond(
-            rawQuery = trimmed,
-            recipe = activeRecipe,
-            currentStepIndex = currentStepIndex,
-            conversationHistory = userMessageHistory.toList(),
-            learnedMistakes = learnedRecords
-        )
+        val historySnapshot = userMessageHistory.toList()
         userMessageHistory.add(trimmed)
         if (userMessageHistory.size > 20) {
             userMessageHistory.removeAt(0)
         }
-        reply.jumpToStepIndex?.let { currentStepIndex = it }
 
-        val finalMessage = if (savedMistake != null) {
-            buildString {
-                append(reply.message)
-                append("\n\n")
-                if (savedMistake.count >= 2) {
-                    append("🧠 *Habit Learned (${savedMistake.count}×):* I noticed **${savedMistake.displayLabel}** happened ${savedMistake.count} times — I'll now proactively warn you early across your recipes!")
-                } else {
-                    val stepHint = if (savedMistake.issueType.startsWith("DIETARY_")) {
-                        "your recipes"
+        // 2. Show typing bubble & invoke hybrid offline engine (Gemma 3 1B -> CookingCoachAiEngine fallback)
+        val thinkingBubble = addThinkingBubble()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val reply = LocalGemmaChefEngine.generateReply(
+                context = ctx,
+                rawQuery = trimmed,
+                recipe = activeRecipe,
+                currentStepIndex = currentStepIndex,
+                conversationHistory = historySnapshot,
+                learnedMistakes = learnedRecords
+            )
+            if (!isAdded) return@launch
+            llCoachChatFeed.removeView(thinkingBubble)
+            updateAiEngineStatusBadge(LocalGemmaChefEngine.isReady())
+            reply.jumpToStepIndex?.let { currentStepIndex = it }
+
+            val finalMessage = if (savedMistake != null) {
+                buildString {
+                    append(reply.message)
+                    append("\n\n")
+                    if (savedMistake.count >= 2) {
+                        append("🧠 *Habit Learned (${savedMistake.count}×):* I noticed **${savedMistake.displayLabel}** happened ${savedMistake.count} times — I'll now proactively warn you early across your recipes!")
                     } else {
-                        "**${savedMistake.recipeTitle}** (Step ${savedMistake.stepIndex + 1})"
+                        val stepHint = if (savedMistake.issueType.startsWith("DIETARY_")) {
+                            "your recipes"
+                        } else {
+                            "**${savedMistake.recipeTitle}** (Step ${savedMistake.stepIndex + 1})"
+                        }
+                        append("🧠 *Saved to Cooking Memory:* Next time you cook $stepHint, I'll remind you early so this doesn't happen again!")
                     }
-                    append("🧠 *Saved to Cooking Memory:* Next time you cook $stepHint, I'll remind you early so this doesn't happen again!")
                 }
+            } else {
+                reply.message
             }
-        } else {
-            reply.message
-        }
 
-        addCoachMessage(finalMessage, reply.quickFollowUps)
+            addCoachMessage(finalMessage, reply.quickFollowUps)
+        }
     }
 
     private fun launchCamera() {
@@ -458,12 +578,6 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
         metrics: PhotoVisualMetrics?,
     ) {
         val ctx = context ?: return
-        val reply = CookingCoachAiEngine.diagnoseFoodPhoto(
-            labels = labelPairs,
-            metrics = metrics,
-            recipe = activeRecipe,
-            currentStepIndex = currentStepIndex
-        )
         val photoMistake = CookingMistakeLearner.detectMistakeFromPhoto(
             metrics = metrics,
             labels = labelPairs,
@@ -471,12 +585,51 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
             currentStepIndex = currentStepIndex
         )
         val saved = photoMistake?.let { CookingMistakeLearner.recordMistake(ctx, it) }
-        val finalMsg = if (saved != null) {
-            "${reply.message}\n\n🧠 *Learned from Camera:* I noted high heat / scorching on **Step ${saved.stepIndex + 1}** — next time I'll warn you to lower heat earlier!"
-        } else {
-            reply.message
+        val learnedRecords = CookingMistakeLearner.getAllRecords(ctx)
+
+        val labelsSummary = labelPairs
+            .take(5)
+            .joinToString(", ") { "${it.first} (${(it.second * 100).toInt()}%)" }
+            .ifBlank { "no clear food labels" }
+        val metricsSummary = metrics?.let {
+            "dark char ${(it.darkCharRatio * 100).toInt()}%, golden-brown ${(it.goldenBrownRatio * 100).toInt()}%, " +
+                "pale ${(it.paleRatio * 100).toInt()}%, vibrant green ${(it.vibrantGreenRatio * 100).toInt()}%, " +
+                "avg brightness ${it.avgBrightness.toInt()}/255"
+        } ?: "visual metrics unavailable"
+
+        val photoQuery =
+            "I snapped a live cooking photo of my dish at Step ${currentStepIndex + 1}. " +
+                "ML Kit detected: $labelsSummary. Visual color check: $metricsSummary. " +
+                "Diagnose the cooking progress, heat level, and tell me what to adjust right now."
+
+        val thinkingBubble = addThinkingBubble()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val reply = LocalGemmaChefEngine.generateReply(
+                context = ctx,
+                rawQuery = photoQuery,
+                recipe = activeRecipe,
+                currentStepIndex = currentStepIndex,
+                conversationHistory = userMessageHistory.toList(),
+                learnedMistakes = learnedRecords,
+                fallbackOverride = {
+                    CookingCoachAiEngine.diagnoseFoodPhoto(
+                        labels = labelPairs,
+                        metrics = metrics,
+                        recipe = activeRecipe,
+                        currentStepIndex = currentStepIndex
+                    )
+                }
+            )
+            if (!isAdded) return@launch
+            llCoachChatFeed.removeView(thinkingBubble)
+            updateAiEngineStatusBadge(LocalGemmaChefEngine.isReady())
+            val finalMsg = if (saved != null) {
+                "${reply.message}\n\n🧠 *Learned from Camera:* I noted high heat / scorching on **Step ${saved.stepIndex + 1}** — next time I'll warn you to lower heat earlier!"
+            } else {
+                reply.message
+            }
+            addCoachMessage(finalMsg, reply.quickFollowUps)
         }
-        addCoachMessage(finalMsg, reply.quickFollowUps)
     }
 
     private fun analyzePhotoVisualMetrics(file: File): PhotoVisualMetrics? {
@@ -591,6 +744,54 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
         bubble.addView(tv)
         llCoachChatFeed.addView(bubble)
         scrollToBottom()
+    }
+
+    private fun addThinkingBubble(): View {
+        val density = resources.displayMetrics.density
+        val dp = { v: Int -> (v * density).toInt() }
+        val ctx = requireContext()
+
+        val bubble = MaterialCardView(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                gravity = Gravity.START
+                bottomMargin = dp(12)
+            }
+            radius = dp(14).toFloat()
+            cardElevation = 0f
+            setCardBackgroundColor(ContextCompat.getColor(ctx, R.color.secondary_tint))
+            strokeColor = ContextCompat.getColor(ctx, R.color.divider_gray)
+            strokeWidth = dp(1)
+        }
+
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+        }
+
+        val icon = ImageView(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(18), dp(18)).apply {
+                marginEnd = dp(8)
+            }
+            setImageResource(R.drawable.ic_sparkle)
+        }
+
+        val tv = TextView(ctx).apply {
+            text = getString(R.string.ai_coach_thinking)
+            setTextColor(ContextCompat.getColor(ctx, R.color.primary_color))
+            textSize = 13f
+            setTypeface(null, Typeface.ITALIC)
+        }
+
+        row.addView(icon)
+        row.addView(tv)
+        bubble.addView(row)
+        llCoachChatFeed.addView(bubble)
+        scrollToBottom()
+        return bubble
     }
 
     private fun addCoachMessage(

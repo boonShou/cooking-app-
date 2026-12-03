@@ -379,7 +379,7 @@
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="46dp"
-                        android:layout_marginBottom="16dp"
+                        android:layout_marginBottom="14dp"
                         android:background="@drawable/bg_search_bar"
                         android:paddingHorizontal="12dp">
 
@@ -390,10 +390,188 @@
                             android:spinnerMode="dropdown" />
                     </FrameLayout>
 
+                    <!-- 5. Offline AI Chef Engine Selection (Spinner) -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
+                        android:text="@string/prefs_ai_engine_label"
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginBottom="6dp"
+                        android:background="@drawable/bg_search_bar"
+                        android:paddingHorizontal="12dp">
+
+                        <Spinner
+                            android:id="@+id/spinnerAiEngineMode"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:spinnerMode="dropdown" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:id="@+id/tvAiEngineHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11.5sp" />
+
+                    <!-- Collapsible Custom AI API Settings (Shown only when Custom AI API is selected) -->
+                    <LinearLayout
+                        android:id="@+id/llCustomApiConfig"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="14dp"
+                        android:background="@drawable/bg_search_bar"
+                        android:orientation="vertical"
+                        android:padding="12dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:text="@string/prefs_api_provider_label"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@color/card_surface"
+                            android:paddingHorizontal="10dp">
+
+                            <Spinner
+                                android:id="@+id/spinnerApiProvider"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:spinnerMode="dropdown" />
+                        </FrameLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:text="@string/prefs_api_key_label"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/etCustomApiKey"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@color/card_surface"
+                            android:hint="@string/prefs_api_key_hint"
+                            android:importantForAutofill="no"
+                            android:inputType="textPassword"
+                            android:paddingHorizontal="12dp"
+                            android:singleLine="true"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="13sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="4dp"
+                            android:text="@string/prefs_api_model_label"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+                        <EditText
+                            android:id="@+id/etCustomApiModel"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:layout_marginBottom="10dp"
+                            android:background="@color/card_surface"
+                            android:hint="@string/prefs_api_model_hint"
+                            android:importantForAutofill="no"
+                            android:inputType="text"
+                            android:paddingHorizontal="12dp"
+                            android:singleLine="true"
+                            android:textColor="@color/text_primary"
+                            android:textColorHint="@color/text_secondary"
+                            android:textSize="13sp" />
+
+                        <LinearLayout
+                            android:id="@+id/llCustomApiEndpoint"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:visibility="gone">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginBottom="4dp"
+                                android:text="@string/prefs_api_endpoint_label"
+                                android:textColor="@color/text_primary"
+                                android:textSize="12sp"
+                                android:textStyle="bold" />
+
+                            <EditText
+                                android:id="@+id/etCustomApiEndpoint"
+                                android:layout_width="match_parent"
+                                android:layout_height="42dp"
+                                android:layout_marginBottom="10dp"
+                                android:background="@color/card_surface"
+                                android:hint="@string/prefs_api_endpoint_hint"
+                                android:importantForAutofill="no"
+                                android:inputType="textUri"
+                                android:paddingHorizontal="12dp"
+                                android:singleLine="true"
+                                android:textColor="@color/text_primary"
+                                android:textColorHint="@color/text_secondary"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTestApiConnection"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="42dp"
+                            android:ellipsize="end"
+                            android:insetTop="0dp"
+                            android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="0dp"
+                            android:singleLine="true"
+                            android:text="@string/prefs_btn_test_api"
+                            android:textAllCaps="false"
+                            android:textColor="@color/primary_color"
+                            android:textSize="12.5sp"
+                            android:textStyle="bold"
+                            app:cornerRadius="16dp"
+                            app:strokeColor="@color/primary_color"
+                            app:strokeWidth="1dp" />
+
+                        <TextView
+                            android:id="@+id/tvApiTestStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="11.5sp"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
                     <!-- Action Row: Save Preferences & Reset Defaults -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:weightSum="2">
 
@@ -404,14 +582,20 @@
                             android:layout_marginEnd="6dp"
                             android:layout_weight="1"
                             android:backgroundTint="@color/primary_color"
+                            android:ellipsize="end"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="0dp"
+                            android:singleLine="true"
+                            android:stateListAnimator="@null"
                             android:text="@string/prefs_btn_save"
                             android:textAllCaps="false"
                             android:textColor="@color/white"
                             android:textSize="13sp"
                             android:textStyle="bold"
-                            app:cornerRadius="22dp"
+                            app:cornerRadius="24dp"
                             app:elevation="0dp" />
 
                         <com.google.android.material.button.MaterialButton
@@ -421,14 +605,20 @@
                             android:layout_height="48dp"
                             android:layout_marginStart="6dp"
                             android:layout_weight="1"
+                            android:ellipsize="end"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
+                            android:maxLines="1"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="0dp"
+                            android:singleLine="true"
+                            android:stateListAnimator="@null"
                             android:text="@string/prefs_btn_reset"
                             android:textAllCaps="false"
                             android:textColor="@color/primary_color"
                             android:textSize="13sp"
                             android:textStyle="bold"
-                            app:cornerRadius="22dp"
+                            app:cornerRadius="24dp"
                             app:strokeColor="@color/primary_color"
                             app:strokeWidth="1.2dp" />
                     </LinearLayout>
@@ -505,7 +695,7 @@
         android:layout_above="@id/bottomNav"
         android:background="@color/divider_gray" />
 
-    <!-- Bottom Navigation Bar -->
+    <!-- 5-Tab Bottom Navigation Bar -->
     <LinearLayout
         android:id="@+id/bottomNav"
         android:layout_width="match_parent"
@@ -516,7 +706,7 @@
         android:elevation="4dp"
         android:gravity="center"
         android:orientation="horizontal"
-        android:weightSum="4"
+        android:weightSum="5"
         tools:ignore="UseCompoundDrawables">
 
         <LinearLayout
@@ -567,6 +757,32 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/nav_plan"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navExplore"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@string/nav_explore"
+                android:src="@drawable/ic_explore"
+                app:tint="@color/text_secondary" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/nav_explore"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
