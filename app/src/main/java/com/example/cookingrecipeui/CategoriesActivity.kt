@@ -1,11 +1,13 @@
 package com.example.cookingrecipeui
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -14,53 +16,47 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.NestedScrollView
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import coil.load
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class CategoriesActivity : AppCompatActivity() {
 
-    data class CulinaryCategory(
-        val name: String,
-        val subtitle: String,
-        val iconResId: Int
-    )
-
-    private val builtInCategories = listOf(
-        CulinaryCategory("All", "Every cookbook recipe", R.drawable.ic_all_food),
-        CulinaryCategory("Western", "Pastas, steaks & grills", R.drawable.ic_western),
-        CulinaryCategory("Asian", "Ramen, rice & curries", R.drawable.ic_asian),
-        CulinaryCategory("Dessert", "Cakes, pies & smoothies", R.drawable.ic_dessert),
-        CulinaryCategory("Pizza", "Artisan slices & crusts", R.drawable.ic_pizza),
-        CulinaryCategory("Burger", "Gourmet patties & brioche", R.drawable.ic_burger),
-        CulinaryCategory("Healthy", "Salads, greens & bowls", R.drawable.ic_healthy),
-        CulinaryCategory("Breakfast", "Pancakes, eggs & bakes", R.drawable.ic_breakfast),
-        CulinaryCategory("Coffee", "Espresso, lattes & brews", R.drawable.ic_coffee)
-    )
-
-    private var allCategories: List<CulinaryCategory> = builtInCategories
+    private var allCategories: MutableList<CategoryVisualMeta> = mutableListOf()
 
     private var selectedCategory: String = "All"
     private var searchQuery: String = ""
     private var displayLimit: Int = 25
     private var pickForMealPlanner: Boolean = false
+    private var isManageMode: Boolean = false
 
     private lateinit var nestedScrollView: NestedScrollView
     private lateinit var etCategorySearch: EditText
     private lateinit var btnClearCategorySearch: ImageButton
+    private lateinit var btnAddCategory: MaterialButton
+    private lateinit var btnManageCategories: MaterialButton
+    private lateinit var cardManageBanner: MaterialCardView
+    private lateinit var btnResetCategoryOrder: TextView
     private lateinit var rvCategoriesGrid: RecyclerView
     private lateinit var tvDishesSectionTitle: TextView
     private lateinit var tvEmptyCategoryDishes: TextView
     private lateinit var llCategoryDishesContainer: LinearLayout
     private lateinit var categoryAdapter: CategoryGridAdapter
+    private lateinit var itemTouchHelper: ItemTouchHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -84,9 +80,14 @@ class CategoriesActivity : AppCompatActivity() {
 
         nestedScrollView = mainView as NestedScrollView
         val btnBack = findViewById<ImageButton>(R.id.btnBack)
+        AppLanguageUiHelper.bindLanguageButton(this, findViewById(R.id.btnCategoriesLanguage))
         val tvCategoriesTitle = findViewById<TextView>(R.id.tvCategoriesTitle)
         etCategorySearch = findViewById(R.id.etCategorySearch)
         btnClearCategorySearch = findViewById(R.id.btnClearCategorySearch)
+        btnAddCategory = findViewById(R.id.btnAddCategory)
+        btnManageCategories = findViewById(R.id.btnManageCategories)
+        cardManageBanner = findViewById(R.id.cardManageBanner)
+        btnResetCategoryOrder = findViewById(R.id.btnResetCategoryOrder)
         rvCategoriesGrid = findViewById(R.id.rvCategoriesGrid)
         tvDishesSectionTitle = findViewById(R.id.tvDishesSectionTitle)
         tvEmptyCategoryDishes = findViewById(R.id.tvEmptyCategoryDishes)
@@ -94,9 +95,39 @@ class CategoriesActivity : AppCompatActivity() {
 
         if (pickForMealPlanner) {
             tvCategoriesTitle.text = getString(R.string.title_pick_dish_for_planner)
+            btnAddCategory.visibility = View.GONE
+            btnManageCategories.visibility = View.GONE
         }
 
         btnBack.setOnClickListener { finish() }
+
+        btnAddCategory.setOnClickListener {
+            showSmartCategoryDialog(editingCategory = null)
+        }
+
+        btnManageCategories.setOnClickListener {
+            toggleManageMode(!isManageMode)
+        }
+
+        btnResetCategoryOrder.setOnClickListener {
+            AlertDialog.Builder(this)
+                .setTitle("Reset Categories?")
+                .setMessage("Restore the default built-in categories and order? Your saved recipes will not be deleted.")
+                .setPositiveButton("Reset") { _, _ ->
+                    RecipeRepository.resetCategoriesToDefault(this)
+                    selectedCategory = "All"
+                    rebuildCategoriesList()
+                    categoryAdapter.notifyDataSetChanged()
+                    renderFilteredDishes()
+                    AppNotificationBanner.show(
+                        rootView = nestedScrollView,
+                        title = "Categories Reset",
+                        message = getString(R.string.cat_reset_done)
+                    )
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
 
         btnClearCategorySearch.setOnClickListener {
             etCategorySearch.text.clear()
@@ -120,6 +151,56 @@ class CategoriesActivity : AppCompatActivity() {
         categoryAdapter = CategoryGridAdapter()
         rvCategoriesGrid.adapter = categoryAdapter
 
+        itemTouchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+            ItemTouchHelper.UP or ItemTouchHelper.DOWN or ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT,
+            0
+        ) {
+            override fun isLongPressDragEnabled(): Boolean = isManageMode
+
+            override fun getDragDirs(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder): Int {
+                val pos = viewHolder.bindingAdapterPosition
+                // Keep "All" pinned at position 0
+                if (!isManageMode || pos <= 0) return 0
+                return super.getDragDirs(recyclerView, viewHolder)
+            }
+
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean {
+                val fromPos = viewHolder.bindingAdapterPosition
+                val toPos = target.bindingAdapterPosition
+                if (fromPos <= 0 || toPos <= 0 || fromPos == toPos) return false
+
+                val reordered = RecipeRepository.reorderList(allCategories, fromPos, toPos, pinFirst = true)
+                allCategories.clear()
+                allCategories.addAll(reordered)
+                categoryAdapter.notifyItemMoved(fromPos, toPos)
+                persistCurrentCategoryOrder()
+                return true
+            }
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
+
+            override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
+                super.onSelectedChanged(viewHolder, actionState)
+                if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
+                    viewHolder?.itemView?.alpha = 0.88f
+                    viewHolder?.itemView?.scaleX = 1.03f
+                    viewHolder?.itemView?.scaleY = 1.03f
+                }
+            }
+
+            override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+                super.clearView(recyclerView, viewHolder)
+                viewHolder.itemView.alpha = 1.0f
+                viewHolder.itemView.scaleX = 1.0f
+                viewHolder.itemView.scaleY = 1.0f
+            }
+        })
+        itemTouchHelper.attachToRecyclerView(rvCategoriesGrid)
+
         renderFilteredDishes()
     }
 
@@ -130,22 +211,314 @@ class CategoriesActivity : AppCompatActivity() {
         renderFilteredDishes()
     }
 
+    private fun toggleManageMode(enable: Boolean) {
+        isManageMode = enable
+        cardManageBanner.visibility = if (enable) View.VISIBLE else View.GONE
+        if (enable) {
+            btnManageCategories.text = getString(R.string.cat_btn_done)
+            btnManageCategories.setTextColor(ContextCompat.getColor(this, R.color.white))
+            btnManageCategories.backgroundTintList = ContextCompat.getColorStateList(this, R.color.primary_color)
+            btnManageCategories.strokeColor = ContextCompat.getColorStateList(this, R.color.primary_color)
+        } else {
+            btnManageCategories.text = getString(R.string.cat_btn_reorder)
+            btnManageCategories.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
+            btnManageCategories.backgroundTintList = ContextCompat.getColorStateList(this, R.color.card_surface)
+            btnManageCategories.strokeColor = ContextCompat.getColorStateList(this, R.color.divider_gray)
+            persistCurrentCategoryOrder()
+            AppNotificationBanner.show(
+                rootView = nestedScrollView,
+                title = "Order Saved",
+                message = getString(R.string.cat_saved_order)
+            )
+        }
+        categoryAdapter.notifyDataSetChanged()
+    }
+
+    private fun persistCurrentCategoryOrder() {
+        val namesWithoutAll = allCategories
+            .map { it.name }
+            .filterNot { it.equals("All", ignoreCase = true) }
+        RecipeRepository.saveCategoryOrder(this, namesWithoutAll)
+    }
+
     private fun rebuildCategoriesList() {
-        val dynamic = builtInCategories.toMutableList()
-        val knownLower = dynamic.map { it.name.lowercase() }.toMutableSet()
+        val dynamic = mutableListOf<CategoryVisualMeta>()
+        dynamic.add(CategoryAiDesigner.resolveOffline("All"))
         RecipeRepository.getAllCategories(this).forEach { catName ->
-            if (catName.lowercase() !in knownLower) {
-                knownLower.add(catName.lowercase())
-                dynamic.add(
-                    CulinaryCategory(
-                        name = catName,
-                        subtitle = "Auto-created category ✨",
-                        iconResId = RecipeRepository.getCategoryIconRes(catName)
-                    )
-                )
+            if (!catName.equals("All", ignoreCase = true)) {
+                dynamic.add(RecipeRepository.getCategoryVisualMeta(this, catName))
             }
         }
         allCategories = dynamic
+        if (allCategories.none { it.name.equals(selectedCategory, ignoreCase = true) }) {
+            selectedCategory = "All"
+        }
+    }
+
+    private fun showCategoryQuickMenu(item: CategoryVisualMeta) {
+        if (item.name.equals("All", ignoreCase = true)) return
+        val options = arrayOf(
+            "✏️ Rename & Auto-Update Logo",
+            "⬆️ Move to First Position",
+            "↕ Enter Drag & Reorder Mode",
+            "🗑 Delete Category"
+        )
+        AlertDialog.Builder(this)
+            .setTitle("${item.name} Category")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> showSmartCategoryDialog(editingCategory = item)
+                    1 -> {
+                        val idx = allCategories.indexOfFirst { it.name.equals(item.name, ignoreCase = true) }
+                        if (idx > 1) {
+                            val reordered = RecipeRepository.reorderList(allCategories, idx, 1, pinFirst = true)
+                            allCategories.clear()
+                            allCategories.addAll(reordered)
+                            persistCurrentCategoryOrder()
+                            categoryAdapter.notifyDataSetChanged()
+                            AppNotificationBanner.show(
+                                rootView = nestedScrollView,
+                                title = "Category Rearranged",
+                                message = "Moved \"${item.name}\" to the top ✨"
+                            )
+                        }
+                    }
+                    2 -> toggleManageMode(true)
+                    3 -> confirmDeleteCategory(item)
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun confirmDeleteCategory(item: CategoryVisualMeta) {
+        val count = RecipeRepository.getAllRecipes(this).count { it.category.equals(item.name, ignoreCase = true) }
+        val message = if (count > 0) {
+            "Remove \"${item.name}\"? Its $count recipe(s) will be safely kept and moved to another category."
+        } else {
+            "Remove \"${item.name}\" from your categories?"
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.cat_action_delete))
+            .setMessage(message)
+            .setPositiveButton("Delete") { _, _ ->
+                if (RecipeRepository.deleteCategory(this, item.name)) {
+                    if (selectedCategory.equals(item.name, ignoreCase = true)) {
+                        selectedCategory = "All"
+                    }
+                    rebuildCategoriesList()
+                    categoryAdapter.notifyDataSetChanged()
+                    renderFilteredDishes()
+                    AppNotificationBanner.show(
+                        rootView = nestedScrollView,
+                        title = "Category Removed",
+                        message = getString(R.string.cat_saved_deleted, item.name)
+                    )
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    /**
+     * Smart Add / Rename Category Dialog.
+     * The user only enters the category name — AI understands it, suggests typo fixes
+     * (e.g. "Vagitarian" -> "Vegetarian"), and auto-matches or designs a custom logo live.
+     */
+    private fun showSmartCategoryDialog(editingCategory: CategoryVisualMeta?) {
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_smart_category, null)
+        val cardPreviewLogoBg = dialogView.findViewById<MaterialCardView>(R.id.cardPreviewLogoBg)
+        val ivPreviewLogo = dialogView.findViewById<ImageView>(R.id.ivPreviewLogo)
+        val tvPreviewEmoji = dialogView.findViewById<TextView>(R.id.tvPreviewEmoji)
+        val tvPreviewAiBadge = dialogView.findViewById<TextView>(R.id.tvPreviewAiBadge)
+        val tvPreviewName = dialogView.findViewById<TextView>(R.id.tvPreviewName)
+        val tvPreviewSubtitle = dialogView.findViewById<TextView>(R.id.tvPreviewSubtitle)
+        val etName = dialogView.findViewById<EditText>(R.id.etSmartCategoryName)
+        val cardSuggestion = dialogView.findViewById<MaterialCardView>(R.id.cardSpellingSuggestion)
+        val tvSuggestion = dialogView.findViewById<TextView>(R.id.tvSpellingSuggestion)
+        val btnAiDesignLogo = dialogView.findViewById<MaterialButton>(R.id.btnAiDesignLogo)
+
+        var currentPreviewMeta: CategoryVisualMeta = editingCategory ?: CategoryAiDesigner.resolveOffline("Seafood")
+        var aiRefineJob: Job? = null
+
+        fun renderPreview(meta: CategoryVisualMeta, badgeText: String? = null) {
+            currentPreviewMeta = meta
+            tvPreviewName.text = meta.name
+            tvPreviewSubtitle.text = meta.subtitle
+            tvPreviewAiBadge.text = badgeText ?: if (meta.aiDesigned) {
+                getString(R.string.cat_ai_logo_designed)
+            } else {
+                getString(R.string.cat_ai_logo_ready)
+            }
+            CategoryAiDesigner.bindCategoryLogo(
+                cardBg = cardPreviewLogoBg,
+                imageView = ivPreviewLogo,
+                emojiView = tvPreviewEmoji,
+                meta = meta,
+                isSelected = false
+            )
+            val suggestion = meta.suggestedCorrection
+            if (!suggestion.isNullOrBlank()) {
+                cardSuggestion.visibility = View.VISIBLE
+                tvSuggestion.text = getString(R.string.cat_spelling_suggestion, suggestion)
+            } else {
+                cardSuggestion.visibility = View.GONE
+            }
+        }
+
+        if (editingCategory != null) {
+            etName.setText(editingCategory.name)
+            etName.setSelection(editingCategory.name.length)
+            renderPreview(editingCategory)
+        } else {
+            renderPreview(
+                CategoryAiDesigner.resolveOffline("Seafood").copy(
+                    name = "New Category",
+                    subtitle = "Type any name — AI auto-matches the logo"
+                )
+            )
+        }
+
+        cardSuggestion.setOnClickListener {
+            val fix = currentPreviewMeta.suggestedCorrection ?: return@setOnClickListener
+            etName.setText(fix)
+            etName.setSelection(fix.length)
+        }
+
+        etName.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val raw = s?.toString()?.trim().orEmpty()
+                aiRefineJob?.cancel()
+                if (raw.length < 2) {
+                    cardSuggestion.visibility = View.GONE
+                    tvPreviewName.text = if (raw.isBlank()) "New Category" else raw
+                    tvPreviewSubtitle.text = "Type at least 2 letters for AI auto-logo"
+                    return
+                }
+                // Instant Tier-1 offline AI logo match while typing
+                val instantMeta = CategoryAiDesigner.resolveOffline(raw)
+                renderPreview(instantMeta)
+
+                // If it's a novel/custom category not in our 150+ instant map, softly auto-polish with AI after pause
+                val isGenericFallback = instantMeta.iconKey == CategoryAiDesigner.ICON_CUSTOM_EMBLEM && !instantMeta.aiDesigned
+                if (isGenericFallback) {
+                    aiRefineJob = lifecycleScope.launch {
+                        delay(550)
+                        tvPreviewAiBadge.text = getString(R.string.cat_ai_logo_designing)
+                        val polished = CategoryAiDesigner.designWithAiAsync(
+                            context = this@CategoriesActivity,
+                            rawName = raw,
+                            forceAiPolish = false
+                        )
+                        if (etName.text.toString().trim().equals(raw, ignoreCase = true)) {
+                            renderPreview(polished)
+                        }
+                    }
+                }
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+
+        btnAiDesignLogo.setOnClickListener {
+            val raw = etName.text.toString().trim()
+            if (raw.length < 2) {
+                etName.error = "Enter a category name first"
+                return@setOnClickListener
+            }
+            aiRefineJob?.cancel()
+            btnAiDesignLogo.isEnabled = false
+            tvPreviewAiBadge.text = getString(R.string.cat_ai_logo_designing)
+            aiRefineJob = lifecycleScope.launch {
+                val designed = CategoryAiDesigner.designWithAiAsync(
+                    context = this@CategoriesActivity,
+                    rawName = raw,
+                    forceAiPolish = true
+                )
+                btnAiDesignLogo.isEnabled = true
+                renderPreview(designed, getString(R.string.cat_ai_logo_designed))
+            }
+        }
+
+        val dialogTitle = if (editingCategory == null) {
+            getString(R.string.cat_dialog_add_title)
+        } else {
+            getString(R.string.cat_dialog_rename_title)
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(dialogTitle)
+            .setView(dialogView)
+            .setPositiveButton(if (editingCategory == null) "Save Category" else "Update", null)
+            .setNegativeButton("Cancel") { d, _ ->
+                aiRefineJob?.cancel()
+                d.dismiss()
+            }
+            .create()
+
+        dialog.setOnShowListener {
+            val positiveBtn = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            positiveBtn.setOnClickListener {
+                val raw = etName.text.toString().trim()
+                val normalized = RecipeRepository.normalizeCategoryLabel(raw)
+                if (normalized == null) {
+                    etName.error = "Please enter a valid category name (2–28 letters)"
+                    return@setOnClickListener
+                }
+                aiRefineJob?.cancel()
+                positiveBtn.isEnabled = false
+                lifecycleScope.launch {
+                    val finalMeta = if (
+                        currentPreviewMeta.name.equals(normalized, ignoreCase = true) &&
+                        currentPreviewMeta.aiDesigned
+                    ) {
+                        currentPreviewMeta.copy(name = normalized)
+                    } else {
+                        CategoryAiDesigner.designWithAiAsync(
+                            context = this@CategoriesActivity,
+                            rawName = normalized,
+                            forceAiPolish = false
+                        ).copy(name = normalized)
+                    }
+
+                    if (editingCategory == null) {
+                        val (savedName, _) = RecipeRepository.addOrUpdateCategory(
+                            context = this@CategoriesActivity,
+                            meta = finalMeta,
+                            insertAtTop = false
+                        )
+                        selectedCategory = savedName
+                        rebuildCategoriesList()
+                        categoryAdapter.notifyDataSetChanged()
+                        renderFilteredDishes()
+                        AppNotificationBanner.show(
+                            rootView = nestedScrollView,
+                            title = "Category Created",
+                            message = getString(R.string.cat_saved_added, savedName)
+                        )
+                    } else {
+                        val renamed = RecipeRepository.renameCategory(
+                            context = this@CategoriesActivity,
+                            oldName = editingCategory.name,
+                            newMeta = finalMeta
+                        )
+                        if (selectedCategory.equals(editingCategory.name, ignoreCase = true)) {
+                            selectedCategory = renamed
+                        }
+                        rebuildCategoriesList()
+                        categoryAdapter.notifyDataSetChanged()
+                        renderFilteredDishes()
+                        AppNotificationBanner.show(
+                            rootView = nestedScrollView,
+                            title = "Category Updated",
+                            message = getString(R.string.cat_saved_renamed, renamed)
+                        )
+                    }
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.show()
     }
 
     private inner class CategoryGridAdapter : RecyclerView.Adapter<CategoryGridAdapter.CategoryViewHolder>() {
@@ -154,9 +527,14 @@ class CategoriesActivity : AppCompatActivity() {
             val cardCategory: MaterialCardView = itemView.findViewById(R.id.cardCategory)
             val cardCategoryIconBg: MaterialCardView = itemView.findViewById(R.id.cardCategoryIconBg)
             val ivCategoryIcon: ImageView = itemView.findViewById(R.id.ivCategoryIcon)
+            val tvCategoryEmoji: TextView = itemView.findViewById(R.id.tvCategoryEmoji)
             val tvCategoryBadge: TextView = itemView.findViewById(R.id.tvCategoryBadge)
             val tvCategoryName: TextView = itemView.findViewById(R.id.tvCategoryName)
             val tvCategorySubtitle: TextView = itemView.findViewById(R.id.tvCategorySubtitle)
+            val llManageActions: LinearLayout = itemView.findViewById(R.id.llManageActions)
+            val tvDragHandle: TextView = itemView.findViewById(R.id.tvDragHandle)
+            val btnEditCategory: TextView = itemView.findViewById(R.id.btnEditCategory)
+            val btnDeleteCategory: TextView = itemView.findViewById(R.id.btnDeleteCategory)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CategoryViewHolder {
@@ -164,11 +542,13 @@ class CategoriesActivity : AppCompatActivity() {
             return CategoryViewHolder(view)
         }
 
+        @SuppressLint("ClickableViewAccessibility")
         override fun onBindViewHolder(holder: CategoryViewHolder, position: Int) {
             val item = allCategories[position]
             val allRecipes = RecipeRepository.getAllRecipes(this@CategoriesActivity)
+            val isAllCard = item.name.equals("All", ignoreCase = true)
 
-            val count = if (item.name.equals("All", ignoreCase = true)) {
+            val count = if (isAllCard) {
                 allRecipes.size
             } else {
                 allRecipes.count { it.category.equals(item.name, ignoreCase = true) }
@@ -176,7 +556,6 @@ class CategoriesActivity : AppCompatActivity() {
 
             holder.tvCategoryName.text = item.name
             holder.tvCategorySubtitle.text = item.subtitle
-            holder.ivCategoryIcon.setImageResource(item.iconResId)
             holder.tvCategoryBadge.text = if (count == 1) "1 Recipe" else "$count Recipes"
 
             val isSelected = item.name.equals(selectedCategory, ignoreCase = true)
@@ -195,15 +574,52 @@ class CategoriesActivity : AppCompatActivity() {
 
             holder.tvCategoryName.setTextColor(if (isSelected) activeText else inactiveText)
             holder.tvCategoryName.setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
-            holder.cardCategoryIconBg.setCardBackgroundColor(
-                if (isSelected) ContextCompat.getColor(this@CategoriesActivity, R.color.card_surface)
-                else ContextCompat.getColor(this@CategoriesActivity, R.color.secondary_tint)
+
+            CategoryAiDesigner.bindCategoryLogo(
+                cardBg = holder.cardCategoryIconBg,
+                imageView = holder.ivCategoryIcon,
+                emojiView = holder.tvCategoryEmoji,
+                meta = item,
+                isSelected = isSelected
             )
 
+            // Manage Mode Controls (hidden for pinned "All" card)
+            if (isManageMode && !isAllCard) {
+                holder.llManageActions.visibility = View.VISIBLE
+                holder.tvDragHandle.setOnTouchListener { _, event ->
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        itemTouchHelper.startDrag(holder)
+                    }
+                    false
+                }
+                holder.btnEditCategory.setOnClickListener {
+                    showSmartCategoryDialog(editingCategory = item)
+                }
+                holder.btnDeleteCategory.setOnClickListener {
+                    confirmDeleteCategory(item)
+                }
+            } else {
+                holder.llManageActions.visibility = View.GONE
+                holder.tvDragHandle.setOnTouchListener(null)
+            }
+
             holder.cardCategory.setOnClickListener {
-                selectedCategory = item.name
-                notifyDataSetChanged()
-                renderFilteredDishes()
+                if (isManageMode && !isAllCard) {
+                    showSmartCategoryDialog(editingCategory = item)
+                } else {
+                    selectedCategory = item.name
+                    notifyDataSetChanged()
+                    renderFilteredDishes()
+                }
+            }
+
+            holder.cardCategory.setOnLongClickListener {
+                if (!pickForMealPlanner && !isAllCard && !isManageMode) {
+                    showCategoryQuickMenu(item)
+                    true
+                } else {
+                    false
+                }
             }
         }
 

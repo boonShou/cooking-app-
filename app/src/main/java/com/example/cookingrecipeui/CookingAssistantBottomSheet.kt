@@ -11,9 +11,6 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.StyleSpan
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -865,10 +862,10 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
         headerRow.addView(btnSpeakBubble)
 
         val bodyTv = TextView(ctx).apply {
-            text = formatRichCoachText(formattedText)
+            text = AiTextFormatter.formatAiText(ctx, formattedText)
             setTextColor(ContextCompat.getColor(ctx, R.color.text_primary))
             textSize = 13.5f
-            setLineSpacing(dp(3).toFloat(), 1.0f)
+            setLineSpacing(dp(4).toFloat(), 1.0f)
         }
 
         container.addView(headerRow)
@@ -930,51 +927,6 @@ class CookingAssistantBottomSheet : BottomSheetDialogFragment(), TextToSpeech.On
         if (autoSpeakEnabled && ttsReady) {
             speakText(formattedText)
         }
-    }
-
-    /**
-     * Converts lightweight markdown (**bold** and *italic*) into Android styled spans
-     * so chat messages display crisp typography without literal asterisks.
-     */
-    private fun formatRichCoachText(input: String): CharSequence {
-        val builder = SpannableStringBuilder()
-        var i = 0
-        val n = input.length
-        while (i < n) {
-            if (i + 1 < n && input[i] == '*' && input[i + 1] == '*') {
-                val end = input.indexOf("**", i + 2)
-                if (end != -1) {
-                    val startSpan = builder.length
-                    builder.append(input.substring(i + 2, end))
-                    builder.setSpan(
-                        StyleSpan(Typeface.BOLD),
-                        startSpan,
-                        builder.length,
-                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
-                    i = end + 2
-                    continue
-                }
-            }
-            if (input[i] == '*') {
-                val end = input.indexOf('*', i + 1)
-                if (end != -1 && !input.substring(i + 1, end).contains('\n')) {
-                    val startSpan = builder.length
-                    builder.append(input.substring(i + 1, end))
-                    builder.setSpan(
-                        StyleSpan(Typeface.ITALIC),
-                        startSpan,
-                        builder.length,
-                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
-                    i = end + 1
-                    continue
-                }
-            }
-            builder.append(input[i])
-            i++
-        }
-        return builder
     }
 
     private fun scrollToBottom() {

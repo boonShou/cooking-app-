@@ -1,6 +1,11 @@
 package com.example.cookingrecipeui
 
 import android.content.Context
+import com.example.cookingrecipeui.data.local.AppDatabase
+import com.example.cookingrecipeui.data.local.CookingMistakeDao
+import com.example.cookingrecipeui.data.local.CookingMistakeEntity
+import com.example.cookingrecipeui.data.local.SyncStatus
+import com.example.cookingrecipeui.data.local.toEntity
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import java.util.Locale
@@ -19,48 +24,142 @@ data class CookingMistakeRecord(
 
 /**
  * 100% offline self-learning memory for AI Cooking Coach.
- * Learns mistakes & cooking preferences reported by the user (or spotted via live pan photos),
- * persists them locally via SharedPreferences, and proactively warns the user before
- * repeating the same mistake on future steps or cooking sessions.
+ * Persists learned mistakes & preferences in Room SQLite (`cooking_mistakes` table)
+ * with one-time automatic migration from legacy SharedPreferences JSON, and proactively
+ * warns the user before repeating the same mistake on future steps or cooking sessions.
  */
 object CookingMistakeLearner {
 
     private const val PREFS_NAME = "cooking_coach_mistake_memory_prefs"
     private const val KEY_RECORDS_JSON = "mistake_records_json"
+    private const val KEY_MISTAKES_MIGRATED_TO_ROOM = "mistakes_migrated_to_room_v2"
     private const val MAX_STORED_RECORDS = 60
 
     private val gson = Gson()
 
+    private fun mistakeDao(context: Context): CookingMistakeDao {
+        return AppDatabase.getInstance(context).cookingMistakeDao()
+    }
+
+    /**
+     * One-time automatic migration from legacy SharedPreferences JSON (`mistake_records_json`)
+     * into Room SQLite `cooking_mistakes` table.
+     */
+    @Synchronized
+    fun ensureMigratedToRoom(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_MISTAKES_MIGRATED_TO_ROOM, false)) return
+
+        val legacyJson = prefs.getString(KEY_RECORDS_JSON, null)
+        if (!legacyJson.isNullOrBlank()) {
+            try {
+                val type = object : TypeToken<List<CookingMistakeRecord>>() {}.type
+                val legacyList: List<CookingMistakeRecord>? = gson.fromJson(legacyJson, type)
+                if (!legacyList.isNullOrEmpty()) {
+                    val entities = legacyList
+                        .sortedByDescending { it.lastUpdatedMs }
+                        .take(MAX_STORED_RECORDS)
+                        .map { it.toEntity(syncStatus = SyncStatus.PENDING_UPLOAD) }
+                    mistakeDao(context).upsertMistakesSync(entities)
+                }
+            } catch (_: Throwable) {
+                // Ignore malformed legacy payload and continue cleanly
+            }
+        }
+        prefs.edit()
+            .putBoolean(KEY_MISTAKES_MIGRATED_TO_ROOM, true)
+            .remove(KEY_RECORDS_JSON)
+            .apply()
+    }
+
     fun getAllRecords(context: Context): List<CookingMistakeRecord> {
         return try {
-            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            val json = prefs.getString(KEY_RECORDS_JSON, null) ?: return emptyList()
-            val type = object : TypeToken<List<CookingMistakeRecord>>() {}.type
-            gson.fromJson<List<CookingMistakeRecord>>(json, type) ?: emptyList()
+            ensureMigratedToRoom(context)
+            mistakeDao(context).getAllMistakesSync().map { it.toCookingMistakeRecord() }
         } catch (_: Exception) {
             emptyList()
         }
     }
 
     fun recordMistake(context: Context, incoming: CookingMistakeRecord): CookingMistakeRecord {
+        ensureMigratedToRoom(context)
         val current = getAllRecords(context)
         val (updatedList, savedRecord) = mergeRecord(current, incoming)
         try {
-            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            prefs.edit().putString(KEY_RECORDS_JSON, gson.toJson(updatedList)).apply()
+            val dao = mistakeDao(context)
+            val now = savedRecord.lastUpdatedMs.takeIf { it > 0L } ?: System.currentTimeMillis()
+            val savedId = CookingMistakeEntity.buildStableId(
+                savedRecord.issueType,
+                savedRecord.recipeId,
+                savedRecord.stepIndex
+            )
+            dao.upsertMistakeSync(
+                savedRecord.copy(lastUpdatedMs = now).toEntity(
+                    id = savedId,
+                    syncStatus = SyncStatus.PENDING_UPLOAD,
+                    isDeleted = false,
+                    deletedAt = null
+                )
+            )
+            // Keep table trimmed to MAX_STORED_RECORDS active rows
+            if (updatedList.size >= MAX_STORED_RECORDS) {
+                val keepIds = updatedList.take(MAX_STORED_RECORDS)
+                    .map { CookingMistakeEntity.buildStableId(it.issueType, it.recipeId, it.stepIndex) }
+                    .toSet()
+                dao.getAllMistakesSync()
+                    .filter { it.id !in keepIds }
+                    .forEach { stale ->
+                        dao.softDeleteMistakeSync(stale.id, now, now, SyncStatus.PENDING_DELETE)
+                    }
+            }
         } catch (_: Exception) {
             // Ignore storage errors gracefully
         }
+        FirebaseCloudSyncManager.pushCookingMistakeAsync(savedRecord)
         return savedRecord
+    }
+
+    fun applyCloudRecords(context: Context, records: List<CookingMistakeRecord>) {
+        try {
+            val trimmed = records.sortedByDescending { it.lastUpdatedMs }.take(MAX_STORED_RECORDS)
+            mistakeDao(context).replaceAllMistakesSync(
+                trimmed.map { it.toEntity(syncStatus = SyncStatus.SYNCED) }
+            )
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.edit()
+                .putBoolean(KEY_MISTAKES_MIGRATED_TO_ROOM, true)
+                .remove(KEY_RECORDS_JSON)
+                .apply()
+        } catch (_: Exception) {
+            // Ignore
+        }
+    }
+
+    fun clearAllRecordsLocalOnly(context: Context) {
+        try {
+            mistakeDao(context).deleteAllMistakesSync()
+            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            prefs.edit()
+                .putBoolean(KEY_MISTAKES_MIGRATED_TO_ROOM, true)
+                .remove(KEY_RECORDS_JSON)
+                .apply()
+        } catch (_: Exception) {
+            // Ignore
+        }
     }
 
     fun clearAllRecords(context: Context) {
         try {
-            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            prefs.edit().remove(KEY_RECORDS_JSON).apply()
+            ensureMigratedToRoom(context)
+            val now = System.currentTimeMillis()
+            val dao = mistakeDao(context)
+            dao.getAllMistakesSync().forEach { row ->
+                dao.softDeleteMistakeSync(row.id, now, now, SyncStatus.PENDING_DELETE)
+            }
         } catch (_: Exception) {
-            // Ignore
+            clearAllRecordsLocalOnly(context)
         }
+        FirebaseCloudSyncManager.clearAllCookingMistakesAsync()
     }
 
     /**

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cooking Recipe UI</string>
+    <string name="onboarding_title">அருமையான உணவை சமைப்போம்!</string>
+    <string name="onboarding_subtitle">தினமும் புதிய உணவை சமைத்து ஆரோக்கியமான சுவையான வாழ்வை அனுபவிக்கவும்</string>
+    <string name="btn_lets_cooking">சமையலைத் தொடங்குவோம் 🍲</string>
+
+    <string name="home_greeting_m">வணக்கம்,</string>
+    <string name="home_username">விருந்தினர் சமையல்காரர்</string>
+    <string name="home_title_question">இன்று என்ன சமைக்கலாம்?</string>
+    <string name="search_hint_cook">சமையல் குறிப்பைத் தேடுங்கள்…</string>
+    <string name="section_popular_lunch">பிரபலமான உணவுகள்</string>
+    <string name="btn_lets_cook">சமைப்போம்</string>
+    <string name="category_all">அனைத்தும்</string>
+    <string name="cat_western">மேற்கத்தியம்</string>
+    <string name="cat_dessert">இனிப்பு</string>
+    <string name="cat_pizza">பீட்சா</string>
+    <string name="cat_burger">பர்கர்</string>
+    <string name="cat_coffee">காபி</string>
+    <string name="cat_asian">ஆசியா</string>
+    <string name="cat_drinks">பானங்கள்</string>
+    <string name="cat_beef">மாட்டிறைச்சி</string>
+    <string name="cat_chicken">கோழி</string>
+    <string name="cat_seafood">கடல் உணவு</string>
+    <string name="cat_pasta">பாஸ்தா</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">முகப்பு</string>
+    <string name="nav_plan">திட்டம்</string>
+    <string name="nav_explore">ஆராய்</string>
+    <string name="nav_saved">சேமிப்பு</string>
+    <string name="nav_profile">சுயவிவரம்</string>
+    <string name="nav_chef_studio">ஸ்டுடியோ</string>
+    <string name="nav_chef_my_menus">என் மெனு</string>
+    <string name="nav_chef_create">உருவாக்கு +</string>
+    <string name="nav_chef_inspiration">உத்வேகம்</string>
+
+    <!-- Recipe Detail -->
+    <string name="time_label">சமையல் நேரம்</string>
+    <string name="calories_label">வகை</string>
+    <string name="rating_label">மதிப்பீடு</string>
+    <string name="section_description">விளக்கம்</string>
+    <string name="section_ingredients">தேவையான பொருட்கள்</string>
+    <string name="section_instructions">செய்முறை படிகள்</string>
+    <string name="steps_table_col_step">படி</string>
+    <string name="steps_table_col_instruction">சமையல் வழிமுறை</string>
+    <string name="steps_table_col_done">முடிந்தது</string>
+    <string name="steps_progress_badge">%1$d / %2$d முடிந்தது</string>
+    <string name="steps_all_done_badge">அனைத்தும் %1$d முடிந்தது ✓</string>
+    <string name="btn_ask_ai_chef">AI சமையல்காரரிடம் கேள்</string>
+    <string name="btn_schedule_to_cook">📅 சமையல் நேரமிடு</string>
+
+    <!-- Saved -->
+    <string name="saved_title">சேமித்த குறிப்புகள் ❤️</string>
+    <string name="saved_subtitle">உங்கள் பிடித்த உணவுகளின் தொகுப்பு</string>
+    <string name="search_saved_hint">சேமித்த குறிப்புகளைத் தேடுங்கள்…</string>
+
+    <!-- Profile & Preferences -->
+    <string name="profile_title">பயனர் சுயவிவரம்</string>
+    <string name="profile_name">விருந்தினர் சமையல்காரர்</string>
+    <string name="profile_email">குறிப்புகளை ஒத்திசைக்க உள்நுழையவும்</string>
+    <string name="stat_saved_label">சேமித்தவை</string>
+    <string name="stat_cooked_label">சமைத்தவை</string>
+    <string name="stat_streak_label">தொடர்ச்சி</string>
+    <string name="btn_login">உள்நுழை</string>
+    <string name="btn_signup">பதிவு செய்</string>
+    <string name="btn_logout">வெளியேறு</string>
+    <string name="account_options">கணக்கு அமைப்புகள்</string>
+    <string name="btn_edit_account_profile">⚙️ கணக்கு &amp; சுயவிவரம் திருத்து</string>
+    <string name="btn_profile_add_recipe">புதிய குறிப்பு சேர் 📷</string>
+    <string name="btn_open_admin_dashboard">🛡️ நிர்வாக பலகையைத் திற</string>
+    <string name="role_badge_user">👤 வீட்டு சமையல்காரர் (பயனர்)</string>
+    <string name="role_badge_chef">👨‍🍳 சரிபார்க்கப்பட்ட செஃப்</string>
+    <string name="role_badge_admin">🛡️ அமைப்பு நிர்வாகி</string>
+    <string name="prefs_card_title">சமையல் விருப்பங்கள் ⚙️</string>
+    <string name="prefs_card_subtitle">செயலி முழுவதும் உள்ளூரில் சேமிக்கப்பட்டது</string>
+    <string name="prefs_chef_name_label">சமையல்காரர் பெயர்</string>
+    <string name="prefs_btn_save_name">சேமி</string>
+    <string name="prefs_dietary_label">உணவு விருப்பம்</string>
+    <string name="dietary_all">அனைத்தும்</string>
+    <string name="dietary_halal">ஹலால்</string>
+    <string name="dietary_vegetarian">சைவம்</string>
+    <string name="dietary_healthy">ஆரோக்கியம்</string>
+    <string name="prefs_voice_switch_label">சமைக்கும்போது குரல் வாசிப்பை தானாக இயக்கு</string>
+    <string name="prefs_default_reminder_label">இயல்புநிலை உணவு நினைவூட்டல்</string>
+    <string name="prefs_btn_save">விருப்பங்களைச் சேமி</string>
+    <string name="prefs_btn_reset">இயல்புநிலைக்கு மீட்டமை</string>
+
+    <!-- Auth -->
+    <string name="tab_auth_login">உள்நுழை</string>
+    <string name="tab_auth_register">பதிவு</string>
+    <string name="login_title">மீண்டும் வருக 👋</string>
+    <string name="login_subtitle_firebase">உங்கள் தனிப்பட்ட குறிப்புகளை ஒத்திசைக்க உள்நுழையவும்</string>
+    <string name="label_email">மின்னஞ்சல் முகவரி</string>
+    <string name="hint_email">உங்கள் மின்னஞ்சலை உள்ளிடவும்…</string>
+    <string name="label_password">கடவுச்சொல்</string>
+    <string name="hint_password">கடவுச்சொல்லை உள்ளிடவும்…</string>
+    <string name="btn_forgot_password">கடவுச்சொல் மறந்துவிட்டதா?</string>
+    <string name="prompt_register">கணக்கு இல்லையா? இங்கே பதிவு செய்க</string>
+    <string name="register_title">கணக்கு உருவாக்கு ✨</string>
+    <string name="label_fullname">முழுப் பெயர்</string>
+    <string name="label_confirm_password">கடவுச்சொல்லை உறுதிப்படுத்து</string>
+    <string name="btn_register_submit">கணக்கு பதிவு செய்</string>
+    <string name="prompt_login">ஏற்கனவே கணக்கு உள்ளதா? உள்நுழைக</string>
+    <string name="divider_or_continue_with">அல்லது இதனுடன் தொடரவும்</string>
+    <string name="btn_login_google">Google மூலம் உள்நுழை</string>
+    <string name="btn_register_google">Google மூலம் பதிவு செய்</string>
+    <string name="btn_login_guest">விருந்தினராகத் தொடரவும் 🍳</string>
+    <string name="btn_register_guest">விருந்தினராகத் தொடரவும் 🍳</string>
+    <string name="label_account_role">கணக்கு வகை</string>
+    <string name="role_pill_user">👤 பயனர் (வீட்டு சமையல்)</string>
+    <string name="role_pill_chef">👨‍🍳 செஃப் (மெனு படைப்பாளர்)</string>
+    <string name="dialog_choose_role_title">உங்கள் கணக்கு வகையைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="btn_continue_role">தொடரவும்</string>
+
+    <!-- Explore, Planner, Add, Studio, Admin -->
+    <string name="explore_title">ஆராய் &amp; AI மெனு</string>
+    <string name="explore_tab_chef_library">👨‍🍳 செஃப்</string>
+    <string name="explore_tab_user_share">🤝 பகிர்வு</string>
+    <string name="explore_tab_global_online">🌐 உலகம்</string>
+    <string name="explore_btn_search">தேடு</string>
+    <string name="explore_btn_ask_ai">AI கேள்</string>
+    <string name="explore_btn_refresh_new">↻ புதியது</string>
+    <string name="add_recipe_header_title">புதிய குறிப்பு சேர்</string>
+    <string name="tab_ai_scan">✨ AI ஸ்கேன் (PDF / படம்)</string>
+    <string name="tab_manual_entry">✍️ கைமுறை பதிவு</string>
+    <string name="btn_save_recipe_clean">குறிப்பைச் சேமி</string>
+    <string name="planner_title">உணவு திட்டம் &amp; அட்டவணை 📅</string>
+    <string name="btn_save_cooking_schedule">சமையல் அட்டவணையைச் சேமி 🔔</string>
+    <string name="title_categories">வகைகள்</string>
+    <string name="see_all">அனைத்தும்</string>
+    <string name="chef_studio_title">செஃப் ஸ்டுடியோ</string>
+    <string name="admin_dashboard_title">🛡️ நிர்வாக பலகை</string>
+
+    <!-- Global Theme & Multi-Language Customization -->
+    <string name="appearance_card_title">🎨 தோற்றம் &amp; மொழி</string>
+    <string name="appearance_card_subtitle">அனைத்து திரைகளிலும் வெள்ளை/கருப்பு தீம் &amp; மொழியை மாற்றவும்</string>
+    <string name="appearance_theme_label">பின்னணி தீம்</string>
+    <string name="theme_light">☀️ வெள்ளை (ஒளி)</string>
+    <string name="theme_dark">🌙 கருப்பு (இருள்)</string>
+    <string name="theme_system">📱 அமைப்பு</string>
+    <string name="appearance_language_label">செயலி மொழி (12 மொழிகள்)</string>
+    <string name="lang_system_default">🌐 அமைப்பு இயல்புநிலை</string>
+    <string name="btn_language_short">🌐 மொழி</string>
+    <string name="dialog_choose_language_title">செயலி மொழியைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="desc_toggle_theme">ஒளி அல்லது இருள் தீமை மாற்றவும்</string>
+    <string name="toast_theme_switched_light">ஒளி (வெள்ளை) தீமுக்கு மாற்றப்பட்டது ☀️</string>
+    <string name="toast_theme_switched_dark">இருள் (கருப்பு) தீமுக்கு மாற்றப்பட்டது 🌙</string>
+    <string name="toast_theme_switched_system">தீம் அமைப்பு இயல்புநிலைக்கு மாற்றப்பட்டது 📱</string>
+    <string name="toast_language_updated">செயலி மொழி %1$s ஆக மாற்றப்பட்டது</string>
+    <string name="chef_btn_build">+ உருவாக்கு</string>
+</resources>

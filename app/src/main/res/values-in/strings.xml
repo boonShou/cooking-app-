@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cooking Recipe UI</string>
+    <string name="onboarding_title">Ayo masak sesuatu yang lezat!</string>
+    <string name="onboarding_subtitle">Masak hidangan segar setiap hari dan nikmati hidup sehat serta nikmat</string>
+    <string name="btn_lets_cooking">Mulai Memasak 🍲</string>
+
+    <string name="home_greeting_m">Selamat siang,</string>
+    <string name="home_username">Chef Tamu</string>
+    <string name="home_title_question">Mau masak apa hari ini?</string>
+    <string name="search_hint_cook">Cari resep untuk dimasak…</string>
+    <string name="section_popular_lunch">Hidangan Populer</string>
+    <string name="btn_lets_cook">Ayo Masak</string>
+    <string name="category_all">Semua</string>
+    <string name="cat_western">Barat</string>
+    <string name="cat_dessert">Hidangan Penutup</string>
+    <string name="cat_pizza">Pizza</string>
+    <string name="cat_burger">Burger</string>
+    <string name="cat_coffee">Kopi</string>
+    <string name="cat_asian">Asia</string>
+    <string name="cat_drinks">Minuman</string>
+    <string name="cat_beef">Daging Sapi</string>
+    <string name="cat_chicken">Ayam</string>
+    <string name="cat_seafood">Makanan Laut</string>
+    <string name="cat_pasta">Pasta</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_plan">Jadwal</string>
+    <string name="nav_explore">Jelajah</string>
+    <string name="nav_saved">Tersimpan</string>
+    <string name="nav_profile">Profil</string>
+    <string name="nav_chef_studio">Studio</string>
+    <string name="nav_chef_my_menus">Menu Saya</string>
+    <string name="nav_chef_create">Buat +</string>
+    <string name="nav_chef_inspiration">Inspirasi</string>
+
+    <!-- Recipe Detail -->
+    <string name="time_label">Waktu Masak</string>
+    <string name="calories_label">Kategori</string>
+    <string name="rating_label">Peringkat</string>
+    <string name="section_description">Deskripsi</string>
+    <string name="section_ingredients">Bahan-bahan</string>
+    <string name="section_instructions">Langkah Memasak</string>
+    <string name="steps_table_col_step">Langkah</string>
+    <string name="steps_table_col_instruction">Instruksi Memasak</string>
+    <string name="steps_table_col_done">Selesai</string>
+    <string name="steps_progress_badge">%1$d / %2$d Selesai</string>
+    <string name="steps_all_done_badge">Semua %1$d Selesai ✓</string>
+    <string name="btn_ask_ai_chef">Tanya AI Chef</string>
+    <string name="btn_schedule_to_cook">📅 Jadwalkan Memasak</string>
+
+    <!-- Saved -->
+    <string name="saved_title">Resep Tersimpan ❤️</string>
+    <string name="saved_subtitle">Koleksi hidangan favorit Anda</string>
+    <string name="search_saved_hint">Cari resep tersimpan…</string>
+    <string name="empty_home_recipes">Belum ada resep yang cocok.\nKetuk + di atas untuk memindai atau menambah resep baru!</string>
+    <string name="empty_saved_recipes">Belum ada resep tersimpan.\nKetuk ikon hati pada resep mana saja untuk menyimpannya di sini!</string>
+
+    <!-- Profile & Preferences -->
+    <string name="profile_title">Profil Pengguna</string>
+    <string name="profile_name">Chef Tamu</string>
+    <string name="profile_email">Masuk atau daftar untuk menyinkronkan resep</string>
+    <string name="profile_bio">Koki Rumahan &amp; Penjelajah Kuliner 🍳</string>
+    <string name="stat_saved_label">Tersimpan</string>
+    <string name="stat_cooked_label">Dimasak</string>
+    <string name="stat_streak_label">Rentetan</string>
+    <string name="btn_login">Masuk</string>
+    <string name="btn_signup">Daftar Akun</string>
+    <string name="btn_logout">Keluar</string>
+    <string name="account_options">Pengaturan Akun</string>
+    <string name="btn_edit_account_profile">⚙️ Edit Akun &amp; Profil</string>
+    <string name="btn_profile_add_recipe">Pindai atau Tambah Resep 📷</string>
+    <string name="btn_open_admin_dashboard">🛡️ Buka Dasbor Admin</string>
+    <string name="btn_profile_add_chef_menu">👨‍🍳 Buat / Pindai Menu Chef</string>
+    <string name="btn_profile_add_user_recipe">✍️ Buat &amp; Bagikan Resep Rumahan</string>
+    <string name="role_badge_user">👤 Koki Rumahan (Pengguna)</string>
+    <string name="role_badge_chef">👨‍🍳 Chef Terverifikasi</string>
+    <string name="role_badge_admin">🛡️ Admin Sistem</string>
+    <string name="profile_status_verified_sync">☁️ Sinkronisasi Otomatis Aktif • Terbaru</string>
+    <string name="profile_status_auto_syncing">☁️ Menyinkronkan ke Firebase…</string>
+    <string name="profile_status_auto_sync_offline">☁️ Sinkronisasi Tertunda • Tersimpan lokal</string>
+    <string name="profile_status_guest_local">Mode Tamu Lokal • Masuk untuk Sinkronisasi Cloud</string>
+    <string name="dialog_logout_title">Keluar?</string>
+    <string name="dialog_logout_msg">Resep, kategori, dan jadwal makan Anda aman tersimpan di akun Firebase Anda. Keluar akan mengembalikan perangkat ini ke mode Tamu.</string>
+
+    <string name="prefs_card_title">Preferensi Memasak ⚙️</string>
+    <string name="prefs_card_subtitle">Disimpan secara lokal lintas sesi aplikasi</string>
+    <string name="prefs_chef_name_label">Nama Tampilan Chef</string>
+    <string name="prefs_chef_name_hint">Masukkan nama tampilan Anda…</string>
+    <string name="prefs_btn_save_name">Simpan</string>
+    <string name="prefs_dietary_label">Preferensi Diet</string>
+    <string name="dietary_all">Semua</string>
+    <string name="dietary_halal">Halal</string>
+    <string name="dietary_vegetarian">Vegetarian</string>
+    <string name="dietary_healthy">Sehat</string>
+    <string name="prefs_voice_switch_label">Aktifkan Bacaan Suara otomatis saat memasak</string>
+    <string name="prefs_default_reminder_label">Pengingat Makan Default</string>
+    <string name="prefs_ai_engine_label">Mesin AI Chef (Offline / API Sendiri) 🧠</string>
+    <string name="prefs_btn_save">Simpan Preferensi</string>
+    <string name="prefs_btn_reset">Atur Ulang Default</string>
+    <string name="toast_prefs_saved">Preferensi berhasil disimpan</string>
+    <string name="toast_prefs_reset">Preferensi dikembalikan ke default</string>
+
+    <!-- Auth -->
+    <string name="tab_auth_login">Masuk</string>
+    <string name="tab_auth_register">Daftar</string>
+    <string name="login_title">Selamat Datang Kembali 👋</string>
+    <string name="login_subtitle">Masuk untuk menyimpan dan menyinkronkan resep favorit Anda</string>
+    <string name="login_subtitle_firebase">Masuk dengan akun terverifikasi untuk menyinkronkan resep &amp; kategori pribadi</string>
+    <string name="label_email">Alamat Email</string>
+    <string name="hint_email">masukkan email Anda…</string>
+    <string name="label_password">Kata Sandi</string>
+    <string name="hint_password">masukkan kata sandi Anda…</string>
+    <string name="btn_forgot_password">Lupa Kata Sandi?</string>
+    <string name="prompt_register">Belum punya akun? Daftar di Sini</string>
+    <string name="register_title">Buat Akun ✨</string>
+    <string name="register_subtitle">Bergabunglah dengan komunitas koki rumahan kami</string>
+    <string name="register_subtitle_firebase">Buat akun chef pribadi Anda — kami akan mengirim tautan verifikasi email</string>
+    <string name="label_fullname">Nama Lengkap</string>
+    <string name="hint_fullname">masukkan nama lengkap Anda…</string>
+    <string name="label_confirm_password">Konfirmasi Kata Sandi</string>
+    <string name="hint_confirm_password">masukkan ulang kata sandi…</string>
+    <string name="btn_register_submit">Daftar Akun</string>
+    <string name="prompt_login">Sudah punya akun? Masuk</string>
+    <string name="divider_or_continue_with">atau lanjutkan dengan</string>
+    <string name="btn_register_google">Daftar dengan Google</string>
+    <string name="btn_register_guest">Lanjutkan sebagai Chef Tamu 🍳</string>
+    <string name="btn_login_google">Masuk dengan Google</string>
+    <string name="btn_login_guest">Lanjutkan sebagai Chef Tamu 🍳</string>
+    <string name="label_account_role">Peran Akun</string>
+    <string name="role_pill_user">👤 Pengguna (Koki Rumahan)</string>
+    <string name="role_pill_chef">👨‍🍳 Chef (Pembuat Menu)</string>
+    <string name="role_hint_user">Jelajahi pustaka Chef &amp; Komunitas, gunakan AI Chef, jadwalkan makanan, dan bagikan resep.</string>
+    <string name="role_hint_chef">Buat, pindai AI, dan terbitkan menu resmi ke Pustaka Chef untuk semua pengguna.</string>
+    <string name="dialog_choose_role_title">Pilih Peran Akun Anda</string>
+    <string name="btn_continue_role">Lanjutkan</string>
+
+    <!-- Explore & Shared Libraries -->
+    <string name="explore_title">Jelajah &amp; Menu AI</string>
+    <string name="explore_subtitle">Temukan hidangan tak terbatas, minuman &amp; AI Chef Gemini</string>
+    <string name="explore_tab_chef_library">👨‍🍳 Chef</string>
+    <string name="explore_tab_user_share">🤝 Berbagi</string>
+    <string name="explore_tab_global_online">🌐 Global</string>
+    <string name="explore_subtitle_chef_library">Menu terverifikasi dari Chef untuk dimasak &amp; dijadwalkan siapa saja</string>
+    <string name="explore_subtitle_user_share">Resep masakan rumah yang dibagikan antar pengguna komunitas</string>
+    <string name="explore_section_chef_library">👨‍🍳 Pustaka Chef</string>
+    <string name="explore_section_user_share">🤝 Pustaka Berbagi Pengguna</string>
+    <string name="explore_ai_card_title">AI Chef Global ✨</string>
+    <string name="explore_ai_card_subtitle">Tanya AI Chef apa saja atau buat menu khusus untuk disimpan</string>
+    <string name="explore_ai_hint">Tanya AI Chef atau buat menu khusus…</string>
+    <string name="explore_btn_search">Cari</string>
+    <string name="explore_btn_ask_ai">Tanya AI</string>
+    <string name="explore_btn_refresh_new">↻ Baru</string>
+    <string name="explore_btn_save_to_menu">+ Simpan ke Menu</string>
+    <string name="explore_btn_saved_check">Tersimpan ✓</string>
+    <string name="explore_country_label">Negara / Masakan</string>
+    <string name="explore_country_all">🌍 Semua Negara</string>
+    <string name="explore_search_hint">Cari makanan atau minuman…</string>
+    <string name="explore_search_hint_chef">Cari menu Chef…</string>
+    <string name="explore_search_hint_user_share">Cari resep dibagikan…</string>
+
+    <!-- Add Recipe -->
+    <string name="add_recipe_header_title">Tambah Resep Baru</string>
+    <string name="create_chef_menu_header_title">Buat Menu Chef</string>
+    <string name="edit_chef_menu_header_title">Edit Menu Chef</string>
+    <string name="edit_recipe_header_title">Edit Resep</string>
+    <string name="tab_ai_scan">✨ Pindai AI (PDF / Foto)</string>
+    <string name="tab_manual_entry">✍️ Input Manual</string>
+    <string name="btn_save_recipe_clean">Simpan Resep</string>
+    <string name="btn_publish_chef_menu">👨‍🍳 Terbitkan ke Pustaka Chef</string>
+    <string name="btn_save_chef_draft">Simpan sebagai Draf Chef</string>
+    <string name="btn_save_and_share_recipe">🤝 Simpan &amp; Bagikan Resep</string>
+    <string name="toggle_publish_chef_title">👨‍🍳 Terbitkan ke Pustaka Chef</string>
+    <string name="toggle_share_community_title">🤝 Bagikan ke Pustaka Pengguna</string>
+
+    <!-- Meal Planner -->
+    <string name="planner_title">Perencana &amp; Jadwal Makan 📅</string>
+    <string name="planner_subtitle">Jadwalkan hidangan, dapatkan daftar persiapan awal &amp; alarm masak</string>
+    <string name="planner_select_dish_label">Pilih Hidangan untuk Dimasak</string>
+    <string name="planner_date_label">📅 Tanggal Memasak</string>
+    <string name="planner_time_label">⏰ Waktu Pilihan</string>
+    <string name="btn_save_cooking_schedule">Simpan Jadwal Memasak 🔔</string>
+    <string name="planner_upcoming_meals_title">Jadwal Makan Mendatang</string>
+
+    <!-- Smart Assistant & Categories -->
+    <string name="assistant_title">Asisten Dapur Pintar ✨</string>
+    <string name="title_categories">Kategori</string>
+    <string name="see_all">Lihat Semua</string>
+    <string name="title_explore_categories">Jelajahi Kategori</string>
+    <string name="account_settings_title">Pengaturan Akun &amp; Profil</string>
+    <string name="btn_save_account_profile">💾 Simpan Profil &amp; Sinkron</string>
+
+    <!-- Home Banners & Chef Studio & Admin -->
+    <string name="home_greeting_user">Halo,</string>
+    <string name="home_greeting_chef">Studio Chef,</string>
+    <string name="home_greeting_admin">Panel Admin,</string>
+    <string name="chef_studio_badge">STUDIO CHEF TERVERIFIKASI 👨‍🍳</string>
+    <string name="chef_studio_title">Studio Chef</string>
+    <string name="chef_analytics_title">Ringkasan Performa Chef</string>
+    <string name="chef_stat_published">Diterbitkan</string>
+    <string name="chef_stat_drafts">Draf</string>
+    <string name="chef_stat_saves">Jangkauan</string>
+    <string name="chef_quick_actions_title">Pembuatan Menu Cepat</string>
+    <string name="chef_quick_pdf_title">Pindai Buku Resep PDF</string>
+    <string name="chef_quick_photo_title">Pindai Banyak Foto</string>
+    <string name="chef_quick_manual_title">Pembuat Menu Manual</string>
+    <string name="chef_recent_menus_title">Menu Terbaru</string>
+    <string name="chef_view_all_menus">Kelola Semua →</string>
+    <string name="chef_my_menus_title">Inventaris Menu Saya</string>
+    <string name="chef_filter_all">Semua</string>
+    <string name="chef_filter_published">🌍 Diterbitkan</string>
+    <string name="chef_filter_drafts">📝 Draf</string>
+    <string name="chef_inspiration_title">Inspirasi Chef 🌍</string>
+    <string name="admin_dashboard_title">🛡️ Dasbor Admin</string>
+    <string name="admin_dashboard_subtitle">Kelola pengguna, peran &amp; pustaka publik</string>
+    <string name="admin_btn_app_home">Beranda</string>
+    <string name="admin_btn_refresh">↻ Muat Ulang</string>
+    <string name="admin_stat_total_users">Total Pengguna</string>
+    <string name="admin_stat_verified_chefs">Chef Terverifikasi</string>
+    <string name="admin_stat_chef_menus">Pustaka Chef</string>
+    <string name="admin_stat_user_shared">Berbagi Pengguna</string>
+    <string name="admin_tab_users">👥 Pengguna</string>
+    <string name="admin_tab_chef_lib">👨‍🍳 Pustaka Chef</string>
+    <string name="admin_tab_user_share">🤝 Berbagi</string>
+
+    <!-- Global Theme & Multi-Language Customization -->
+    <string name="appearance_card_title">🎨 Tampilan &amp; Bahasa</string>
+    <string name="appearance_card_subtitle">Ubah tema Putih/Hitam &amp; bahasa aplikasi di semua layar</string>
+    <string name="appearance_theme_label">Tema Latar Belakang</string>
+    <string name="theme_light">☀️ Putih (Terang)</string>
+    <string name="theme_dark">🌙 Hitam (Gelap)</string>
+    <string name="theme_system">📱 Sistem</string>
+    <string name="appearance_language_label">Bahasa Aplikasi (12 Bahasa)</string>
+    <string name="lang_system_default">🌐 Default Sistem</string>
+    <string name="btn_language_short">🌐 Bahasa</string>
+    <string name="dialog_choose_language_title">Pilih Bahasa Aplikasi</string>
+    <string name="desc_toggle_theme">Ubah Tema Terang atau Gelap</string>
+    <string name="toast_theme_switched_light">Beralih ke Tema Terang (Putih) ☀️</string>
+    <string name="toast_theme_switched_dark">Beralih ke Tema Gelap (Hitam) 🌙</string>
+    <string name="toast_theme_switched_system">Tema diatur ke Default Sistem 📱</string>
+    <string name="toast_language_updated">Bahasa aplikasi diperbarui ke %1$s</string>
+    <string name="chef_btn_build">+ Buat</string>
+</resources>

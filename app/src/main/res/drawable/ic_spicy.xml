@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Warm soft halo -->
+    <path
+        android:fillColor="#FFEBEE"
+        android:pathData="M24,6 A18,18 0 1,1 23.99,6 Z"
+        android:strokeColor="#FFCDD2"
+        android:strokeWidth="1.2" />
+    <!-- Green chili stem -->
+    <path
+        android:pathData="M31,15 C32,11 35,9 38,10"
+        android:strokeColor="#2E7D32"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.4" />
+    <!-- Green calyx -->
+    <path
+        android:fillColor="#43A047"
+        android:pathData="M27,15 C29,13 33,14 34,17 L29,19 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.4" />
+    <!-- Vibrant red chili pepper body -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M28,17 C33,18 35,23 32,29 C28,36 20,39 12,37 C11,36.7 11,35 13,34 C19,33 23,29 25,23 C26,20 26.5,17.5 28,17 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Glossy highlight -->
+    <path
+        android:pathData="M30,22 C29,26 26,30 22,33"
+        android:strokeColor="#FFCDD2"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.5" />
+</vector>

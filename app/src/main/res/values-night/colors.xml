@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Editorial Culinary Dark Palette ("Obsidian & Sage") -->
+    <color name="primary_color">#4D8F7B</color>
+    <color name="colorPrimary">#4D8F7B</color>
+    <color name="primary_orange">#4D8F7B</color>
+    <color name="primary_dark">#2D5A4C</color>
+    <color name="secondary_tint">#1E2B26</color>
+    <color name="peach_tint">#1E2B26</color>
+    <color name="chip_background">#1E2B26</color>
+    <color name="background_light">#0E1110</color>
+    <color name="card_surface">#181C1B</color>
+    <color name="text_primary">#F2F5F4</color>
+    <color name="text_secondary">#A6B2AE</color>
+    <color name="divider_gray">#2B3330</color>
+    <color name="table_row_alt">#202624</color>
+    <color name="table_row_completed">#1C312A</color>
+    <color name="accent_text_on_tint">#9AD9C3</color>
+    <color name="accent_gold">#D9AE4E</color>
+    <color name="favorite_red">#EF5350</color>
+    <color name="heart_red">#EF5350</color>
+
+    <!-- Aliased Legacy Color Names (Dark Mode) -->
+    <color name="orange_primary">#4D8F7B</color>
+    <color name="orange_secondary">#2D5A4C</color>
+    <color name="orange_soft">#1E2B26</color>
+    <color name="orange_header_bg">#1E2B26</color>
+    <color name="dark_text">#F2F5F4</color>
+    <color name="subtext_gray">#A6B2AE</color>
+    <color name="body_text">#C5D0CC</color>
+    <color name="background_gray">#0E1110</color>
+    <color name="card_border">#2B3330</color>
+</resources>

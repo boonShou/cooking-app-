@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">クッキングレシピ UI</string>
+    <string name="onboarding_title">美味しい料理を作りましょう！</string>
+    <string name="onboarding_subtitle">毎日新鮮な料理を作り、健康的で美味しい暮らしを楽しみましょう</string>
+    <string name="btn_lets_cooking">料理を始める 🍲</string>
+
+    <string name="home_greeting_m">こんにちは、</string>
+    <string name="home_username">ゲストシェフ</string>
+    <string name="home_title_question">今日は何を作りますか？</string>
+    <string name="search_hint_cook">レシピを検索…</string>
+    <string name="section_popular_lunch">人気メニュー</string>
+    <string name="btn_lets_cook">作ってみる</string>
+    <string name="category_all">すべて</string>
+    <string name="cat_western">洋食</string>
+    <string name="cat_dessert">デザート</string>
+    <string name="cat_pizza">ピザ</string>
+    <string name="cat_burger">バーガー</string>
+    <string name="cat_coffee">コーヒー</string>
+    <string name="cat_asian">アジア</string>
+    <string name="cat_drinks">ドリンク</string>
+    <string name="cat_beef">牛肉</string>
+    <string name="cat_chicken">鶏肉</string>
+    <string name="cat_seafood">シーフード</string>
+    <string name="cat_pasta">パスタ</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">ホーム</string>
+    <string name="nav_plan">予定</string>
+    <string name="nav_explore">探索</string>
+    <string name="nav_saved">保存済み</string>
+    <string name="nav_profile">プロフィール</string>
+    <string name="nav_chef_studio">スタジオ</string>
+    <string name="nav_chef_my_menus">マイメニュー</string>
+    <string name="nav_chef_create">作成 +</string>
+    <string name="nav_chef_inspiration">アイデア</string>
+
+    <!-- Recipe Detail -->
+    <string name="time_label">調理時間</string>
+    <string name="calories_label">カテゴリ</string>
+    <string name="rating_label">評価</string>
+    <string name="section_description">説明</string>
+    <string name="section_ingredients">材料</string>
+    <string name="section_instructions">作り方</string>
+    <string name="steps_table_col_step">手順</string>
+    <string name="steps_table_col_instruction">調理手順</string>
+    <string name="steps_table_col_done">完了</string>
+    <string name="steps_progress_badge">%1$d / %2$d 完了</string>
+    <string name="steps_all_done_badge">全 %1$d ステップ完了 ✓</string>
+    <string name="btn_ask_ai_chef">AIシェフに質問</string>
+    <string name="btn_schedule_to_cook">📅 調理を予定する</string>
+
+    <!-- Saved -->
+    <string name="saved_title">保存済みレシピ ❤️</string>
+    <string name="saved_subtitle">お気に入りの料理コレクション</string>
+    <string name="search_saved_hint">保存済みレシピを検索…</string>
+
+    <!-- Profile & Preferences -->
+    <string name="profile_title">プロフィール</string>
+    <string name="profile_name">ゲストシェフ</string>
+    <string name="profile_email">ログインしてレシピをクラウド同期</string>
+    <string name="stat_saved_label">保存済み</string>
+    <string name="stat_cooked_label">調理数</string>
+    <string name="stat_streak_label">連続記録</string>
+    <string name="btn_login">ログイン</string>
+    <string name="btn_signup">新規登録</string>
+    <string name="btn_logout">ログアウト</string>
+    <string name="account_options">アカウント設定</string>
+    <string name="btn_edit_account_profile">⚙️ アカウント・プロフィール編集</string>
+    <string name="btn_profile_add_recipe">レシピをスキャン / 追加 📷</string>
+    <string name="btn_open_admin_dashboard">🛡️ 管理ダッシュボードを開く</string>
+    <string name="role_badge_user">👤 ホームクック (一般)</string>
+    <string name="role_badge_chef">👨‍🍳 認定シェフ</string>
+    <string name="role_badge_admin">🛡️ システム管理者</string>
+    <string name="prefs_card_title">料理の設定 ⚙️</string>
+    <string name="prefs_card_subtitle">アプリ再起動後もローカルに保存されます</string>
+    <string name="prefs_chef_name_label">シェフ表示名</string>
+    <string name="prefs_btn_save_name">保存</string>
+    <string name="prefs_dietary_label">食事の好み</string>
+    <string name="dietary_all">すべて</string>
+    <string name="dietary_halal">ハラール</string>
+    <string name="dietary_vegetarian">ベジタリアン</string>
+    <string name="dietary_healthy">ヘルシー</string>
+    <string name="prefs_voice_switch_label">調理中に音声読み上げを自動で有効化</string>
+    <string name="prefs_default_reminder_label">デフォルトのリマインダー</string>
+    <string name="prefs_btn_save">設定を保存</string>
+    <string name="prefs_btn_reset">初期値に戻す</string>
+
+    <!-- Auth -->
+    <string name="tab_auth_login">ログイン</string>
+    <string name="tab_auth_register">新規登録</string>
+    <string name="login_title">おかえりなさい 👋</string>
+    <string name="login_subtitle_firebase">認証済みアカウントでログインしてレシピを同期</string>
+    <string name="label_email">メールアドレス</string>
+    <string name="hint_email">メールアドレスを入力…</string>
+    <string name="label_password">パスワード</string>
+    <string name="hint_password">パスワードを入力…</string>
+    <string name="btn_forgot_password">パスワードをお忘れですか？</string>
+    <string name="prompt_register">アカウントをお持ちでないですか？新規登録</string>
+    <string name="register_title">アカウント作成 ✨</string>
+    <string name="label_fullname">氏名</string>
+    <string name="label_confirm_password">パスワード確認</string>
+    <string name="btn_register_submit">アカウント登録</string>
+    <string name="prompt_login">すでにアカウントをお持ちですか？ログイン</string>
+    <string name="divider_or_continue_with">または次で続行</string>
+    <string name="btn_login_google">Googleでログイン</string>
+    <string name="btn_register_google">Googleで登録</string>
+    <string name="btn_login_guest">ゲストシェフとして続行 🍳</string>
+    <string name="btn_register_guest">ゲストシェフとして続行 🍳</string>
+    <string name="label_account_role">アカウント種別</string>
+    <string name="role_pill_user">👤 ユーザー (家庭料理)</string>
+    <string name="role_pill_chef">👨‍🍳 シェフ (メニュー作成)</string>
+    <string name="dialog_choose_role_title">アカウント種別を選択</string>
+    <string name="btn_continue_role">続行</string>
+
+    <!-- Explore, Planner, Add, Studio, Admin -->
+    <string name="explore_title">探索 &amp; AIメニュー</string>
+    <string name="explore_tab_chef_library">👨‍🍳 シェフ</string>
+    <string name="explore_tab_user_share">🤝 ユーザー</string>
+    <string name="explore_tab_global_online">🌐 グローバル</string>
+    <string name="explore_btn_search">検索</string>
+    <string name="explore_btn_ask_ai">AIに質問</string>
+    <string name="explore_btn_refresh_new">↻ 更新</string>
+    <string name="add_recipe_header_title">新しいレシピを追加</string>
+    <string name="tab_ai_scan">✨ AIスキャン (PDF/写真)</string>
+    <string name="tab_manual_entry">✍️ 手動入力</string>
+    <string name="btn_save_recipe_clean">レシピを保存</string>
+    <string name="planner_title">献立プランナー 📅</string>
+    <string name="btn_save_cooking_schedule">調理予定を保存 🔔</string>
+    <string name="title_categories">カテゴリ</string>
+    <string name="see_all">すべて見る</string>
+    <string name="chef_studio_title">シェフスタジオ</string>
+    <string name="admin_dashboard_title">🛡️ 管理ダッシュボード</string>
+
+    <!-- Global Theme & Multi-Language Customization -->
+    <string name="appearance_card_title">🎨 外観と言語</string>
+    <string name="appearance_card_subtitle">全画面の白/黒テーマと表示言語を切り替えます</string>
+    <string name="appearance_theme_label">背景テーマ</string>
+    <string name="theme_light">☀️ ホワイト (ライト)</string>
+    <string name="theme_dark">🌙 ブラック (ダーク)</string>
+    <string name="theme_system">📱 システム</string>
+    <string name="appearance_language_label">アプリ言語 (12言語)</string>
+    <string name="lang_system_default">🌐 システム標準</string>
+    <string name="btn_language_short">🌐 言語</string>
+    <string name="dialog_choose_language_title">アプリ言語を選択</string>
+    <string name="desc_toggle_theme">ライト/ダークテーマを切替</string>
+    <string name="toast_theme_switched_light">ライト（白）テーマに切り替えました ☀️</string>
+    <string name="toast_theme_switched_dark">ダーク（黒）テーマに切り替えました 🌙</string>
+    <string name="toast_theme_switched_system">テーマをシステム標準に設定しました 📱</string>
+    <string name="toast_language_updated">アプリ言語を %1$s に変更しました</string>
+    <string name="chef_btn_build">+ 作成</string>
+</resources>

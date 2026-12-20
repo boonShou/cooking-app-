@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تطبيق وصفات الطبخ</string>
+    <string name="onboarding_title">لنطبخ شيئاً رائعاً!</string>
+    <string name="onboarding_subtitle">اطبخ وجبات طازجة كل يوم واستمتع بحياة صحية ولذيذة</string>
+    <string name="btn_lets_cooking">هيا نطبخ 🍲</string>
+
+    <string name="home_greeting_m">مرحباً،</string>
+    <string name="home_username">طاهٍ ضيف</string>
+    <string name="home_title_question">ماذا سنطبخ اليوم؟</string>
+    <string name="search_hint_cook">ابحث عن وصفة…</string>
+    <string name="section_popular_lunch">أطباق شائعة</string>
+    <string name="btn_lets_cook">ابدأ الطبخ</string>
+    <string name="category_all">الكل</string>
+    <string name="cat_western">غربي</string>
+    <string name="cat_dessert">حلويات</string>
+    <string name="cat_pizza">بيتزا</string>
+    <string name="cat_burger">برغر</string>
+    <string name="cat_coffee">قهوة</string>
+    <string name="cat_asian">آسيوي</string>
+    <string name="cat_drinks">مشروبات</string>
+    <string name="cat_beef">لحم بقر</string>
+    <string name="cat_chicken">دجاج</string>
+    <string name="cat_seafood">مأكولات بحرية</string>
+    <string name="cat_pasta">باستا</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_plan">الجدول</string>
+    <string name="nav_explore">استكشاف</string>
+    <string name="nav_saved">المحفوظات</string>
+    <string name="nav_profile">الملف</string>
+    <string name="nav_chef_studio">الاستوديو</string>
+    <string name="nav_chef_my_menus">قوائمي</string>
+    <string name="nav_chef_create">إنشاء +</string>
+    <string name="nav_chef_inspiration">إلهام</string>
+
+    <!-- Recipe Detail -->
+    <string name="time_label">وقت الطبخ</string>
+    <string name="calories_label">التصنيف</string>
+    <string name="rating_label">التقييم</string>
+    <string name="section_description">الوصف</string>
+    <string name="section_ingredients">المكونات</string>
+    <string name="section_instructions">خطوات التحضير</string>
+    <string name="steps_table_col_step">الخطوة</string>
+    <string name="steps_table_col_instruction">طريقة التحضير</string>
+    <string name="steps_table_col_done">تم</string>
+    <string name="steps_progress_badge">تم %1$d / %2$d</string>
+    <string name="steps_all_done_badge">اكتملت %1$d خطوات ✓</string>
+    <string name="btn_ask_ai_chef">اسأل الشيف الذكي</string>
+    <string name="btn_schedule_to_cook">📅 جدولة الطبخ</string>
+
+    <!-- Saved -->
+    <string name="saved_title">الوصفات المحفوظة ❤️</string>
+    <string name="saved_subtitle">مجموعة أطباقك المفضلة</string>
+    <string name="search_saved_hint">ابحث في الوصفات المحفوظة…</string>
+
+    <!-- Profile & Preferences -->
+    <string name="profile_title">الملف الشخصي</string>
+    <string name="profile_name">طاهٍ ضيف</string>
+    <string name="profile_email">سجّل الدخول لمزامنة وصفاتك</string>
+    <string name="stat_saved_label">محفوظ</string>
+    <string name="stat_cooked_label">مطبوخ</string>
+    <string name="stat_streak_label">سلسلة</string>
+    <string name="btn_login">تسجيل الدخول</string>
+    <string name="btn_signup">إنشاء حساب</string>
+    <string name="btn_logout">تسجيل الخروج</string>
+    <string name="account_options">إعدادات الحساب</string>
+    <string name="btn_edit_account_profile">⚙️ تعديل الحساب والملف الشخصي</string>
+    <string name="btn_profile_add_recipe">مسح أو إضافة وصفة جديدة 📷</string>
+    <string name="btn_open_admin_dashboard">🛡️ فتح لوحة الإدارة</string>
+    <string name="role_badge_user">👤 طاهٍ منزلي (مستخدم)</string>
+    <string name="role_badge_chef">👨‍🍳 شيف موثّق</string>
+    <string name="role_badge_admin">🛡️ مسؤول النظام</string>
+    <string name="prefs_card_title">تفضيلات الطبخ ⚙️</string>
+    <string name="prefs_card_subtitle">محفوظة محلياً عبر جلسات التطبيق</string>
+    <string name="prefs_chef_name_label">اسم الطاهي</string>
+    <string name="prefs_btn_save_name">حفظ</string>
+    <string name="prefs_dietary_label">النظام الغذائي</string>
+    <string name="dietary_all">الكل</string>
+    <string name="dietary_halal">حلال</string>
+    <string name="dietary_vegetarian">نباتي</string>
+    <string name="dietary_healthy">صحي</string>
+    <string name="prefs_voice_switch_label">تفعيل القراءة الصوتية تلقائياً أثناء الطبخ</string>
+    <string name="prefs_default_reminder_label">التذكير الافتراضي</string>
+    <string name="prefs_btn_save">حفظ التفضيلات</string>
+    <string name="prefs_btn_reset">إعادة للافتراضي</string>
+
+    <!-- Auth -->
+    <string name="tab_auth_login">دخول</string>
+    <string name="tab_auth_register">تسجيل</string>
+    <string name="login_title">مرحباً بعودتك 👋</string>
+    <string name="login_subtitle_firebase">سجّل الدخول بحسابك لمزامنة وصفاتك الشخصية</string>
+    <string name="label_email">البريد الإلكتروني</string>
+    <string name="hint_email">أدخل بريدك الإلكتروني…</string>
+    <string name="label_password">كلمة المرور</string>
+    <string name="hint_password">أدخل كلمة المرور…</string>
+    <string name="btn_forgot_password">نسيت كلمة المرور؟</string>
+    <string name="prompt_register">ليس لديك حساب؟ سجّل هنا</string>
+    <string name="register_title">إنشاء حساب ✨</string>
+    <string name="label_fullname">الاسم الكامل</string>
+    <string name="label_confirm_password">تأكيد كلمة المرور</string>
+    <string name="btn_register_submit">تسجيل الحساب</string>
+    <string name="prompt_login">لديك حساب بالفعل؟ سجّل الدخول</string>
+    <string name="divider_or_continue_with">أو تابع باستخدام</string>
+    <string name="btn_login_google">الدخول بحساب Google</string>
+    <string name="btn_register_google">التسجيل بحساب Google</string>
+    <string name="btn_login_guest">المتابعة كضيف 🍳</string>
+    <string name="btn_register_guest">المتابعة كضيف 🍳</string>
+    <string name="label_account_role">نوع الحساب</string>
+    <string name="role_pill_user">👤 مستخدم (طبخ منزلي)</string>
+    <string name="role_pill_chef">👨‍🍳 شيف (صانع قوائم)</string>
+    <string name="dialog_choose_role_title">اختر نوع حسابك</string>
+    <string name="btn_continue_role">متابعة</string>
+
+    <!-- Explore, Planner, Add, Studio, Admin -->
+    <string name="explore_title">استكشاف وقائمة الذكاء الاصطناعي</string>
+    <string name="explore_tab_chef_library">👨‍🍳 الشيفات</string>
+    <string name="explore_tab_user_share">🤝 المجتمع</string>
+    <string name="explore_tab_global_online">🌐 عالمي</string>
+    <string name="explore_btn_search">بحث</string>
+    <string name="explore_btn_ask_ai">اسأل الذكاء</string>
+    <string name="explore_btn_refresh_new">↻ جديد</string>
+    <string name="add_recipe_header_title">إضافة وصفة جديدة</string>
+    <string name="tab_ai_scan">✨ مسح ذكي (PDF / صور)</string>
+    <string name="tab_manual_entry">✍️ إدخال يدوي</string>
+    <string name="btn_save_recipe_clean">حفظ الوصفة</string>
+    <string name="planner_title">مخطط الوجبات والجدول 📅</string>
+    <string name="btn_save_cooking_schedule">حفظ جدول الطبخ 🔔</string>
+    <string name="title_categories">التصنيفات</string>
+    <string name="see_all">عرض الكل</string>
+    <string name="chef_studio_title">استوديو الشيف</string>
+    <string name="admin_dashboard_title">🛡️ لوحة الإدارة</string>
+
+    <!-- Global Theme & Multi-Language Customization -->
+    <string name="appearance_card_title">🎨 المظهر واللغة</string>
+    <string name="appearance_card_subtitle">بدّل بين الوضع الفاتح/الداكن ولغة التطبيق في جميع الشاشات</string>
+    <string name="appearance_theme_label">مظهر الخلفية</string>
+    <string name="theme_light">☀️ أبيض (فاتح)</string>
+    <string name="theme_dark">🌙 أسود (داكن)</string>
+    <string name="theme_system">📱 النظام</string>
+    <string name="appearance_language_label">لغة التطبيق (12 لغة)</string>
+    <string name="lang_system_default">🌐 افتراضي النظام</string>
+    <string name="btn_language_short">🌐 اللغة</string>
+    <string name="dialog_choose_language_title">اختر لغة التطبيق</string>
+    <string name="desc_toggle_theme">تبديل المظهر الفاتح أو الداكن</string>
+    <string name="toast_theme_switched_light">تم التبديل إلى الوضع الفاتح (الأبيض) ☀️</string>
+    <string name="toast_theme_switched_dark">تم التبديل إلى الوضع الداكن (الأسود) 🌙</string>
+    <string name="toast_theme_switched_system">تم ضبط المظهر على افتراضي النظام 📱</string>
+    <string name="toast_language_updated">تم تحديث لغة التطبيق إلى %1$s</string>
+    <string name="chef_btn_build">+ إنشاء</string>
+</resources>

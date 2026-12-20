@@ -160,4 +160,83 @@ class LocalGemmaChefEngineTest {
         assertTrue(recipe.ingredients.size == 3)
         assertTrue(recipe.steps.size == 3)
     }
+
+    @Test
+    fun buildPdfPageExtractionPrompt_formatsGemmaAndChatMlAndTrimsLongPages() {
+        val hugePage = "Recipe text ".repeat(300)
+        val gemmaPrompt = LocalGemmaChefEngine.buildPdfPageExtractionPrompt(
+            pageText = hugePage,
+            pageNumber = 7,
+            existingCategories = listOf("Asian", "Drinks", "Dessert"),
+            useChatMl = false
+        )
+        assertTrue(gemmaPrompt.startsWith("<start_of_turn>user\n"))
+        assertTrue(gemmaPrompt.endsWith("<end_of_turn>\n<start_of_turn>model\n"))
+        assertTrue(gemmaPrompt.contains("NO_RECIPE"))
+        assertTrue(gemmaPrompt.contains("---DISH---"))
+        assertTrue(gemmaPrompt.contains("PDF Page 7 Text:"))
+        assertTrue(gemmaPrompt.length < 2200)
+
+        val qwenPrompt = LocalGemmaChefEngine.buildPdfPageExtractionPrompt(
+            pageText = "Nasi Goreng\n2 cups rice\n2 eggs",
+            pageNumber = 2,
+            useChatMl = true
+        )
+        assertTrue(qwenPrompt.startsWith("<|im_start|>system\n"))
+        assertTrue(qwenPrompt.endsWith("<|im_start|>assistant\n"))
+    }
+
+    @Test
+    fun parseAiExtractedPdfDishes_handlesNoRecipeAndMultipleDishesPerPage() {
+        val noRecipe = LocalGemmaChefEngine.parseAiExtractedPdfDishes(
+            aiOutput = "NO_RECIPE",
+            pageIndex = 0
+        )
+        assertTrue(noRecipe.isEmpty())
+
+        val multiDishOutput = """
+            ---DISH---
+            Title: Teh Tarik Malaysia
+            Category: Drinks
+            Country: Malaysia
+            Prep Time: 10 Mins
+            Ingredients:
+            - 2 tbsp black tea dust
+            - 3 tbsp sweetened condensed milk
+            - 1 cup boiling water
+            Steps:
+            1. Brew tea dust in boiling water for 3 minutes and strain.
+            2. Stir in condensed milk and pull between two mugs until frothy.
+            ---DISH---
+            Title: Kuih Seri Muka
+            Category: Dessert
+            Country: Malaysia
+            Prep Time: 45 Mins
+            Ingredients:
+            - 2 cups glutinous rice
+            - 1 cup coconut milk
+            - 1/2 cup pandan juice
+            Steps:
+            1. Steam glutinous rice with coconut milk until tender.
+            2. Pour pandan custard layer on top and steam 25 minutes.
+        """.trimIndent()
+
+        val extracted = LocalGemmaChefEngine.parseAiExtractedPdfDishes(
+            aiOutput = multiDishOutput,
+            pageIndex = 4,
+            bookDefaultCountry = "🇲🇾 Malaysia",
+            existingCategories = listOf("Western", "Asian", "Dessert", "Drinks")
+        )
+
+        assertTrue(extracted.size == 2)
+        assertTrue(extracted[0].title == "Teh Tarik Malaysia")
+        assertTrue(extracted[0].category == "Drinks")
+        assertTrue(extracted[0].country.contains("Malaysia"))
+        assertTrue(extracted[0].ingredients.size == 3)
+        assertTrue(extracted[0].startPageIndex == 4)
+
+        assertTrue(extracted[1].title == "Kuih Seri Muka")
+        assertTrue(extracted[1].category == "Dessert")
+        assertTrue(extracted[1].ingredients.size == 3)
+    }
 }

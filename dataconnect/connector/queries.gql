@@ -1,0 +1,180 @@
+# Authorized Queries for CookingRecipeUI Firebase Data Connect (PostgreSQL)
+# Enforces per-user data isolation (`auth.uid`) plus shared Chef/Community/Admin libraries.
+
+# Pull complete snapshot for the signed-in user (offline-first PULL step)
+query GetMyCloudSnapshot @auth(level: USER) {
+  user(key: { uid_expr: "auth.uid" }) {
+    uid
+    displayName
+    email
+    role
+    isSuspended
+    cookedCount
+    dietaryMode
+    bio
+    skillLevel
+    photoBase64
+    photoUrl
+    createdAt
+    updatedAt
+  }
+  categories(
+    where: { ownerUid: { eq_expr: "auth.uid" } }
+    orderBy: [{ sortOrder: ASC }, { name: ASC }]
+  ) {
+    id
+    ownerUid
+    name
+    sortOrder
+    isGlobal
+    isHidden
+    iconMetaJson
+    isDeleted
+    deletedAt
+    updatedAt
+  }
+  recipes(
+    where: { authorUid: { eq_expr: "auth.uid" } }
+    orderBy: [{ displayOrder: ASC }, { updatedAt: DESC }]
+  ) {
+    id
+    authorUid
+    title
+    category
+    country
+    prepTime
+    calories
+    rating
+    chefName
+    description
+    ingredientsJson
+    stepsJson
+    imageUrl
+    photoBase64
+    isSaved
+    librarySource
+    isFeatured
+    likesCount
+    displayOrder
+    isDeleted
+    deletedAt
+    updatedAt
+  }
+  scheduledMeals(
+    where: { userUid: { eq_expr: "auth.uid" } }
+    orderBy: [{ scheduledTimeMillis: ASC }]
+  ) {
+    id
+    userUid
+    recipeId
+    recipeTitle
+    scheduledTimeMillis
+    remindOneDayEarly
+    ingredientsJson
+    isDeleted
+    deletedAt
+    updatedAt
+  }
+  cookingMistakes(
+    where: { userUid: { eq_expr: "auth.uid" } }
+    orderBy: [{ lastUpdatedMs: DESC }]
+  ) {
+    id
+    userUid
+    issueType
+    displayLabel
+    recipeId
+    recipeTitle
+    stepIndex
+    detail
+    preventionTip
+    count
+    lastUpdatedMs
+    isDeleted
+    deletedAt
+  }
+}
+
+# List published Chef Library recipes (visible to all authenticated users)
+query ListChefLibraryRecipes($limit: Int = 100) @auth(level: USER) {
+  recipes(
+    where: {
+      librarySource: { eq: "CHEF_LIBRARY" }
+      isDeleted: { eq: false }
+    }
+    orderBy: [{ isFeatured: DESC }, { updatedAt: DESC }]
+    limit: $limit
+  ) {
+    id
+    authorUid
+    title
+    category
+    country
+    prepTime
+    calories
+    rating
+    chefName
+    description
+    ingredientsJson
+    stepsJson
+    imageUrl
+    photoBase64
+    librarySource
+    isFeatured
+    likesCount
+    updatedAt
+  }
+}
+
+# List User Share / Community Library recipes (visible to all authenticated users)
+query ListCommunityLibraryRecipes($limit: Int = 100) @auth(level: USER) {
+  recipes(
+    where: {
+      librarySource: { eq: "COMMUNITY_LIBRARY" }
+      isDeleted: { eq: false }
+    }
+    orderBy: [{ isFeatured: DESC }, { likesCount: DESC }, { updatedAt: DESC }]
+    limit: $limit
+  ) {
+    id
+    authorUid
+    title
+    category
+    country
+    prepTime
+    calories
+    rating
+    chefName
+    description
+    ingredientsJson
+    stepsJson
+    imageUrl
+    photoBase64
+    librarySource
+    isFeatured
+    likesCount
+    updatedAt
+  }
+}
+
+# Admin Moderation: list all users (requires role == ADMIN)
+query AdminListUsers @auth(level: USER) {
+  caller: user(key: { uid_expr: "auth.uid" })
+    @redact
+    @check(expr: "this != null && this.role == 'ADMIN'", message: "Admin privileges required") {
+    role
+  }
+  users(orderBy: [{ updatedAt: DESC }]) {
+    uid
+    displayName
+    email
+    role
+    isSuspended
+    cookedCount
+    bio
+    skillLevel
+    photoUrl
+    createdAt
+    updatedAt
+  }
+}

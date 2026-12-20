@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">쿠킹 레시피 UI</string>
+    <string name="onboarding_title">멋진 요리를 시작해 보세요!</string>
+    <string name="onboarding_subtitle">매일 신선한 요리를 만들고 건강하고 맛있는 일상을 즐겨보세요</string>
+    <string name="btn_lets_cooking">요리 시작하기 🍲</string>
+
+    <string name="home_greeting_m">안녕하세요,</string>
+    <string name="home_username">게스트 셰프</string>
+    <string name="home_title_question">오늘 무엇을 요리할까요?</string>
+    <string name="search_hint_cook">레시피를 검색하세요…</string>
+    <string name="section_popular_lunch">인기 메뉴</string>
+    <string name="btn_lets_cook">요리하기</string>
+    <string name="category_all">전체</string>
+    <string name="cat_western">양식</string>
+    <string name="cat_dessert">디저트</string>
+    <string name="cat_pizza">피자</string>
+    <string name="cat_burger">버거</string>
+    <string name="cat_coffee">커피</string>
+    <string name="cat_asian">아시안</string>
+    <string name="cat_drinks">음료</string>
+    <string name="cat_beef">소고기</string>
+    <string name="cat_chicken">치킨</string>
+    <string name="cat_seafood">해산물</string>
+    <string name="cat_pasta">파스타</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">홈</string>
+    <string name="nav_plan">일정</string>
+    <string name="nav_explore">탐색</string>
+    <string name="nav_saved">저장됨</string>
+    <string name="nav_profile">프로필</string>
+    <string name="nav_chef_studio">스튜디오</string>
+    <string name="nav_chef_my_menus">내 메뉴</string>
+    <string name="nav_chef_create">만들기 +</string>
+    <string name="nav_chef_inspiration">영감</string>
+
+    <!-- Recipe Detail -->
+    <string name="time_label">조리 시간</string>
+    <string name="calories_label">카테고리</string>
+    <string name="rating_label">평점</string>
+    <string name="section_description">설명</string>
+    <string name="section_ingredients">재료</string>
+    <string name="section_instructions">조리 순서</string>
+    <string name="steps_table_col_step">단계</string>
+    <string name="steps_table_col_instruction">조리 방법</string>
+    <string name="steps_table_col_done">완료</string>
+    <string name="steps_progress_badge">%1$d / %2$d 완료</string>
+    <string name="steps_all_done_badge">전체 %1$d단계 완료 ✓</string>
+    <string name="btn_ask_ai_chef">AI 셰프에게 질문</string>
+    <string name="btn_schedule_to_cook">📅 요리 일정 예약</string>
+
+    <!-- Saved -->
+    <string name="saved_title">저장된 레시피 ❤️</string>
+    <string name="saved_subtitle">즐겨찾는 요리 모음</string>
+    <string name="search_saved_hint">저장된 레시피 검색…</string>
+
+    <!-- Profile & Preferences -->
+    <string name="profile_title">프로필</string>
+    <string name="profile_name">게스트 셰프</string>
+    <string name="profile_email">로그인하여 레시피를 클라우드에 동기화하세요</string>
+    <string name="stat_saved_label">저장됨</string>
+    <string name="stat_cooked_label">요리함</string>
+    <string name="stat_streak_label">연속 기록</string>
+    <string name="btn_login">로그인</string>
+    <string name="btn_signup">회원가입</string>
+    <string name="btn_logout">로그아웃</string>
+    <string name="account_options">계정 설정</string>
+    <string name="btn_edit_account_profile">⚙️ 계정 및 프로필 편집</string>
+    <string name="btn_profile_add_recipe">새 레시피 스캔 / 추가 📷</string>
+    <string name="btn_open_admin_dashboard">🛡️ 관리자 대시보드 열기</string>
+    <string name="role_badge_user">👤 홈 쿡 (일반 사용자)</string>
+    <string name="role_badge_chef">👨‍🍳 인증 셰프</string>
+    <string name="role_badge_admin">🛡️ 시스템 관리자</string>
+    <string name="prefs_card_title">요리 환경설정 ⚙️</string>
+    <string name="prefs_card_subtitle">앱 재시작 후에도 로컬에 저장됩니다</string>
+    <string name="prefs_chef_name_label">셰프 표시 이름</string>
+    <string name="prefs_btn_save_name">저장</string>
+    <string name="prefs_dietary_label">식단 선호</string>
+    <string name="dietary_all">전체</string>
+    <string name="dietary_halal">할랄</string>
+    <string name="dietary_vegetarian">채식</string>
+    <string name="dietary_healthy">건강식</string>
+    <string name="prefs_voice_switch_label">요리 중 음성 안내 자동 켜기</string>
+    <string name="prefs_default_reminder_label">기본 식사 알림</string>
+    <string name="prefs_btn_save">설정 저장</string>
+    <string name="prefs_btn_reset">기본값 복원</string>
+
+    <!-- Auth -->
+    <string name="tab_auth_login">로그인</string>
+    <string name="tab_auth_register">회원가입</string>
+    <string name="login_title">다시 오신 것을 환영합니다 👋</string>
+    <string name="login_subtitle_firebase">인증된 계정으로 로그인하여 레시피를 동기화하세요</string>
+    <string name="label_email">이메일 주소</string>
+    <string name="hint_email">이메일을 입력하세요…</string>
+    <string name="label_password">비밀번호</string>
+    <string name="hint_password">비밀번호를 입력하세요…</string>
+    <string name="btn_forgot_password">비밀번호를 잊으셨나요?</string>
+    <string name="prompt_register">계정이 없으신가요? 회원가입</string>
+    <string name="register_title">계정 만들기 ✨</string>
+    <string name="label_fullname">이름</string>
+    <string name="label_confirm_password">비밀번호 확인</string>
+    <string name="btn_register_submit">회원가입</string>
+    <string name="prompt_login">이미 계정이 있으신가요? 로그인</string>
+    <string name="divider_or_continue_with">또는 다음으로 계속</string>
+    <string name="btn_login_google">Google로 로그인</string>
+    <string name="btn_register_google">Google로 회원가입</string>
+    <string name="btn_login_guest">게스트 셰프로 계속하기 🍳</string>
+    <string name="btn_register_guest">게스트 셰프로 계속하기 🍳</string>
+    <string name="label_account_role">계정 역할</string>
+    <string name="role_pill_user">👤 사용자 (홈 쿡)</string>
+    <string name="role_pill_chef">👨‍🍳 셰프 (메뉴 크리에이터)</string>
+    <string name="dialog_choose_role_title">계정 역할을 선택하세요</string>
+    <string name="btn_continue_role">계속</string>
+
+    <!-- Explore, Planner, Add, Studio, Admin -->
+    <string name="explore_title">탐색 &amp; AI 메뉴</string>
+    <string name="explore_tab_chef_library">👨‍🍳 셰프</string>
+    <string name="explore_tab_user_share">🤝 공유</string>
+    <string name="explore_tab_global_online">🌐 글로벌</string>
+    <string name="explore_btn_search">검색</string>
+    <string name="explore_btn_ask_ai">AI 질문</string>
+    <string name="explore_btn_refresh_new">↻ 새로고침</string>
+    <string name="add_recipe_header_title">새 레시피 추가</string>
+    <string name="tab_ai_scan">✨ AI 스캔 (PDF/사진)</string>
+    <string name="tab_manual_entry">✍️ 직접 입력</string>
+    <string name="btn_save_recipe_clean">레시피 저장</string>
+    <string name="planner_title">식단 플래너 및 일정 📅</string>
+    <string name="btn_save_cooking_schedule">요리 일정 저장 🔔</string>
+    <string name="title_categories">카테고리</string>
+    <string name="see_all">전체 보기</string>
+    <string name="chef_studio_title">셰프 스튜디오</string>
+    <string name="admin_dashboard_title">🛡️ 관리자 대시보드</string>
+
+    <!-- Global Theme & Multi-Language Customization -->
+    <string name="appearance_card_title">🎨 테마 및 언어</string>
+    <string name="appearance_card_subtitle">모든 화면의 화이트/블랙 테마와 앱 언어를 전환합니다</string>
+    <string name="appearance_theme_label">배경 테마</string>
+    <string name="theme_light">☀️ 화이트 (라이트)</string>
+    <string name="theme_dark">🌙 블랙 (다크)</string>
+    <string name="theme_system">📱 시스템</string>
+    <string name="appearance_language_label">앱 언어 (12개 언어)</string>
+    <string name="lang_system_default">🌐 시스템 기본값</string>
+    <string name="btn_language_short">🌐 언어</string>
+    <string name="dialog_choose_language_title">앱 언어 선택</string>
+    <string name="desc_toggle_theme">라이트 또는 다크 테마 전환</string>
+    <string name="toast_theme_switched_light">라이트(화이트) 테마로 전환되었습니다 ☀️</string>
+    <string name="toast_theme_switched_dark">다크(블랙) 테마로 전환되었습니다 🌙</string>
+    <string name="toast_theme_switched_system">시스템 기본 테마로 설정되었습니다 📱</string>
+    <string name="toast_language_updated">앱 언어가 %1$s(으)로 변경되었습니다</string>
+    <string name="chef_btn_build">+ 만들기</string>
+</resources>

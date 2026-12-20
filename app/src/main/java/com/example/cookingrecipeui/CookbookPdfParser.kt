@@ -20,34 +20,42 @@ data class ParsedCookbookDish(
 object CookbookPdfParser {
 
     private val yieldRegex = Regex(
-        """(?i)\b(serves|makes|yield|servings?)\b[:\s]*(\d+|about\s+\d+|one|two|three|four|six|eight|ten|twelve)"""
+        """(?i)(?:\b(serves|makes|yield|servings?|hidangan|porsi|untuk|portions?|pour|raciones|porciones|personen)\b[:\s]*(\d+|about\s+\d+|one|two|three|four|six|eight|ten|twelve)|(份量|分量|人份)\s*[:：]?\s*\d*)"""
     )
 
     private val measurementUnitRegex = Regex(
-        """(?i)(?:\b|\d)(cups?|tbsp|tsp|tablespoons?|teaspoons?|ounces?|oz|pounds?|lbs?|grams?|g|kg|ml|liters?|cloves?|slices?|bunche?s?|sprigs?|inch(?:es)?|pinch(?:es)?|cans?|stalks?|leaves?|heads?|pieces?|balls?|eggs?|fillets?|thighs?|breasts?|packets?|sheets?|skins?|wrappers?|drops?|sticks?)\b"""
+        """(?i)(?:\b|\d)(cups?|tbsp|tsp|tablespoons?|teaspoons?|ounces?|oz|pounds?|lbs?|grams?|g|kg|ml|liters?|litres?|cloves?|slices?|bunche?s?|sprigs?|inch(?:es)?|pinch(?:es)?|cans?|stalks?|leaves?|heads?|pieces?|balls?|eggs?|fillets?|thighs?|breasts?|packets?|sheets?|skins?|wrappers?|drops?|sticks?|sudu\s+besar|sudu\s+kecil|sudu\s+teh|sdb|sdt|cawan|ulas|biji|ekor|helai|batang|keping|bungkus|gelas|mangkuk|secukupnya|sedikit|cuill[èe]res?|tasses?|cucharadas?|cucharaditas?|tazas?|st[üu]ck|prise)\b"""
+    )
+
+    private val cjkMeasurementRegex = Regex(
+        """\d+\s*(?:克|千克|公斤|毫升|升|勺|大勺|小勺|汤匙|茶匙|杯|个|只|根|片|瓣|块|把|碗|条|颗)|适量|少许|若干"""
     )
 
     private val leadingAmountRegex = Regex(
-        """^([0-9¼½¾⅓⅔⅛⅜⅝⅞]+(?:\s*[-–to/]\s*[0-9¼½¾⅓⅔⅛⅜⅝⅞]+)?(?:g|kg|ml|oz|lb|lbs)?|\b(?:about|a|an|one|two|three|four|five|six|eight|ten|twelve)\b)\s+.*""",
+        """^([0-9¼½¾⅓⅔⅛⅜⅝⅞]+(?:\s*[-–to/]\s*[0-9¼½¾⅓⅔⅛⅜⅝⅞]+)?(?:g|kg|ml|oz|lb|lbs)?|\b(?:about|a|an|one|two|three|four|five|six|eight|ten|twelve|satu|dua|tiga|empat|lima|enam|setengah|sedikit|secukupnya)\b)\s+.*""",
         RegexOption.IGNORE_CASE
     )
 
     private val ingredientSubheaderRegex = Regex(
-        """^(INGREDIENTS|FILLING|DOUGH|SAUCE|SIDES|DRESSING|MARINADE|TOPPING|BROTH|PASTE|GARNISH|DIPPING SAUCE|TO SERVE|ASSEMBLY|FOR THE .+|FORMULA \d+)$""",
+        """^(INGREDIENTS?|FILLING|DOUGH|SAUCE|SIDES|DRESSING|MARINADE|TOPPING|BROTH|PASTE|GARNISH|DIPPING SAUCE|TO SERVE|ASSEMBLY|FOR THE .+|FORMULA \d+|BAHAN(?:-BAHAN)?(?:\s+[A-Z0-9]+)?|BAHAN\s+(?:UTAMA|KISAR|TUMIS|SOS|HIASAN|PERAPAN|A|B|C)|INGR[ÉE]DIENTS?|INGREDIENTES|ZUTATEN|材料|食材|主料|辅料|配料|调料|用料)$""",
         RegexOption.IGNORE_CASE
     )
 
     private val stepHeaderRegex = Regex(
-        """^(INSTRUCTIONS|DIRECTIONS|METHOD|PREPARATION|STEPS?)$""",
+        """^(INSTRUCTIONS?|DIRECTIONS?|METHOD|PREPARATION|STEPS?|HOW TO MAKE|CARA(?:-CARA)?(?:\s+(?:MEMASAK|MEMBUAT|PENYEDIAAN))?|LANGKAH(?:-LANGKAH)?|PENYEDIAAN|PR[ÉE]PARATION|INSTRUCCIONES|ELABORACI[ÓO]N|ZUBEREITUNG|步骤|做法|制作方法|烹饪步骤|制法)$""",
         RegexOption.IGNORE_CASE
     )
 
     private val cookingVerbRegex = Regex(
-        """(?i)\b(heat|stir|cook|boil|fry|stir-fry|panfry|deep-fry|bake|mix|add|place|transfer|serve|simmer|chop|grind|pour|steam|roast|grill|season|whisk|blend|cut|slice|combine|drain|bring|cover|remove|cool|spread|knead|fold|wrap|brush|sprinkle|toss|arrange|peel|mash|reduce|set aside)\b"""
+        """(?i)\b(heat|stir|cook|boil|fry|stir-fry|panfry|deep-fry|bake|mix|add|place|transfer|serve|simmer|chop|grind|pour|steam|roast|grill|season|whisk|blend|cut|slice|combine|drain|bring|cover|remove|cool|spread|knead|fold|wrap|brush|sprinkle|toss|arrange|peel|mash|reduce|set aside|shake|muddle|strain|tumis|goreng|rebus|kukus|bakar|panggang|gaul|kacau|masak|didihkan|hidangkan|potong|hiris|kisar|tumbuk|perap|masukkan|tuang|celur|m[ée]langer|chauffer|cocinar|mezclar|fre[íi]r|hervir|kochen|braten|mischen)\b"""
+    )
+
+    private val cjkCookingVerbRegex = Regex(
+        """(翻炒|焯水|腌制|盛出|加热|倒入|加入|炒|煮|蒸|烤|炸|切|拌|焖|炖|煎|放)"""
     )
 
     private val timeRegex = Regex(
-        """(?i)\b(\d+(?:\s*[-–to]+\s*\d+)?\s*(?:minutes?|mins?|hours?|hrs?))\b"""
+        """(?i)\b(\d+(?:\s*[-–to]+\s*\d+)?\s*(?:minutes?|mins?|minit|hours?|hrs?|jam))\b|(\d+\s*(?:分钟|小时))"""
     )
 
     private val standalonePageNumberRegex = Regex("""^\d{1,4}$""")
@@ -106,7 +114,7 @@ object CookbookPdfParser {
         // Pages containing actual recipe ingredients or explicit yield + ingredient are recipes, not stories
         if (stats.ingredientLineCount >= 2 ||
             (stats.hasYieldLine && stats.ingredientLineCount >= 1) ||
-            lines.any { it.equals("INGREDIENTS", ignoreCase = true) }
+            lines.any { isExplicitIngredientHeader(it) }
         ) {
             return false
         }
@@ -327,6 +335,269 @@ object CookbookPdfParser {
 
         flushCurrentRecipe()
         return results
+    }
+
+    /**
+     * Normalizes a dish title into a stable deduplication key supporting both Latin and CJK scripts.
+     */
+    fun normalizeTitleKey(title: String): String {
+        val cleaned = title.lowercase(Locale.ROOT)
+            .replace(Regex("""\([^)]*\)"""), " ")
+            .replace(Regex("""[^\p{L}\p{N}]"""), "")
+        return cleaned
+    }
+
+    /**
+     * Detects when PDFBox extracted garbled custom-font / CID-encoded glyphs or virtually no
+     * readable text, signalling that Pass 2 ML Kit OCR should be run regardless of page count.
+     */
+    fun isGarbledOrUnreadablePdfText(pageTexts: List<String>): Boolean {
+        val nonBlank = pageTexts.map { it.trim() }.filter { it.length >= 12 }
+        if (nonBlank.isEmpty()) return true
+
+        var garbledPages = 0
+        var totalNonSpace = 0
+        var totalCorruptChars = 0
+
+        for (page in nonBlank) {
+            var nonSpace = 0
+            var corrupt = 0
+            var letterOrDigit = 0
+            for (ch in page) {
+                if (ch.isWhitespace()) continue
+                nonSpace++
+                val code = ch.code
+                val isReplacementOrPua = ch == '\uFFFD' ||
+                    code in 0xE000..0xF8FF ||
+                    (code < 0x20 && ch != '\n' && ch != '\r' && ch != '\t')
+                if (isReplacementOrPua) {
+                    corrupt++
+                } else if (ch.isLetterOrDigit()) {
+                    letterOrDigit++
+                }
+            }
+            totalNonSpace += nonSpace
+            totalCorruptChars += corrupt
+
+            val words = Regex("""[\p{L}]{2,}""").findAll(page).count()
+            val cjkChars = page.count { it.code in 0x4E00..0x9FFF }
+            val corruptRatio = corrupt.toFloat() / nonSpace.coerceAtLeast(1)
+            val readableRatio = letterOrDigit.toFloat() / nonSpace.coerceAtLeast(1)
+
+            val pageLooksGarbled = corruptRatio >= 0.18f ||
+                readableRatio < 0.35f ||
+                (nonSpace >= 60 && words < 3 && cjkChars < 6)
+            if (pageLooksGarbled) {
+                garbledPages++
+            }
+        }
+
+        val overallCorruptRatio = totalCorruptChars.toFloat() / totalNonSpace.coerceAtLeast(1)
+        val garbledPageRatio = garbledPages.toFloat() / nonBlank.size
+        return overallCorruptRatio >= 0.15f || garbledPageRatio >= 0.60f
+    }
+
+    /**
+     * Flexible secondary parser for cookbooks that don't follow classic single-recipe-per-page English
+     * formatting:
+     * - Multiple compact recipes/menus on the SAME page (e.g., 2–4 recipes per page, café/drink menus)
+     * - Multilingual cookbooks (Malay/Indonesian `Bahan-bahan / Cara-cara`, Chinese `材料 / 步骤`,
+     *   French/Spanish/German headings)
+     * - Text-only e-books without "Serves/Makes" lines
+     */
+    fun parseFlexibleCookbookPages(
+        pageTexts: List<String>,
+        bookDefaultCountry: String? = null
+    ): List<ParsedCookbookDish> {
+        if (pageTexts.isEmpty()) return emptyList()
+        val resolvedDefaultCountry = bookDefaultCountry ?: detectBookDefaultCountry(pageTexts)
+        val results = mutableListOf<ParsedCookbookDish>()
+        val seenKeys = mutableSetOf<String>()
+
+        val numberedRecipeTitleRegex = Regex(
+            """^(?:(?:recipe|menu|dish|resepi|resipi)\s*#?\d+\s*[:.\-–]?\s*|\d+[.)]\s+)(.+)$""",
+            RegexOption.IGNORE_CASE
+        )
+
+        for (pageIdx in pageTexts.indices) {
+            val rawText = pageTexts[pageIdx]
+            if (rawText.isBlank()) continue
+
+            val lines = rawText.lines()
+                .map { cleanPdfLigatures(it).trim() }
+                .filter { it.isNotEmpty() && !standalonePageNumberRegex.matches(it) }
+            if (lines.size < 3) continue
+            if (isBackMatterOrIndexPage(lines) || isChapterBreakPage(lines) || isStoryOrEssayPage(rawText)) {
+                continue
+            }
+
+            // Segment a page into 1 or more recipe blocks if multiple recipes share one page
+            val segments = mutableListOf<MutableList<String>>()
+            var currentSegment = mutableListOf<String>()
+            var segSeenIngredients = false
+            var segSeenStepsOrFinish = false
+
+            fun isExplicitHeaderLine(line: String): Boolean {
+                val stripped = line.trimEnd(':', '：', ' ')
+                return isExplicitIngredientHeader(stripped) || yieldRegex.containsMatchIn(line)
+            }
+
+            fun looksLikeFreshRecipeTitle(line: String, nextLine: String?): Boolean {
+                if (line.length !in 3..75) return false
+                if (looksLikeIngredientLine(line) || isExplicitHeaderLine(line)) return false
+                val stripped = line.trimEnd(':', '：', ' ')
+                if (stepHeaderRegex.matches(stripped) || ingredientSubheaderRegex.matches(stripped)) return false
+                if (line.endsWith(".") && line.length > 40) return false
+
+                if (numberedRecipeTitleRegex.matches(line)) {
+                    // Only treat numbered line as a new recipe title if we're NOT inside a steps list
+                    // OR if the next line is an ingredient/yield header
+                    if (!segSeenStepsOrFinish || (nextLine != null && (isExplicitHeaderLine(nextLine) || looksLikeIngredientLine(nextLine)))) {
+                        val hasRecipePrefix = line.lowercase(Locale.ROOT).let {
+                            it.startsWith("recipe") || it.startsWith("menu") || it.startsWith("dish") ||
+                                it.startsWith("resepi") || it.startsWith("resipi")
+                        }
+                        if (hasRecipePrefix) return true
+                        if (nextLine != null && isExplicitHeaderLine(nextLine)) return true
+                    }
+                    return false
+                }
+
+                val nextIsRecipeBody = nextLine != null && (
+                    isExplicitHeaderLine(nextLine) ||
+                        looksLikeIngredientLine(nextLine)
+                    )
+                val isShortTitle = line.split(Regex("""\s+""")).size <= 8 &&
+                    !proseStarterRegex.matches(line) &&
+                    isReadableLine(line)
+                return isShortTitle && nextIsRecipeBody
+            }
+
+            for (i in lines.indices) {
+                val line = lines[i]
+                val nextLine = lines.getOrNull(i + 1)
+                val stripped = line.trimEnd(':', '：', ' ')
+
+                val startsSecondRecipe = currentSegment.size >= 4 &&
+                    segSeenIngredients &&
+                    (
+                        (segSeenStepsOrFinish && looksLikeFreshRecipeTitle(line, nextLine)) ||
+                            (looksLikeFreshRecipeTitle(line, nextLine) && nextLine != null && isExplicitHeaderLine(nextLine))
+                        )
+
+                if (startsSecondRecipe) {
+                    segments.add(currentSegment)
+                    currentSegment = mutableListOf()
+                    segSeenIngredients = false
+                    segSeenStepsOrFinish = false
+                }
+
+                currentSegment.add(line)
+
+                if (isExplicitIngredientHeader(stripped) || looksLikeIngredientLine(line)) {
+                    segSeenIngredients = true
+                }
+                if (stepHeaderRegex.matches(stripped) ||
+                    (segSeenIngredients && (cookingVerbRegex.containsMatchIn(line) || cjkCookingVerbRegex.containsMatchIn(line)))
+                ) {
+                    segSeenStepsOrFinish = true
+                }
+            }
+            if (currentSegment.isNotEmpty()) {
+                segments.add(currentSegment)
+            }
+
+            for (segment in segments) {
+                val segStats = analyzePage(segment)
+                val hasEnoughSignals = segStats.ingredientLineCount >= 2 ||
+                    (segStats.hasIngredientHeader && segStats.ingredientLineCount >= 1) ||
+                    (segStats.hasYieldLine && segStats.ingredientLineCount >= 1)
+                if (!hasEnoughSignals) continue
+
+                val firstLineMatch = numberedRecipeTitleRegex.find(segment.first())
+                val candidateTitle = if (firstLineMatch != null &&
+                    !looksLikeIngredientLine(segment.first()) &&
+                    segment.first().length <= 75
+                ) {
+                    firstLineMatch.groupValues[1].trim()
+                } else {
+                    extractFlexibleTitle(segment)
+                } ?: continue
+
+                val built = buildRecipeFromCollectedLines(
+                    rawTitle = candidateTitle,
+                    collectedLines = segment,
+                    startPageIndex = pageIdx,
+                    endPageIndex = pageIdx,
+                    photoPageIndex = pageIdx,
+                    bookDefaultCountry = resolvedDefaultCountry,
+                    allowWithoutStrictIngredients = false
+                )
+                if (built != null) {
+                    val key = normalizeTitleKey(built.title)
+                    if (key.length >= 2 && seenKeys.add(key)) {
+                        results.add(built)
+                    }
+                }
+            }
+        }
+
+        return results
+    }
+
+    /**
+     * Identifies page indices that look like potential recipe/menu pages NOT yet extracted by the
+     * fast rule parsers, ranked strongest-first so on-device Offline AI can rescue them efficiently.
+     */
+    fun findCandidateRecipePagesForAi(
+        pageTexts: List<String>,
+        alreadyCoveredPages: Set<Int>
+    ): List<Int> {
+        if (pageTexts.isEmpty()) return emptyList()
+        val scored = mutableListOf<Pair<Int, Int>>()
+
+        for (pageIdx in pageTexts.indices) {
+            if (pageIdx in alreadyCoveredPages) continue
+            val rawText = pageTexts[pageIdx]
+            if (rawText.trim().length < 55) continue
+
+            val lines = rawText.lines()
+                .map { cleanPdfLigatures(it).trim() }
+                .filter { it.isNotEmpty() && !standalonePageNumberRegex.matches(it) }
+            if (lines.size < 3) continue
+            if (isBackMatterOrIndexPage(lines) || isChapterBreakPage(lines) || isStoryOrEssayPage(rawText)) {
+                continue
+            }
+
+            val stats = analyzePage(lines)
+            val lower = rawText.lowercase(Locale.ROOT)
+            val bulletOrNumberLines = lines.count { line ->
+                line.startsWith("•") || line.startsWith("- ") || line.startsWith("* ") ||
+                    Regex("""^\d+[.)]\s+.*""").matches(line) ||
+                    Regex("""^[0-9¼½¾⅓⅔]+\s+\S+.*""").matches(line)
+            }
+            val hasStepHeader = lines.any { stepHeaderRegex.matches(it.trimEnd(':', '：', ' ')) }
+            val hasFoodWord = dishFoodKeywords.any { it in lower } ||
+                Regex("""(ayam|ikan|daging|udang|nasi|mee|mi|sup|kari|sambal|kek|kuih|minuman|teh|kopi|鸡|猪|牛|鱼|虾|饭|面|汤|菜|蛋糕|茶|咖啡)""", RegexOption.IGNORE_CASE)
+                    .containsMatchIn(rawText)
+
+            var score = 0
+            if (stats.hasIngredientHeader) score += 4
+            if (hasStepHeader) score += 3
+            if (stats.hasYieldLine) score += 3
+            score += stats.ingredientLineCount.coerceAtMost(6)
+            if (stats.cookingVerbCount >= 1) score += 2
+            if (bulletOrNumberLines >= 2) score += 2
+            if (hasFoodWord) score += 2
+
+            if (score >= 4) {
+                scored.add(pageIdx to score)
+            }
+        }
+
+        return scored
+            .sortedWith(compareByDescending<Pair<Int, Int>> { it.second }.thenBy { it.first })
+            .map { it.first }
     }
 
     /**
@@ -556,23 +827,36 @@ object CookbookPdfParser {
         var verbCount = 0
 
         for (line in lines) {
+            val stripped = line.trimEnd(':', '：', ' ')
             if (yieldRegex.containsMatchIn(line)) hasYield = true
-            if (line.equals("INGREDIENTS", ignoreCase = true) || ingredientSubheaderRegex.matches(line)) {
+            if (isExplicitIngredientHeader(stripped) || ingredientSubheaderRegex.matches(stripped)) {
                 hasHeader = true
             }
             if (looksLikeIngredientLine(line)) {
                 ingredientCount++
             }
-            if (cookingVerbRegex.containsMatchIn(line) && line.length > 30) {
+            if ((cookingVerbRegex.containsMatchIn(line) && line.length > 30) ||
+                (cjkCookingVerbRegex.containsMatchIn(line) && line.length >= 10)
+            ) {
                 verbCount++
             }
         }
         return PageStats(hasYield, hasHeader, ingredientCount, verbCount)
     }
 
+    private fun isExplicitIngredientHeader(line: String): Boolean {
+        val clean = line.trim().trimEnd(':', '：', ' ').uppercase(Locale.ROOT)
+        return clean in setOf(
+            "INGREDIENTS", "INGREDIENT",
+            "BAHAN", "BAHAN-BAHAN", "BAHAN BAHAN", "BAHAN UTAMA",
+            "INGRÉDIENTS", "INGREDIENTES", "ZUTATEN",
+            "材料", "食材", "主料", "用料", "配料"
+        )
+    }
+
     private fun isRecipeStartPage(lines: List<String>, stats: PageStats, hasActiveRecipe: Boolean): Boolean {
-        // Explicit "INGREDIENTS" heading paired with ingredient items
-        if (lines.any { it.equals("INGREDIENTS", ignoreCase = true) } && stats.ingredientLineCount >= 2) {
+        // Explicit "INGREDIENTS" / "Bahan-bahan" / "材料" heading paired with ingredient items
+        if (lines.any { isExplicitIngredientHeader(it) } && stats.ingredientLineCount >= 2) {
             return true
         }
         // Standard cookbook start: "Makes ..." / "Serves ..." + multiple measurement lines
@@ -763,23 +1047,25 @@ object CookbookPdfParser {
 
         var skipHeaderLines = true
         for (line in collectedLines) {
+            val strippedHeader = line.trimEnd(':', '：', ' ')
             if (skipHeaderLines) {
+                val letterCount = line.count { it.isLetter() }
                 if (line.equals(rawTitle, ignoreCase = true) ||
                     rawTitle.contains(line, ignoreCase = true) ||
-                    line.count { it in 'A'..'Z' || it in 'a'..'z' } < line.length / 2
+                    (letterCount < line.length / 2 && !looksLikeIngredientLine(line))
                 ) {
                     continue
                 }
                 skipHeaderLines = false
             }
 
-            if (stepHeaderRegex.matches(line)) {
+            if (stepHeaderRegex.matches(strippedHeader)) {
                 flushProseBuffer()
                 inStepsArea = true
                 continue
             }
 
-            if (ingredientSubheaderRegex.matches(line)) {
+            if (ingredientSubheaderRegex.matches(strippedHeader) || isExplicitIngredientHeader(strippedHeader)) {
                 flushProseBuffer()
                 seenIngredientsArea = true
                 inStepsArea = false
@@ -795,7 +1081,13 @@ object CookbookPdfParser {
             if (!inStepsArea && looksLikeIngredientLine(line)) {
                 flushProseBuffer()
                 seenIngredientsArea = true
-                val cleanIng = line.removePrefix("•").removePrefix("-").removePrefix("*").trim()
+                val cleanIng = line.removePrefix("•")
+                    .removePrefix("▪")
+                    .removePrefix("-")
+                    .removePrefix("–")
+                    .removePrefix("—")
+                    .removePrefix("*")
+                    .trim()
                 if (cleanIng.isNotEmpty()) {
                     ingredients.add(cleanIng)
                 }
@@ -813,7 +1105,7 @@ object CookbookPdfParser {
             }
 
             // Detect numbered step line
-            if (Regex("""^\d+[.)]\s+.*""").matches(line)) {
+            if (Regex("""^\d+[.)、]\s*.*""").matches(line)) {
                 flushProseBuffer()
                 inStepsArea = true
                 stepParagraphs.add(line)
@@ -821,15 +1113,17 @@ object CookbookPdfParser {
             }
 
             // If we already saw ingredients and hit a long sentence with cooking verbs, enter steps area
-            if (seenIngredientsArea && !inStepsArea && (cookingVerbRegex.containsMatchIn(line) || line.length > 65)) {
+            if (seenIngredientsArea && !inStepsArea &&
+                (cookingVerbRegex.containsMatchIn(line) || cjkCookingVerbRegex.containsMatchIn(line) || line.length > 65)
+            ) {
                 inStepsArea = true
             }
 
             if (currentProseBuffer.isNotEmpty()) currentProseBuffer.append(" ")
             currentProseBuffer.append(line)
 
-            if (line.endsWith(".") || line.endsWith("!") || line.endsWith("?")) {
-                if (currentProseBuffer.length > 80) {
+            if (line.endsWith(".") || line.endsWith("!") || line.endsWith("?") || line.endsWith("。")) {
+                if (currentProseBuffer.length > 80 || line.endsWith("。")) {
                     flushProseBuffer()
                 }
             }
@@ -866,7 +1160,9 @@ object CookbookPdfParser {
             listOf("Prepare all ingredients according to the recipe and cook to taste.")
         }
 
-        val detectedTime = timeRegex.find(fullBodyLower)?.groupValues?.getOrNull(1)
+        val timeMatch = timeRegex.find(fullBodyLower)
+        val detectedTime = (timeMatch?.groupValues?.getOrNull(1)?.takeIf { it.isNotBlank() }
+            ?: timeMatch?.groupValues?.getOrNull(2)?.takeIf { it.isNotBlank() })
             ?.replaceFirstChar { it.uppercase(Locale.ROOT) }
             ?: "25 min"
 
@@ -897,18 +1193,60 @@ object CookbookPdfParser {
         )
     }
 
+    private fun extractFlexibleTitle(lines: List<String>): String? {
+        // First try classic Latin title extraction (preserves English/Malay/European titles)
+        extractOnPageTitle(lines)?.let { return it }
+
+        // Fallback for CJK or accented/non-standard recipe titles
+        for (line in lines.take(6)) {
+            val stripped = line.trimEnd(':', '：', ' ')
+            if (yieldRegex.containsMatchIn(line) ||
+                ingredientSubheaderRegex.matches(stripped) ||
+                isExplicitIngredientHeader(stripped) ||
+                stepHeaderRegex.matches(stripped) ||
+                looksLikeIngredientLine(line)
+            ) {
+                break
+            }
+            if (line.length !in 2..70) continue
+            if (line.endsWith(".") || line.endsWith("。") || line.all { it.isDigit() }) continue
+            if (isReadableLine(line)) {
+                return line.trim()
+            }
+        }
+        return null
+    }
+
     private fun looksLikeIngredientLine(line: String): Boolean {
         if (line.length > 130) return false
-        if (line.endsWith(".") && line.length > 75) return false
-        if (line.startsWith("•") || line.startsWith("- ") || line.startsWith("* ")) return true
+        if ((line.endsWith(".") || line.endsWith("。")) && line.length > 75) return false
+        if (line.startsWith("•") || line.startsWith("▪") || line.startsWith("- ") ||
+            line.startsWith("– ") || line.startsWith("— ") || line.startsWith("* ")
+        ) {
+            return true
+        }
         val hasUnit = measurementUnitRegex.containsMatchIn(line)
         val hasLeadingAmount = leadingAmountRegex.matches(line)
-        return (hasUnit && hasLeadingAmount) || (hasUnit && line.length < 75 && !cookingVerbRegex.containsMatchIn(line))
+        if ((hasUnit && hasLeadingAmount) || (hasUnit && line.length < 75 && !cookingVerbRegex.containsMatchIn(line))) {
+            return true
+        }
+        if (cjkMeasurementRegex.containsMatchIn(line) && line.length < 60 && !cjkCookingVerbRegex.containsMatchIn(line)) {
+            return true
+        }
+        return false
     }
 
     private fun isReadableEnglishLine(line: String): Boolean {
         val asciiLetters = line.count { it in 'A'..'Z' || it in 'a'..'z' }
         return asciiLetters >= 3 && asciiLetters * 2 >= line.length
+    }
+
+    private fun isReadableLine(line: String): Boolean {
+        if (isReadableEnglishLine(line)) return true
+        val cjkCount = line.count { it.code in 0x4E00..0x9FFF }
+        if (cjkCount >= 2 && cjkCount * 2 >= line.replace(" ", "").length) return true
+        val unicodeLetters = line.count { it.isLetter() && it.code !in 0x0E00..0x0E7F }
+        return unicodeLetters >= 3 && unicodeLetters * 2 >= line.length
     }
 
     private fun cleanPdfLigatures(text: String): String {

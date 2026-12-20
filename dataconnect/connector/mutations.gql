@@ -1,0 +1,269 @@
+# Authorized Mutations for CookingRecipeUI Firebase Data Connect (PostgreSQL)
+# Enforces `auth.uid` ownership, Last-Write-Wins timestamps, and Chef/Admin role rules.
+
+mutation UpsertMyUserProfile(
+  $displayName: String!
+  $email: String!
+  $role: String!
+  $cookedCount: Int!
+  $dietaryMode: String!
+  $bio: String!
+  $skillLevel: String!
+  $photoBase64: String!
+  $photoUrl: String!
+  $createdAt: Int64!
+  $updatedAt: Int64!
+) @auth(level: USER) {
+  user_upsert(
+    data: {
+      uid_expr: "auth.uid"
+      displayName: $displayName
+      email: $email
+      role: $role
+      cookedCount: $cookedCount
+      dietaryMode: $dietaryMode
+      bio: $bio
+      skillLevel: $skillLevel
+      photoBase64: $photoBase64
+      photoUrl: $photoUrl
+      createdAt: $createdAt
+      updatedAt: $updatedAt
+    }
+  )
+}
+
+mutation UpsertMyCategory(
+  $id: String!
+  $name: String!
+  $sortOrder: Int!
+  $isGlobal: Boolean!
+  $isHidden: Boolean!
+  $iconMetaJson: String!
+  $isDeleted: Boolean!
+  $deletedAt: Int64
+  $updatedAt: Int64!
+) @auth(level: USER) {
+  category_upsert(
+    data: {
+      id: $id
+      ownerUid_expr: "auth.uid"
+      name: $name
+      sortOrder: $sortOrder
+      isGlobal: $isGlobal
+      isHidden: $isHidden
+      iconMetaJson: $iconMetaJson
+      isDeleted: $isDeleted
+      deletedAt: $deletedAt
+      updatedAt: $updatedAt
+    }
+  )
+}
+
+mutation UpsertMyRecipe(
+  $id: String!
+  $title: String!
+  $category: String!
+  $country: String!
+  $prepTime: String!
+  $calories: String!
+  $rating: String!
+  $chefName: String!
+  $description: String!
+  $ingredientsJson: String!
+  $stepsJson: String!
+  $imageUrl: String
+  $photoBase64: String!
+  $isSaved: Boolean!
+  $librarySource: String!
+  $isFeatured: Boolean!
+  $likesCount: Int!
+  $displayOrder: Int64!
+  $isDeleted: Boolean!
+  $deletedAt: Int64
+  $updatedAt: Int64!
+) @auth(level: USER) {
+  recipe_upsert(
+    data: {
+      id: $id
+      authorUid_expr: "auth.uid"
+      title: $title
+      category: $category
+      country: $country
+      prepTime: $prepTime
+      calories: $calories
+      rating: $rating
+      chefName: $chefName
+      description: $description
+      ingredientsJson: $ingredientsJson
+      stepsJson: $stepsJson
+      imageUrl: $imageUrl
+      photoBase64: $photoBase64
+      isSaved: $isSaved
+      librarySource: $librarySource
+      isFeatured: $isFeatured
+      likesCount: $likesCount
+      displayOrder: $displayOrder
+      isDeleted: $isDeleted
+      deletedAt: $deletedAt
+      updatedAt: $updatedAt
+    }
+  )
+}
+
+# Publish to Chef Library (enforces caller role is CHEF or ADMIN)
+mutation PublishChefLibraryRecipe(
+  $id: String!
+  $title: String!
+  $category: String!
+  $country: String!
+  $prepTime: String!
+  $calories: String!
+  $rating: String!
+  $chefName: String!
+  $description: String!
+  $ingredientsJson: String!
+  $stepsJson: String!
+  $imageUrl: String
+  $photoBase64: String!
+  $updatedAt: Int64!
+) @auth(level: USER) @transaction {
+  query @redact {
+    user(key: { uid_expr: "auth.uid" })
+      @check(
+        expr: "this != null && !this.isSuspended && (this.role == 'CHEF' || this.role == 'ADMIN')"
+        message: "Only active Chef or Admin accounts can publish to Chef Library"
+      ) {
+      role
+      isSuspended
+    }
+  }
+  recipe_upsert(
+    data: {
+      id: $id
+      authorUid_expr: "auth.uid"
+      title: $title
+      category: $category
+      country: $country
+      prepTime: $prepTime
+      calories: $calories
+      rating: $rating
+      chefName: $chefName
+      description: $description
+      ingredientsJson: $ingredientsJson
+      stepsJson: $stepsJson
+      imageUrl: $imageUrl
+      photoBase64: $photoBase64
+      librarySource: "CHEF_LIBRARY"
+      isDeleted: false
+      updatedAt: $updatedAt
+    }
+  )
+}
+
+mutation DeleteMyRecipe($id: String!) @auth(level: USER) {
+  recipe_delete(first: { where: { id: { eq: $id }, authorUid: { eq_expr: "auth.uid" } } })
+}
+
+mutation UpsertMyScheduledMeal(
+  $id: String!
+  $recipeId: String
+  $recipeTitle: String!
+  $scheduledTimeMillis: Int64!
+  $remindOneDayEarly: Boolean!
+  $ingredientsJson: String!
+  $isDeleted: Boolean!
+  $deletedAt: Int64
+  $updatedAt: Int64!
+) @auth(level: USER) {
+  scheduledMeal_upsert(
+    data: {
+      id: $id
+      userUid_expr: "auth.uid"
+      recipeId: $recipeId
+      recipeTitle: $recipeTitle
+      scheduledTimeMillis: $scheduledTimeMillis
+      remindOneDayEarly: $remindOneDayEarly
+      ingredientsJson: $ingredientsJson
+      isDeleted: $isDeleted
+      deletedAt: $deletedAt
+      updatedAt: $updatedAt
+    }
+  )
+}
+
+mutation DeleteMyScheduledMeal($id: String!) @auth(level: USER) {
+  scheduledMeal_delete(first: { where: { id: { eq: $id }, userUid: { eq_expr: "auth.uid" } } })
+}
+
+mutation UpsertMyCookingMistake(
+  $id: String!
+  $issueType: String!
+  $displayLabel: String!
+  $recipeId: String!
+  $recipeTitle: String!
+  $stepIndex: Int!
+  $detail: String!
+  $preventionTip: String!
+  $count: Int!
+  $lastUpdatedMs: Int64!
+  $isDeleted: Boolean!
+  $deletedAt: Int64
+) @auth(level: USER) {
+  cookingMistake_upsert(
+    data: {
+      id: $id
+      userUid_expr: "auth.uid"
+      issueType: $issueType
+      displayLabel: $displayLabel
+      recipeId: $recipeId
+      recipeTitle: $recipeTitle
+      stepIndex: $stepIndex
+      detail: $detail
+      preventionTip: $preventionTip
+      count: $count
+      lastUpdatedMs: $lastUpdatedMs
+      isDeleted: $isDeleted
+      deletedAt: $deletedAt
+    }
+  )
+}
+
+mutation ToggleRecipeLike($recipeId: String!, $createdAt: Int64!) @auth(level: USER) {
+  recipeLike_upsert(
+    data: {
+      recipeId: $recipeId
+      userUid_expr: "auth.uid"
+      createdAt: $createdAt
+    }
+  )
+}
+
+mutation RemoveRecipeLike($recipeId: String!) @auth(level: USER) {
+  recipeLike_delete(key: { recipeId: $recipeId, userUid_expr: "auth.uid" })
+}
+
+# Admin Moderation: toggle user suspension (requires caller role == ADMIN)
+mutation AdminSetUserSuspended($targetUid: String!, $isSuspended: Boolean!, $updatedAt: Int64!)
+  @auth(level: USER)
+  @transaction {
+  query @redact {
+    user(key: { uid_expr: "auth.uid" })
+      @check(expr: "this != null && this.role == 'ADMIN'", message: "Admin privileges required") {
+      role
+    }
+  }
+  user_update(key: { uid: $targetUid }, data: { isSuspended: $isSuspended, updatedAt: $updatedAt })
+}
+
+# Admin Moderation: pin/unpin featured recipe (requires caller role == ADMIN)
+mutation AdminSetRecipeFeatured($recipeId: String!, $isFeatured: Boolean!, $updatedAt: Int64!)
+  @auth(level: USER)
+  @transaction {
+  query @redact {
+    user(key: { uid_expr: "auth.uid" })
+      @check(expr: "this != null && this.role == 'ADMIN'", message: "Admin privileges required") {
+      role
+    }
+  }
+  recipe_update(key: { id: $recipeId }, data: { isFeatured: $isFeatured, updatedAt: $updatedAt })
+}

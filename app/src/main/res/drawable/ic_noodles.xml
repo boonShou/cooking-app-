@@ -1,0 +1,42 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Chopsticks -->
+    <path
+        android:pathData="M17,12 L40,8 M17,16 L40,13"
+        android:strokeColor="#6D4C41"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.0" />
+    <!-- Lifted golden noodles -->
+    <path
+        android:pathData="M20,14 C19,18 21,21 20,25 M24,13.5 C23,18 25,21 24,25 M28,13 C27,18 29,21 28,25"
+        android:strokeColor="#FFB300"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.0" />
+    <!-- Noodle mound -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M11,25 C12,19 36,19 37,25 Z"
+        android:strokeColor="#2C3532"
+        android:strokeWidth="1.4" />
+    <!-- Deep teal ramen bowl -->
+    <path
+        android:fillColor="#2D5A4C"
+        android:pathData="M8,25 C8,36 15,41 24,41 C33,41 40,36 40,25 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Bowl decorative stripe -->
+    <path
+        android:pathData="M12,31 C16,33 32,33 36,31"
+        android:strokeColor="#E8F0ED"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.6" />
+    <!-- Scallion ring garnish -->
+    <path
+        android:fillColor="#66BB6A"
+        android:pathData="M16,23 A1.6,1.6 0 1,1 15.99,23 Z M32,23 A1.6,1.6 0 1,1 31.99,23 Z" />
+</vector>

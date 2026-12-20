@@ -31,8 +31,20 @@ import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_ADMIN_PREVIEW = "extra_admin_preview"
+    }
+
     private lateinit var homeScrollView: ScrollView
+    private lateinit var ivHomeAvatar: ImageView
+    private lateinit var tvGreetingLabel: TextView
     private lateinit var tvGreetingName: TextView
+    private lateinit var btnAddMenu: ImageButton
+    private lateinit var btnSparkle: ImageButton
+    private lateinit var btnNotification: ImageButton
+    private lateinit var cardChefStudioBanner: MaterialCardView
+    private lateinit var tvChefStudioSubtitle: TextView
+    private lateinit var cardAdminBanner: MaterialCardView
     private lateinit var etSearch: EditText
     private lateinit var tvSectionPopular: TextView
     private lateinit var llRecipesContainer: LinearLayout
@@ -44,18 +56,19 @@ class MainActivity : AppCompatActivity() {
 
     private data class CategoryChip(
         val name: String,
+        val meta: CategoryVisualMeta,
         val container: LinearLayout,
         val card: MaterialCardView,
         val icon: ImageView,
+        val emoji: TextView,
         val label: TextView
     )
 
     private lateinit var llHomeCategoriesRow: LinearLayout
-    private lateinit var baseCategoryChips: List<CategoryChip>
     private val categoryChips = mutableListOf<CategoryChip>()
-    private val dynamicCategoryViews = mutableListOf<View>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        UserPreferencesManager.applySavedThemeAndLanguage(this)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
@@ -68,16 +81,34 @@ class MainActivity : AppCompatActivity() {
         }
 
         homeScrollView = findViewById(R.id.homeScrollView)
+        ivHomeAvatar = findViewById(R.id.ivHomeAvatar)
+        tvGreetingLabel = findViewById(R.id.tvGreetingLabel)
         tvGreetingName = findViewById(R.id.tvGreetingName)
+        cardChefStudioBanner = findViewById(R.id.cardChefStudioBanner)
+        tvChefStudioSubtitle = findViewById(R.id.tvChefStudioSubtitle)
+        cardAdminBanner = findViewById(R.id.cardAdminBanner)
         etSearch = findViewById(R.id.etSearch)
         tvSectionPopular = findViewById(R.id.tvSectionPopular)
         llRecipesContainer = findViewById(R.id.llRecipesContainer)
         tvEmptyRecipes = findViewById(R.id.tvEmptyRecipes)
 
-        val btnAddMenu = findViewById<ImageButton>(R.id.btnAddMenu)
-        val btnSparkle = findViewById<ImageButton>(R.id.btnSparkle)
-        val btnNotification = findViewById<ImageButton>(R.id.btnNotification)
+        AppLanguageUiHelper.bindLanguageButton(this, findViewById(R.id.btnHomeLanguage))
+        btnAddMenu = findViewById(R.id.btnAddMenu)
+        btnSparkle = findViewById(R.id.btnSparkle)
+        btnNotification = findViewById(R.id.btnNotification)
         val btnSearchOrange = findViewById<ImageButton>(R.id.btnSearchOrange)
+
+        cardChefStudioBanner.setOnClickListener {
+            startActivity(Intent(this, AddRecipeActivity::class.java))
+        }
+        cardAdminBanner.setOnClickListener {
+            ChefBottomNavHelper.routeByRole(
+                this,
+                role = UserPreferencesManager.ROLE_ADMIN,
+                clearBackStack = true
+            )
+            finish()
+        }
 
         val navHome = findViewById<LinearLayout>(R.id.navHome)
         val navPlan = findViewById<LinearLayout>(R.id.navPlan)
@@ -86,14 +117,6 @@ class MainActivity : AppCompatActivity() {
         val navProfile = findViewById<LinearLayout>(R.id.navProfile)
 
         llHomeCategoriesRow = findViewById(R.id.llHomeCategoriesRow)
-
-        baseCategoryChips = listOf(
-            CategoryChip("Western", findViewById(R.id.catWestern), findViewById(R.id.cardCatWestern), findViewById(R.id.ivCatWestern), findViewById(R.id.tvCatWestern)),
-            CategoryChip("Dessert", findViewById(R.id.catDessert), findViewById(R.id.cardCatDessert), findViewById(R.id.ivCatDessert), findViewById(R.id.tvCatDessert)),
-            CategoryChip("Pizza", findViewById(R.id.catPizza), findViewById(R.id.cardCatPizza), findViewById(R.id.ivCatPizza), findViewById(R.id.tvCatPizza)),
-            CategoryChip("Burger", findViewById(R.id.catBurger), findViewById(R.id.cardCatBurger), findViewById(R.id.ivCatBurger), findViewById(R.id.tvCatBurger)),
-            CategoryChip("Coffee", findViewById(R.id.catCoffee), findViewById(R.id.cardCatCoffee), findViewById(R.id.ivCatCoffee), findViewById(R.id.tvCatCoffee))
-        )
 
         syncDynamicCategoryChips()
 
@@ -170,6 +193,46 @@ class MainActivity : AppCompatActivity() {
         }
 
         restoreLastSelectedCategory()
+        applyRoleBasedUi()
+
+        // Ensure unverified leftover sessions are cleared; if verified user is signed in,
+        // pull their latest personal Cloud Firestore data & authoritative role in the background.
+        FirebaseAuthHelper.clearUnverifiedSession()
+        if (FirebaseAuthHelper.isVerifiedSignedIn()) {
+            lifecycleScope.launch {
+                val syncResult = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    FirebaseCloudSyncManager.syncOnSignIn(applicationContext)
+                }
+                if (syncResult.success && !isFinishing && !isDestroyed) {
+                    applyRoleBasedUi()
+                    syncDynamicCategoryChips()
+                    restoreLastSelectedCategory()
+                    renderRecipes()
+                }
+            }
+        }
+
+        // Sync global categories and featured Admin Pick menus from Firestore (public read)
+        lifecycleScope.launch {
+            val syncedCatsAndPicks = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                FirebaseCloudSyncManager.syncGlobalCategoriesToLocal(applicationContext)
+                val featuredPicks = FirebaseCloudSyncManager.fetchPublicRecipes()
+                    .getOrNull()
+                    ?.filter { it.isFeatured }
+                    .orEmpty()
+                featuredPicks.forEach { pick ->
+                    val existing = RecipeRepository.getRecipeById(applicationContext, pick.id)
+                    val merged = pick.toLocalRecipe(isSaved = existing?.isSaved ?: false)
+                    RecipeRepository.addOrUpdateRecipe(applicationContext, merged)
+                }
+                featuredPicks.isNotEmpty()
+            }
+            if (!isFinishing && !isDestroyed) {
+                syncDynamicCategoryChips()
+                restoreLastSelectedCategory()
+                if (syncedCatsAndPicks) renderRecipes()
+            }
+        }
 
         // Silently pre-warm offline Gemma 3 1B (extracts bundled asset once on first launch)
         lifecycleScope.launch(Dispatchers.IO) {
@@ -179,24 +242,130 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        tvGreetingName.text = UserPreferencesManager.getChefName(this)
+        val isAdminPreview = intent.getBooleanExtra(EXTRA_ADMIN_PREVIEW, false)
+        // Dedicated role home separation: Chefs operate inside ChefStudioActivity
+        // and Admins operate inside AdminDashboardActivity unless explicitly previewing User Home.
+        if (UserPreferencesManager.isChef(this)) {
+            ChefBottomNavHelper.routeByRole(this, role = UserPreferencesManager.ROLE_CHEF, clearBackStack = true)
+            finish()
+            return
+        }
+        if (UserPreferencesManager.isAdmin(this) && !isAdminPreview) {
+            ChefBottomNavHelper.routeByRole(this, role = UserPreferencesManager.ROLE_ADMIN, clearBackStack = true)
+            finish()
+            return
+        }
+        applyRoleBasedUi()
         syncDynamicCategoryChips()
         restoreLastSelectedCategory()
         renderRecipes()
+        FirebaseCloudSyncManager.autoSyncInBackground(this)
+        if (!isAdminPreview && FirebaseAuthHelper.isVerifiedSignedIn()) {
+            lifecycleScope.launch {
+                val latestRole = FirebaseCloudSyncManager.refreshCurrentUserRole(this@MainActivity)
+                if (!isFinishing && !isDestroyed) {
+                    if (latestRole == UserPreferencesManager.ROLE_ADMIN) {
+                        ChefBottomNavHelper.routeByRole(
+                            this@MainActivity,
+                            role = UserPreferencesManager.ROLE_ADMIN,
+                            clearBackStack = true
+                        )
+                        finish()
+                    } else if (latestRole == UserPreferencesManager.ROLE_CHEF) {
+                        ChefBottomNavHelper.routeByRole(
+                            this@MainActivity,
+                            role = UserPreferencesManager.ROLE_CHEF,
+                            clearBackStack = true
+                        )
+                        finish()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun applyRoleBasedUi() {
+        val role = UserPreferencesManager.getUserRole(this)
+        val rawName = UserPreferencesManager.getChefName(this).ifBlank { UserPreferencesManager.DEFAULT_CHEF_NAME }
+        val profile = UserPreferencesManager.getProfileDetails(this)
+        val verifiedUser = FirebaseAuthHelper.currentVerifiedUser()
+
+        if (profile.photoBase64.isNotBlank() || profile.photoUrl.isNotBlank() || verifiedUser?.photoUrl != null) {
+            ProfilePhotoCodec.bindProfileAvatar(
+                imageView = ivHomeAvatar,
+                photoBase64 = profile.photoBase64,
+                photoUrl = profile.photoUrl.ifBlank { verifiedUser?.photoUrl?.toString().orEmpty() },
+                defaultIconPaddingDp = 8
+            )
+        } else {
+            ivHomeAvatar.setPadding(0, 0, 0, 0)
+            ivHomeAvatar.setImageResource(R.drawable.img_chef_dianne)
+        }
+
+        when (role) {
+            UserPreferencesManager.ROLE_CHEF -> {
+                tvGreetingLabel.text = getString(R.string.home_greeting_chef)
+                val chefDisplay = if (rawName.startsWith("Chef ", ignoreCase = true)) {
+                    "$rawName 👨‍🍳"
+                } else {
+                    "Chef $rawName 👨‍🍳"
+                }
+                tvGreetingName.text = chefDisplay
+                btnAddMenu.visibility = View.VISIBLE
+                btnSparkle.visibility = View.GONE
+                btnNotification.visibility = View.VISIBLE
+                cardChefStudioBanner.visibility = View.VISIBLE
+                cardAdminBanner.visibility = View.GONE
+
+                val localChefCount = RecipeRepository.getAllRecipes(this).count {
+                    it.librarySource == FirebaseCloudSyncManager.SOURCE_CHEF_LIBRARY ||
+                        it.authorRole == UserPreferencesManager.ROLE_CHEF
+                }
+                tvChefStudioSubtitle.text = getString(R.string.banner_chef_studio_sub_count, localChefCount)
+
+                val uid = verifiedUser?.uid
+                if (!uid.isNullOrBlank()) {
+                    lifecycleScope.launch {
+                        val cloudCount = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                            FirebaseCloudSyncManager.countChefPublishedMenus(uid)
+                        }
+                        if (!isFinishing && !isDestroyed) {
+                            val displayCount = maxOf(cloudCount, localChefCount)
+                            tvChefStudioSubtitle.text = getString(R.string.banner_chef_studio_sub_count, displayCount)
+                        }
+                    }
+                }
+            }
+            UserPreferencesManager.ROLE_ADMIN -> {
+                tvGreetingLabel.text = getString(R.string.home_greeting_admin)
+                tvGreetingName.text = "$rawName 🛡️"
+                btnAddMenu.visibility = View.VISIBLE
+                btnSparkle.visibility = View.GONE
+                btnNotification.visibility = View.VISIBLE
+                cardChefStudioBanner.visibility = View.GONE
+                cardAdminBanner.visibility = View.VISIBLE
+            }
+            else -> {
+                tvGreetingLabel.text = getString(R.string.home_greeting_user)
+                tvGreetingName.text = rawName
+                btnAddMenu.visibility = View.GONE
+                btnSparkle.visibility = View.VISIBLE
+                btnNotification.visibility = View.VISIBLE
+                cardChefStudioBanner.visibility = View.GONE
+                cardAdminBanner.visibility = View.GONE
+            }
+        }
     }
 
     private fun syncDynamicCategoryChips() {
-        dynamicCategoryViews.forEach { llHomeCategoriesRow.removeView(it) }
-        dynamicCategoryViews.clear()
+        llHomeCategoriesRow.removeAllViews()
         categoryChips.clear()
-        categoryChips.addAll(baseCategoryChips)
 
-        val baseNames = baseCategoryChips.map { it.name.lowercase() }.toSet()
-        val extraCategories = RecipeRepository.getAllCategories(this)
-            .filter { it.lowercase() !in baseNames }
-
+        val orderedCategories = RecipeRepository.getAllCategories(this)
         val density = resources.displayMetrics.density
-        extraCategories.forEach { catName ->
+
+        orderedCategories.forEachIndexed { index, catName ->
+            val meta = RecipeRepository.getCategoryVisualMeta(this, catName)
             val container = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = android.view.Gravity.CENTER
@@ -204,7 +373,7 @@ class MainActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    marginStart = (16 * density).toInt()
+                    if (index > 0) marginStart = (16 * density).toInt()
                 }
             }
             val card = MaterialCardView(this).apply {
@@ -221,10 +390,20 @@ class MainActivity : AppCompatActivity() {
                     (32 * density).toInt(),
                     android.view.Gravity.CENTER
                 )
-                setImageResource(RecipeRepository.getCategoryIconRes(catName))
                 contentDescription = catName
             }
+            val emoji = TextView(this).apply {
+                layoutParams = android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+                )
+                gravity = android.view.Gravity.CENTER
+                textSize = 22f
+                setTypeface(null, Typeface.BOLD)
+                visibility = View.GONE
+            }
             card.addView(icon)
+            card.addView(emoji)
             val label = TextView(this).apply {
                 text = catName
                 textSize = 12f
@@ -240,8 +419,7 @@ class MainActivity : AppCompatActivity() {
             container.addView(card)
             container.addView(label)
             llHomeCategoriesRow.addView(container)
-            dynamicCategoryViews.add(container)
-            categoryChips.add(CategoryChip(catName, container, card, icon, label))
+            categoryChips.add(CategoryChip(catName, meta, container, card, icon, emoji, label))
         }
 
         categoryChips.forEach { chip ->
@@ -265,8 +443,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateCategoryStyles() {
-        val activeBg = ContextCompat.getColor(this, R.color.secondary_tint)
-        val inactiveBg = ContextCompat.getColor(this, R.color.card_surface)
         val activeStrokeColor = ContextCompat.getColor(this, R.color.primary_color)
         val inactiveStrokeColor = ContextCompat.getColor(this, R.color.divider_gray)
         val activeText = ContextCompat.getColor(this, R.color.primary_color)
@@ -276,10 +452,15 @@ class MainActivity : AppCompatActivity() {
 
         categoryChips.forEach { chip ->
             val isSelected = chip.name == selectedCategory
-            chip.card.setCardBackgroundColor(if (isSelected) activeBg else inactiveBg)
             chip.card.strokeColor = if (isSelected) activeStrokeColor else inactiveStrokeColor
             chip.card.strokeWidth = if (isSelected) activeBorderWidthPx else inactiveBorderWidthPx
-            chip.icon.imageTintList = null
+            CategoryAiDesigner.bindCategoryLogo(
+                cardBg = chip.card,
+                imageView = chip.icon,
+                emojiView = chip.emoji,
+                meta = chip.meta,
+                isSelected = isSelected
+            )
             chip.label.setTextColor(if (isSelected) activeText else inactiveText)
             chip.label.setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
         }
@@ -296,7 +477,7 @@ class MainActivity : AppCompatActivity() {
                 recipe.country.contains(searchQuery, ignoreCase = true) ||
                 recipe.ingredients.any { it.contains(searchQuery, ignoreCase = true) }
             matchesCategory && matchesQuery
-        }
+        }.sortedByDescending { it.isFeatured }
 
         tvSectionPopular.text = when {
             selectedCategory != null && searchQuery.isNotEmpty() ->
@@ -320,28 +501,32 @@ class MainActivity : AppCompatActivity() {
         val inflater = LayoutInflater.from(this)
         val visibleRecipes = filtered.take(displayLimit)
 
+        val currentRole = UserPreferencesManager.getUserRole(this)
+        val showAiOnCards = currentRole == UserPreferencesManager.ROLE_USER
+
         visibleRecipes.forEach { recipe ->
             val cardView = inflater.inflate(R.layout.item_recipe_card, llRecipesContainer, false) as MaterialCardView
             val ivThumb = cardView.findViewById<ImageView>(R.id.ivRecipeThumb)
+            val tvFeaturedBadge = cardView.findViewById<TextView>(R.id.tvRecipeFeaturedBadge)
             val tvTitle = cardView.findViewById<TextView>(R.id.tvRecipeItemTitle)
             val tvMeta = cardView.findViewById<TextView>(R.id.tvRecipeItemMeta)
             val btnLetsCook = cardView.findViewById<MaterialButton>(R.id.btnLetsCookItem)
             val btnCardAiAssist = cardView.findViewById<MaterialButton>(R.id.btnCardAiAssist)
 
+            tvFeaturedBadge.visibility = if (recipe.isFeatured) View.VISIBLE else View.GONE
             tvTitle.text = recipe.title
             tvMeta.text = getString(R.string.recipe_meta_format, recipe.prepTime, recipe.rating, recipe.category, recipe.country)
 
-            val fallbackRes = RecipeRepository.getFallbackDrawable(recipe.category)
-            if (!recipe.imageUri.isNullOrEmpty()) {
-                ivThumb.load(recipe.imageUri.toUri()) {
-                    crossfade(true)
-                    placeholder(fallbackRes)
-                    error(fallbackRes)
-                }
-            } else {
-                ivThumb.setImageResource(recipe.drawableResId ?: fallbackRes)
-            }
+            val fallbackRes = recipe.drawableResId
+                ?: RecipeRepository.getFallbackDrawableForRecipe(recipe.title, recipe.category)
+            ProfilePhotoCodec.bindRecipePhoto(
+                imageView = ivThumb,
+                imageUri = recipe.imageUri,
+                photoBase64 = recipe.photoBase64,
+                fallbackResId = fallbackRes
+            )
 
+            btnCardAiAssist.visibility = if (showAiOnCards) View.VISIBLE else View.GONE
             cardView.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = false) }
             btnLetsCook.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = false) }
             btnCardAiAssist.setOnClickListener { openRecipeDetail(recipe.id, openAiBot = true) }

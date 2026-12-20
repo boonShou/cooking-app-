@@ -37,21 +37,22 @@ class SavedActivity : AppCompatActivity() {
 
     private data class CategoryChip(
         val name: String,
+        val meta: CategoryVisualMeta,
         val container: LinearLayout,
         val card: MaterialCardView,
         val icon: ImageView,
+        val emoji: TextView,
         val label: TextView
     )
 
     private lateinit var llSavedCategoriesRow: LinearLayout
-    private lateinit var baseCategoryChips: List<CategoryChip>
     private val categoryChips = mutableListOf<CategoryChip>()
-    private val dynamicCategoryViews = mutableListOf<View>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_saved)
+        AppLanguageUiHelper.bindLanguageButton(this, findViewById(R.id.btnSavedLanguage))
 
         val mainView = findViewById<View>(R.id.mainSaved)
         ViewCompat.setOnApplyWindowInsetsListener(mainView) { v, insets ->
@@ -72,14 +73,6 @@ class SavedActivity : AppCompatActivity() {
         val navProfile = findViewById<LinearLayout>(R.id.navProfile)
 
         llSavedCategoriesRow = findViewById(R.id.llSavedCategoriesRow)
-
-        baseCategoryChips = listOf(
-            CategoryChip("Western", findViewById(R.id.catWesternSaved), findViewById(R.id.cardCatWesternSaved), findViewById(R.id.ivCatWesternSaved), findViewById(R.id.tvCatWesternSaved)),
-            CategoryChip("Dessert", findViewById(R.id.catDessertSaved), findViewById(R.id.cardCatDessertSaved), findViewById(R.id.ivCatDessertSaved), findViewById(R.id.tvCatDessertSaved)),
-            CategoryChip("Pizza", findViewById(R.id.catPizzaSaved), findViewById(R.id.cardCatPizzaSaved), findViewById(R.id.ivCatPizzaSaved), findViewById(R.id.tvCatPizzaSaved)),
-            CategoryChip("Burger", findViewById(R.id.catBurgerSaved), findViewById(R.id.cardCatBurgerSaved), findViewById(R.id.ivCatBurgerSaved), findViewById(R.id.tvCatBurgerSaved)),
-            CategoryChip("Coffee", findViewById(R.id.catCoffeeSaved), findViewById(R.id.cardCatCoffeeSaved), findViewById(R.id.ivCatCoffeeSaved), findViewById(R.id.tvCatCoffeeSaved))
-        )
 
         syncDynamicCategoryChips()
 
@@ -135,22 +128,22 @@ class SavedActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         syncDynamicCategoryChips()
+        if (selectedCategory != null && categoryChips.none { it.name.equals(selectedCategory, ignoreCase = true) }) {
+            selectedCategory = null
+        }
         updateCategoryStyles()
         renderSavedRecipes()
     }
 
     private fun syncDynamicCategoryChips() {
-        dynamicCategoryViews.forEach { llSavedCategoriesRow.removeView(it) }
-        dynamicCategoryViews.clear()
+        llSavedCategoriesRow.removeAllViews()
         categoryChips.clear()
-        categoryChips.addAll(baseCategoryChips)
 
-        val baseNames = baseCategoryChips.map { it.name.lowercase() }.toSet()
-        val extraCategories = RecipeRepository.getAllCategories(this)
-            .filter { it.lowercase() !in baseNames }
-
+        val orderedCategories = RecipeRepository.getAllCategories(this)
         val density = resources.displayMetrics.density
-        extraCategories.forEach { catName ->
+
+        orderedCategories.forEachIndexed { index, catName ->
+            val meta = RecipeRepository.getCategoryVisualMeta(this, catName)
             val container = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = android.view.Gravity.CENTER
@@ -158,7 +151,7 @@ class SavedActivity : AppCompatActivity() {
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    marginStart = (16 * density).toInt()
+                    if (index > 0) marginStart = (16 * density).toInt()
                 }
             }
             val card = MaterialCardView(this).apply {
@@ -175,10 +168,20 @@ class SavedActivity : AppCompatActivity() {
                     (32 * density).toInt(),
                     android.view.Gravity.CENTER
                 )
-                setImageResource(RecipeRepository.getCategoryIconRes(catName))
                 contentDescription = catName
             }
+            val emoji = TextView(this).apply {
+                layoutParams = android.widget.FrameLayout.LayoutParams(
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                    android.widget.FrameLayout.LayoutParams.MATCH_PARENT
+                )
+                gravity = android.view.Gravity.CENTER
+                textSize = 22f
+                setTypeface(null, Typeface.BOLD)
+                visibility = View.GONE
+            }
             card.addView(icon)
+            card.addView(emoji)
             val label = TextView(this).apply {
                 text = catName
                 textSize = 12f
@@ -194,8 +197,7 @@ class SavedActivity : AppCompatActivity() {
             container.addView(card)
             container.addView(label)
             llSavedCategoriesRow.addView(container)
-            dynamicCategoryViews.add(container)
-            categoryChips.add(CategoryChip(catName, container, card, icon, label))
+            categoryChips.add(CategoryChip(catName, meta, container, card, icon, emoji, label))
         }
 
         categoryChips.forEach { chip ->
@@ -208,8 +210,6 @@ class SavedActivity : AppCompatActivity() {
     }
 
     private fun updateCategoryStyles() {
-        val activeBg = ContextCompat.getColor(this, R.color.secondary_tint)
-        val inactiveBg = ContextCompat.getColor(this, R.color.card_surface)
         val activeStrokeColor = ContextCompat.getColor(this, R.color.primary_color)
         val inactiveStrokeColor = ContextCompat.getColor(this, R.color.divider_gray)
         val activeText = ContextCompat.getColor(this, R.color.primary_color)
@@ -219,10 +219,15 @@ class SavedActivity : AppCompatActivity() {
 
         categoryChips.forEach { chip ->
             val isSelected = chip.name == selectedCategory
-            chip.card.setCardBackgroundColor(if (isSelected) activeBg else inactiveBg)
             chip.card.strokeColor = if (isSelected) activeStrokeColor else inactiveStrokeColor
             chip.card.strokeWidth = if (isSelected) activeBorderWidthPx else inactiveBorderWidthPx
-            chip.icon.imageTintList = null
+            CategoryAiDesigner.bindCategoryLogo(
+                cardBg = chip.card,
+                imageView = chip.icon,
+                emojiView = chip.emoji,
+                meta = chip.meta,
+                isSelected = isSelected
+            )
             chip.label.setTextColor(if (isSelected) activeText else inactiveText)
             chip.label.setTypeface(null, if (isSelected) Typeface.BOLD else Typeface.NORMAL)
         }

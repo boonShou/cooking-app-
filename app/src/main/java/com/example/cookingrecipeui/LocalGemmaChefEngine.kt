@@ -42,7 +42,7 @@ object LocalGemmaChefEngine {
     private val MODEL_FILE_CANDIDATES = GEMMA_CANDIDATES + QWEN_CANDIDATES
     private const val COPY_BUFFER_SIZE = 65_536
 
-    private const val MAX_TOKENS = 512
+    private const val MAX_TOKENS = 768
     private const val TEMPERATURE = 0.4f
     private const val TOP_K = 40
 
@@ -206,6 +206,17 @@ object LocalGemmaChefEngine {
     }
 
     /**
+     * Returns `true` if any offline LLM `.task` model is available on-device for offline PDF
+     * cookbook extraction (respects explicit `AI_ENGINE_RULE_COACH` low-RAM opt-out).
+     */
+    fun isOfflinePdfAiAvailable(context: Context): Boolean {
+        val mode = UserPreferencesManager.getAiEngineMode(context)
+        if (mode == UserPreferencesManager.AI_ENGINE_RULE_COACH) return false
+        val candidates = candidatesForMode(mode).ifEmpty { MODEL_FILE_CANDIDATES }
+        return findModelFile(context, candidates) != null || findBundledAssetModelName(context, candidates) != null
+    }
+
+    /**
      * Returns `true` while a bundled `.task` asset is currently being extracted on first launch.
      */
     fun isPreparingModel(): Boolean = isExtractingAsset
@@ -353,7 +364,8 @@ object LocalGemmaChefEngine {
         currentStepIndex: Int,
         dietaryMode: String = UserPreferencesManager.DEFAULT_DIETARY_MODE,
         learnedMistakes: List<CookingMistakeRecord> = emptyList(),
-        useChatMl: Boolean = false
+        useChatMl: Boolean = false,
+        responseLanguageLabel: String = "English"
     ): String {
         val cleanQuery = userQuery.trim()
         val recipeBlock = if (recipe != null) {
@@ -398,10 +410,14 @@ object LocalGemmaChefEngine {
             "None recorded yet."
         }
 
+        val langDirective = "Respond in ${responseLanguageLabel.ifBlank { "English" }}."
+
         return if (useChatMl) {
             buildString {
                 append("<|im_start|>system\n")
                 append(SYSTEM_ROLE_INSTRUCTION)
+                append(" ")
+                append(langDirective)
                 append("\n\nActive Recipe & User Context:\n")
                 append(recipeBlock)
                 append("\n\nPast Recorded Cooking Mistakes:\n")
@@ -414,6 +430,8 @@ object LocalGemmaChefEngine {
             buildString {
                 append("<start_of_turn>user\n")
                 append(SYSTEM_ROLE_INSTRUCTION)
+                append(" ")
+                append(langDirective)
                 append("\n\n")
                 append("Active Recipe & User Context:\n")
                 append(recipeBlock)
@@ -496,6 +514,7 @@ object LocalGemmaChefEngine {
         }
         if (engine != null) {
             val dietaryMode = UserPreferencesManager.getDietaryMode(appContext)
+            val languageLabel = UserPreferencesManager.getAppLanguageLabel(appContext)
             val useChatMl = isChatMlModel(loadedModelFileName)
             val fullPrompt = buildChefPrompt(
                 userQuery = rawQuery,
@@ -503,7 +522,8 @@ object LocalGemmaChefEngine {
                 currentStepIndex = currentStepIndex,
                 dietaryMode = dietaryMode,
                 learnedMistakes = learnedMistakes,
-                useChatMl = useChatMl
+                useChatMl = useChatMl,
+                responseLanguageLabel = languageLabel
             )
 
             val llmResult = withContext(Dispatchers.IO) {
@@ -569,7 +589,8 @@ object LocalGemmaChefEngine {
         availableMenuTitles: List<String> = emptyList(),
         useChatMl: Boolean = false,
         selectedCountry: String = "All",
-        existingCategories: List<String> = RecipeRepository.DEFAULT_CATEGORIES
+        existingCategories: List<String> = RecipeRepository.DEFAULT_CATEGORIES,
+        responseLanguageLabel: String = "English"
     ): String {
         val cleanQuery = userQuery.trim()
         val menuSummary = availableMenuTitles
@@ -582,11 +603,12 @@ object LocalGemmaChefEngine {
         } else {
             "Country/Cuisine: Match whatever country or cuisine the user asks for."
         }
+        val langLine = "Write the dish description, ingredients, and cooking steps in ${responseLanguageLabel.ifBlank { "English" }} (keep the exact English field headers Title:, Category:, Country:, Prep Time:, Calories:, Ingredients:, Steps:)."
 
         val globalInstruction =
             "You are Chef Dianne, a global AI menu assistant inside an offline cooking app. " +
                 "Always respect the user's dietary preference ($dietaryMode), exact requested dish name, and country. " +
-                "$countryLine " +
+                "$countryLine $langLine " +
                 "Check these existing categories FIRST: [$categoryList]. Reuse an exact existing category if it fits; " +
                 "otherwise output one clean 1-2 word new category name. " +
                 "Suggest one clear, practical dish using this exact compact structure:\n" +
@@ -687,13 +709,15 @@ object LocalGemmaChefEngine {
 
         if (engine != null) {
             val useChatMl = isChatMlModel(loadedModelFileName)
+            val languageLabel = UserPreferencesManager.getAppLanguageLabel(appContext)
             val fullPrompt = buildGlobalChefPrompt(
                 userQuery = rawQuery,
                 dietaryMode = dietaryMode,
                 availableMenuTitles = titles,
                 useChatMl = useChatMl,
                 selectedCountry = selectedCountry,
-                existingCategories = existingCategories
+                existingCategories = existingCategories,
+                responseLanguageLabel = languageLabel
             )
 
             val llmResult = withContext(Dispatchers.IO) {
@@ -1110,6 +1134,388 @@ object LocalGemmaChefEngine {
             isSaved = true,
             country = resolvedCountry
         )
+    }
+
+    /**
+     * Builds a compact prompt instructing the offline on-device LLM to read raw or messy
+     * PDF cookbook / menu page text (in any language or layout) and extract 1 or more structured
+     * dishes separated by `---DISH---`, or output `NO_RECIPE` for covers/stories/indexes.
+     */
+    fun buildPdfPageExtractionPrompt(
+        pageText: String,
+        pageNumber: Int,
+        existingCategories: List<String> = RecipeRepository.DEFAULT_CATEGORIES,
+        useChatMl: Boolean = false
+    ): String {
+        val trimmedPage = pageText
+            .replace(Regex("""[ \t]+"""), " ")
+            .replace(Regex("""\n{3,}"""), "\n\n")
+            .trim()
+            .take(1000)
+
+        val categoryList = existingCategories.distinct().take(16).joinToString(", ")
+        val instructions =
+            "Extract all food or drink recipes/menus from this PDF cookbook page (any language or layout). " +
+                "If this page is only a cover, table of contents, index, or story with NO recipe/menu, reply ONLY: NO_RECIPE\n" +
+                "Otherwise output EVERY distinct recipe/menu separated by ---DISH--- using exact format:\n" +
+                "---DISH---\n" +
+                "Title: <dish or drink name>\n" +
+                "Category: <pick from [$categoryList] or create a clean short category name>\n" +
+                "Country: <country or region>\n" +
+                "Prep Time: <e.g. 25 Mins>\n" +
+                "Ingredients:\n" +
+                "- <ingredient 1>\n" +
+                "- <ingredient 2>\n" +
+                "Steps:\n" +
+                "1. <step 1>\n" +
+                "2. <step 2>"
+
+        return if (useChatMl) {
+            buildString {
+                append("<|im_start|>system\n")
+                append(instructions)
+                append("<|im_end|>\n<|im_start|>user\n")
+                append("PDF Page $pageNumber Text:\n")
+                append(trimmedPage)
+                append("<|im_end|>\n<|im_start|>assistant\n")
+            }
+        } else {
+            buildString {
+                append("<start_of_turn>user\n")
+                append(instructions)
+                append("\n\nPDF Page $pageNumber Text:\n")
+                append(trimmedPage)
+                append("<end_of_turn>\n<start_of_turn>model\n")
+            }
+        }
+    }
+
+    /**
+     * Parses structured offline AI output produced for a PDF cookbook page into zero, one, or
+     * multiple [ParsedCookbookDish] entries. Pure and unit-testable.
+     */
+    fun parseAiExtractedPdfDishes(
+        aiOutput: String,
+        pageIndex: Int,
+        bookDefaultCountry: String? = null,
+        existingCategories: List<String> = RecipeRepository.DEFAULT_CATEGORIES
+    ): List<ParsedCookbookDish> {
+        val cleanedOutput = aiOutput
+            .replace("<end_of_turn>", "")
+            .replace("<|im_end|>", "")
+            .trim()
+        if (cleanedOutput.isBlank()) return emptyList()
+
+        val upperNoSpace = cleanedOutput.uppercase().replace(" ", "")
+        if (upperNoSpace == "NO_RECIPE" || upperNoSpace.startsWith("NO_RECIPE\n") ||
+            (cleanedOutput.contains("NO_RECIPE", ignoreCase = true) && !cleanedOutput.contains("Title:", ignoreCase = true))
+        ) {
+            return emptyList()
+        }
+
+        val rawBlocks = cleanedOutput
+            .split(Regex("""(?m)^\s*---+\s*DISH\s*---+\s*$""", RegexOption.IGNORE_CASE))
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+
+        val candidateBlocks = if (rawBlocks.isEmpty()) listOf(cleanedOutput) else rawBlocks
+        val invalidTitles = setOf(
+            "title", "dish title", "recipe title", "dish name", "recipe name",
+            "none", "n/a", "no recipe", "no_recipe", "unknown"
+        )
+
+        fun stripMd(raw: String): String = raw
+            .trim()
+            .removePrefix("###").removePrefix("##").removePrefix("#")
+            .replace("**", "").replace("__", "")
+            .trim()
+
+        val parsed = mutableListOf<ParsedCookbookDish>()
+        val seenKeys = mutableSetOf<String>()
+
+        for (block in candidateBlocks) {
+            val lines = block.lines().map { it.trim() }.filter { it.isNotBlank() }
+            if (lines.isEmpty()) continue
+
+            var title = ""
+            var rawCategory = ""
+            var rawCountry = ""
+            var prepTime = "25 min"
+            var calories = ""
+            val ingredients = mutableListOf<String>()
+            val steps = mutableListOf<String>()
+            var section = ""
+
+            for (line in lines) {
+                val clean = stripMd(line)
+                when {
+                    clean.startsWith("Title:", ignoreCase = true) ||
+                        clean.startsWith("Dish Title:", ignoreCase = true) ||
+                        clean.startsWith("Recipe Title:", ignoreCase = true) ||
+                        clean.startsWith("Dish:", ignoreCase = true) -> {
+                        val value = clean.substringAfter(":").trim().trim('"', '\'', ' ')
+                        if (value.isNotBlank() && value.lowercase() !in invalidTitles) {
+                            title = value
+                        }
+                        section = ""
+                    }
+                    clean.startsWith("Category:", ignoreCase = true) ||
+                        clean.startsWith("Food Category:", ignoreCase = true) -> {
+                        rawCategory = clean.substringAfter(":").trim()
+                        section = ""
+                    }
+                    clean.startsWith("Country:", ignoreCase = true) ||
+                        clean.startsWith("Origin:", ignoreCase = true) -> {
+                        rawCountry = clean.substringAfter(":").trim()
+                        section = ""
+                    }
+                    clean.startsWith("Prep Time:", ignoreCase = true) ||
+                        clean.startsWith("Cooking Time:", ignoreCase = true) ||
+                        clean.startsWith("Time:", ignoreCase = true) -> {
+                        val v = clean.substringAfter(":").trim()
+                        if (v.isNotBlank()) prepTime = v.take(24)
+                        section = ""
+                    }
+                    clean.startsWith("Calories:", ignoreCase = true) -> {
+                        calories = clean.substringAfter(":").trim().take(24)
+                        section = ""
+                    }
+                    clean.startsWith("Ingredients", ignoreCase = true) -> {
+                        section = "ingredients"
+                        val inline = clean.substringAfter(":", "").trim()
+                        if (inline.isNotBlank()) {
+                            inline.split(",").map { it.trim() }.filter { it.isNotBlank() }.forEach { ingredients.add(it) }
+                        }
+                    }
+                    clean.startsWith("Steps", ignoreCase = true) ||
+                        clean.startsWith("Instructions", ignoreCase = true) ||
+                        clean.startsWith("Directions", ignoreCase = true) ||
+                        clean.startsWith("Method", ignoreCase = true) -> {
+                        section = "steps"
+                    }
+                    section == "ingredients" -> {
+                        val item = clean.trimStart('-', '•', '*', '▪', ' ').trim()
+                        if (item.isNotBlank()) ingredients.add(item)
+                    }
+                    section == "steps" -> {
+                        val stepText = clean.replace(Regex("""^(\d+[.)]|[-•*])\s*"""), "").trim()
+                        if (stepText.isNotBlank()) steps.add("${steps.size + 1}. $stepText")
+                    }
+                }
+            }
+
+            if (title.length < 2 || title.lowercase() in invalidTitles) continue
+            if (ingredients.size < 2 && !(ingredients.size == 1 && steps.isNotEmpty())) continue
+
+            val validatedCat = ExploreApiRepository.validateAiCategory(
+                title = title,
+                rawAiCategory = rawCategory,
+                ingredients = ingredients,
+                fallbackPrompt = title,
+                area = rawCountry,
+                existingCategories = existingCategories
+            )
+
+            val resolvedCountry = if (rawCountry.isNotBlank()) {
+                ExploreApiRepository.resolveCountryDisplay(
+                    rawCountry = rawCountry,
+                    title = title,
+                    fallbackPrompt = bookDefaultCountry.orEmpty()
+                )
+            } else {
+                CookbookPdfParser.determineCountry(
+                    titleLower = title.lowercase(),
+                    bodyLower = ingredients.joinToString(" ").lowercase(),
+                    category = validatedCat.category,
+                    bookDefaultCountry = bookDefaultCountry
+                )
+            }
+
+            val finalSteps = steps.ifEmpty {
+                listOf("1. Prepare all ingredients and cook according to cookbook page ${pageIndex + 1}.")
+            }
+
+            val finalCalories = calories.ifBlank {
+                when (validatedCat.category) {
+                    "Dessert" -> "320 kcal"
+                    "Coffee", "Drinks" -> "140 kcal"
+                    "Healthy" -> "290 kcal"
+                    "Pizza", "Burger" -> "540 kcal"
+                    else -> "420 kcal"
+                }
+            }
+
+            val key = CookbookPdfParser.normalizeTitleKey(title)
+            if (key.length >= 2 && seenKeys.add(key)) {
+                parsed.add(
+                    ParsedCookbookDish(
+                        title = title.take(90),
+                        category = validatedCat.category,
+                        country = resolvedCountry,
+                        prepTime = prepTime,
+                        calories = finalCalories,
+                        description = "Extracted by Offline AI from PDF page ${pageIndex + 1}: $title (${validatedCat.category} • $resolvedCountry)",
+                        ingredients = ingredients,
+                        steps = finalSteps,
+                        startPageIndex = pageIndex,
+                        photoPageIndex = pageIndex,
+                        endPageIndex = pageIndex,
+                        hasVerifiedIngredients = ingredients.size >= 2
+                    )
+                )
+            }
+        }
+
+        return parsed
+    }
+
+    /**
+     * Uses the on-device offline LLM (Qwen 2.5 0.5B / Gemma 3 1B via MediaPipe) to rescue and
+     * extract structured dishes from an unparsed or non-standard PDF cookbook page completely offline.
+     * Safely returns `emptyList()` if no offline model is installed or if the page has no recipe.
+     */
+    suspend fun extractDishesFromPdfPageWithOfflineAi(
+        context: Context,
+        pageText: String,
+        pageIndex: Int,
+        bookDefaultCountry: String? = null
+    ): List<ParsedCookbookDish> {
+        val appContext = context.applicationContext
+        if (pageText.trim().length < 40) return emptyList()
+        if (!isOfflinePdfAiAvailable(appContext)) return emptyList()
+
+        val selectedMode = UserPreferencesManager.getAiEngineMode(appContext)
+        val candidates = candidatesForMode(selectedMode).ifEmpty { MODEL_FILE_CANDIDATES }
+
+        // Ensure an offline LLM is initialized (even if chat mode is Custom Cloud API)
+        if (llmInference == null || loadedModelFileName !in candidates) {
+            val initialized = if (candidatesForMode(selectedMode).isNotEmpty()) {
+                initialize(appContext)
+            } else {
+                initMutex.withLock {
+                    if (llmInference != null && loadedModelFileName in candidates) {
+                        true
+                    } else {
+                        val file = findModelFile(appContext, candidates)
+                            ?: run {
+                                val assetName = findBundledAssetModelName(appContext, candidates) ?: return@run null
+                                val modelsDir = File(appContext.filesDir, MODEL_DIR_NAME).apply { mkdirs() }
+                                val target = File(modelsDir, assetName)
+                                val tmp = File(modelsDir, "$assetName.tmp")
+                                try {
+                                    appContext.assets.open("$ASSET_MODEL_DIR/$assetName").use { input ->
+                                        tmp.outputStream().use { out ->
+                                            val buf = ByteArray(COPY_BUFFER_SIZE)
+                                            while (true) {
+                                                val n = input.read(buf)
+                                                if (n <= 0) break
+                                                out.write(buf, 0, n)
+                                            }
+                                            out.flush()
+                                        }
+                                    }
+                                    if (target.exists()) target.delete()
+                                    if (tmp.renameTo(target) && target.exists()) target else null
+                                } catch (t: Throwable) {
+                                    Log.w(TAG, "Failed extracting offline model for PDF AI", t)
+                                    tmp.delete()
+                                    null
+                                }
+                            }
+                        if (file == null) {
+                            false
+                        } else {
+                            try {
+                                val options = LlmInference.LlmInferenceOptions.builder()
+                                    .setModelPath(file.absolutePath)
+                                    .setMaxTokens(MAX_TOKENS)
+                                    .setMaxTopK(TOP_K)
+                                    .build()
+                                llmInference = LlmInference.createFromOptions(appContext, options)
+                                loadedModelFileName = file.name
+                                true
+                            } catch (t: Throwable) {
+                                Log.w(TAG, "Failed initializing offline LLM for PDF extraction", t)
+                                false
+                            }
+                        }
+                    }
+                }
+            }
+            if (!initialized) return emptyList()
+        }
+
+        val engine = llmInference ?: return emptyList()
+        val existingCategories = RecipeRepository.getAllCategories(appContext)
+        val useChatMl = isChatMlModel(loadedModelFileName)
+        val prompt = buildPdfPageExtractionPrompt(
+            pageText = pageText,
+            pageNumber = pageIndex + 1,
+            existingCategories = existingCategories,
+            useChatMl = useChatMl
+        )
+
+        val rawResponse = withContext(Dispatchers.IO) {
+            inferenceMutex.withLock {
+                try {
+                    val sessionOptions = LlmInferenceSession.LlmInferenceSessionOptions.builder()
+                        .setTemperature(0.25f)
+                        .setTopK(TOP_K)
+                        .build()
+
+                    LlmInferenceSession.createFromOptions(engine, sessionOptions).use { session ->
+                        session.addQueryChunk(prompt)
+                        session.generateResponse()
+                    }
+                } catch (sessionError: Throwable) {
+                    Log.w(TAG, "PDF AI session failed; retrying direct generateResponse()", sessionError)
+                    try {
+                        engine.generateResponse(prompt)
+                    } catch (directError: Throwable) {
+                        Log.w(TAG, "PDF AI direct generation failed", directError)
+                        null
+                    }
+                }
+            }
+        } ?: return emptyList()
+
+        return parseAiExtractedPdfDishes(
+            aiOutput = rawResponse,
+            pageIndex = pageIndex,
+            bookDefaultCountry = bookDefaultCountry,
+            existingCategories = existingCategories
+        )
+    }
+
+    /**
+     * Runs a fast single-turn on-device LLM inference if the offline model is already loaded,
+     * used by [CategoryAiDesigner] to design custom logos/subtitles for novel category names.
+     */
+    suspend fun generateQuickJsonIfReady(prompt: String): String? {
+        val engine = llmInference ?: return null
+        val useChatMl = isChatMlModel(loadedModelFileName)
+        val wrapped = if (useChatMl) {
+            "<|im_start|>system\nYou are a culinary category designer. Return valid compact JSON only.<|im_end|>\n" +
+                "<|im_start|>user\n$prompt<|im_end|>\n<|im_start|>assistant\n"
+        } else {
+            "<start_of_turn>user\n$prompt<end_of_turn>\n<start_of_turn>model\n"
+        }
+        return withContext(Dispatchers.IO) {
+            inferenceMutex.withLock {
+                try {
+                    val sessionOptions = LlmInferenceSession.LlmInferenceSessionOptions.builder()
+                        .setTemperature(0.2f)
+                        .setTopK(TOP_K)
+                        .build()
+                    LlmInferenceSession.createFromOptions(engine, sessionOptions).use { session ->
+                        session.addQueryChunk(wrapped)
+                        session.generateResponse()
+                    }
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+        }
     }
 
     /**

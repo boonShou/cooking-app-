@@ -1,0 +1,47 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Flame glow -->
+    <path
+        android:fillColor="#FF7043"
+        android:pathData="M24,6 C28,11 31,15 29,20 C27,23 21,23 19,19 C17,15 20,10 24,6 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M24,12 C26,14.5 27,17 25.5,19.5 C24.5,21 23,21 22,19 C21,17 22,14 24,12 Z" />
+    <!-- Skewer stick -->
+    <path
+        android:pathData="M9,37 L39,17"
+        android:strokeColor="#5D4037"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
+    <!-- Grilled meat & pepper chunks -->
+    <path
+        android:fillColor="#8D4E2A"
+        android:pathData="M14,29 L20,25 L23,30 L17,34 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillColor="#43A047"
+        android:pathData="M21,24 L25,21.5 L28,26 L24,28.5 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.4" />
+    <path
+        android:fillColor="#A14A27"
+        android:pathData="M26,21 L32,17 L35,22 L29,26 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.4" />
+    <!-- Grill grate lines -->
+    <path
+        android:pathData="M11,39 L37,39 M14,42 L34,42"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.8" />
+</vector>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cooking Recipe UI</string>
+    <string name="onboarding_title">มาทำอาหารอร่อยๆ กันเถอะ!</string>
+    <string name="onboarding_subtitle">ทำอาหารสดใหม่ทุกวัน เพื่อสุขภาพที่ดีและอร่อยยิ่งขึ้น</string>
+    <string name="btn_lets_cooking">เริ่มทำอาหาร 🍲</string>
+
+    <string name="home_greeting_m">สวัสดี,</string>
+    <string name="home_username">เชฟรับเชิญ</string>
+    <string name="home_title_question">วันนี้ทำอะไรทานดี?</string>
+    <string name="search_hint_cook">ค้นหาสูตรอาหาร…</string>
+    <string name="section_popular_lunch">เมนูยอดนิยม</string>
+    <string name="btn_lets_cook">เริ่มทำเลย</string>
+    <string name="category_all">ทั้งหมด</string>
+    <string name="cat_western">ตะวันตก</string>
+    <string name="cat_dessert">ของหวาน</string>
+    <string name="cat_pizza">พิซซ่า</string>
+    <string name="cat_burger">เบอร์เกอร์</string>
+    <string name="cat_coffee">กาแฟ</string>
+    <string name="cat_asian">เอเชีย</string>
+    <string name="cat_drinks">เครื่องดื่ม</string>
+    <string name="cat_beef">เนื้อวัว</string>
+    <string name="cat_chicken">ไก่</string>
+    <string name="cat_seafood">อาหารทะเล</string>
+    <string name="cat_pasta">พาสต้า</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">หน้าหลัก</string>
+    <string name="nav_plan">แผนอาหาร</string>
+    <string name="nav_explore">สำรวจ</string>
+    <string name="nav_saved">ที่บันทึก</string>
+    <string name="nav_profile">โปรไฟล์</string>
+    <string name="nav_chef_studio">สตูดิโอ</string>
+    <string name="nav_chef_my_menus">เมนูของฉัน</string>
+    <string name="nav_chef_create">สร้าง +</string>
+    <string name="nav_chef_inspiration">แรงบันดาลใจ</string>
+
+    <!-- Recipe Detail -->
+    <string name="time_label">เวลาทำอาหาร</string>
+    <string name="calories_label">หมวดหมู่</string>
+    <string name="rating_label">คะแนน</string>
+    <string name="section_description">คำอธิบาย</string>
+    <string name="section_ingredients">วัตถุดิบ</string>
+    <string name="section_instructions">ขั้นตอนการทำ</string>
+    <string name="steps_table_col_step">ขั้น</string>
+    <string name="steps_table_col_instruction">วิธีทำ</string>
+    <string name="steps_table_col_done">เสร็จ</string>
+    <string name="steps_progress_badge">เสร็จแล้ว %1$d / %2$d</string>
+    <string name="steps_all_done_badge">เสร็จครบ %1$d ขั้นตอน ✓</string>
+    <string name="btn_ask_ai_chef">ถาม AI เชฟ</string>
+    <string name="btn_schedule_to_cook">📅 ตั้งเวลาทำอาหาร</string>
+
+    <!-- Saved -->
+    <string name="saved_title">สูตรที่บันทึกไว้ ❤️</string>
+    <string name="saved_subtitle">เมนูโปรดที่คุณรวบรวมไว้</string>
+    <string name="search_saved_hint">ค้นหาสูตรที่บันทึก…</string>
+
+    <!-- Profile & Preferences -->
+    <string name="profile_title">โปรไฟล์ผู้ใช้</string>
+    <string name="profile_name">เชฟรับเชิญ</string>
+    <string name="profile_email">เข้าสู่ระบบเพื่อซิงค์สูตรอาหาร</string>
+    <string name="stat_saved_label">ที่บันทึก</string>
+    <string name="stat_cooked_label">ทำแล้ว</string>
+    <string name="stat_streak_label">ต่อเนื่อง</string>
+    <string name="btn_login">เข้าสู่ระบบ</string>
+    <string name="btn_signup">สมัครสมาชิก</string>
+    <string name="btn_logout">ออกจากระบบ</string>
+    <string name="account_options">ตั้งค่าบัญชี</string>
+    <string name="btn_edit_account_profile">⚙️ แก้ไขบัญชีและโปรไฟล์</string>
+    <string name="btn_profile_add_recipe">สแกนหรือเพิ่มสูตรใหม่ 📷</string>
+    <string name="btn_open_admin_dashboard">🛡️ เปิดแดชบอร์ดผู้ดูแล</string>
+    <string name="role_badge_user">👤 คนทำอาหารบ้าน (ผู้ใช้)</string>
+    <string name="role_badge_chef">👨‍🍳 เชฟที่ยืนยันแล้ว</string>
+    <string name="role_badge_admin">🛡️ ผู้ดูแลระบบ</string>
+    <string name="prefs_card_title">การตั้งค่าการทำอาหาร ⚙️</string>
+    <string name="prefs_card_subtitle">บันทึกไว้ในเครื่องตลอดการใช้งาน</string>
+    <string name="prefs_chef_name_label">ชื่อเชฟที่แสดง</string>
+    <string name="prefs_btn_save_name">บันทึก</string>
+    <string name="prefs_dietary_label">ความต้องการด้านอาหาร</string>
+    <string name="dietary_all">ทั้งหมด</string>
+    <string name="dietary_halal">ฮาลาล</string>
+    <string name="dietary_vegetarian">มังสวิรัติ</string>
+    <string name="dietary_healthy">เพื่อสุขภาพ</string>
+    <string name="prefs_voice_switch_label">เปิดเสียงอ่านอัตโนมัติขณะทำอาหาร</string>
+    <string name="prefs_default_reminder_label">การเตือนล่วงหน้าเริ่มต้น</string>
+    <string name="prefs_btn_save">บันทึกการตั้งค่า</string>
+    <string name="prefs_btn_reset">รีเซ็ตค่าเริ่มต้น</string>
+
+    <!-- Auth -->
+    <string name="tab_auth_login">เข้าสู่ระบบ</string>
+    <string name="tab_auth_register">สมัครสมาชิก</string>
+    <string name="login_title">ยินดีต้อนรับกลับ 👋</string>
+    <string name="login_subtitle_firebase">เข้าสู่ระบบเพื่อซิงค์สูตรอาหารส่วนตัวของคุณ</string>
+    <string name="label_email">อีเมล</string>
+    <string name="hint_email">กรอกอีเมลของคุณ…</string>
+    <string name="label_password">รหัสผ่าน</string>
+    <string name="hint_password">กรอกรหัสผ่านของคุณ…</string>
+    <string name="btn_forgot_password">ลืมรหัสผ่าน?</string>
+    <string name="prompt_register">ยังไม่มีบัญชี? สมัครที่นี่</string>
+    <string name="register_title">สร้างบัญชี ✨</string>
+    <string name="label_fullname">ชื่อ-นามสกุล</string>
+    <string name="label_confirm_password">ยืนยันรหัสผ่าน</string>
+    <string name="btn_register_submit">สมัครสมาชิก</string>
+    <string name="prompt_login">มีบัญชีอยู่แล้ว? เข้าสู่ระบบ</string>
+    <string name="divider_or_continue_with">หรือดำเนินการต่อด้วย</string>
+    <string name="btn_login_google">เข้าสู่ระบบด้วย Google</string>
+    <string name="btn_register_google">สมัครด้วย Google</string>
+    <string name="btn_login_guest">ดำเนินการต่อในฐานะผู้เยี่ยมชม 🍳</string>
+    <string name="btn_register_guest">ดำเนินการต่อในฐานะผู้เยี่ยมชม 🍳</string>
+    <string name="label_account_role">บทบาทบัญชี</string>
+    <string name="role_pill_user">👤 ผู้ใช้ (ทำอาหารที่บ้าน)</string>
+    <string name="role_pill_chef">👨‍🍳 เชฟ (ผู้สร้างเมนู)</string>
+    <string name="dialog_choose_role_title">เลือกบทบาทบัญชีของคุณ</string>
+    <string name="btn_continue_role">ดำเนินการต่อ</string>
+
+    <!-- Explore, Planner, Add, Studio, Admin -->
+    <string name="explore_title">สำรวจ &amp; เมนู AI</string>
+    <string name="explore_tab_chef_library">👨‍🍳 เชฟ</string>
+    <string name="explore_tab_user_share">🤝 แบ่งปัน</string>
+    <string name="explore_tab_global_online">🌐 ทั่วโลก</string>
+    <string name="explore_btn_search">ค้นหา</string>
+    <string name="explore_btn_ask_ai">ถาม AI</string>
+    <string name="explore_btn_refresh_new">↻ ใหม่</string>
+    <string name="add_recipe_header_title">เพิ่มสูตรอาหารใหม่</string>
+    <string name="tab_ai_scan">✨ สแกน AI (PDF / รูป)</string>
+    <string name="tab_manual_entry">✍️ กรอกเอง</string>
+    <string name="btn_save_recipe_clean">บันทึกสูตร</string>
+    <string name="planner_title">วางแผนมื้ออาหาร 📅</string>
+    <string name="btn_save_cooking_schedule">บันทึกตารางทำอาหาร 🔔</string>
+    <string name="title_categories">หมวดหมู่</string>
+    <string name="see_all">ดูทั้งหมด</string>
+    <string name="chef_studio_title">เชฟสตูดิโอ</string>
+    <string name="admin_dashboard_title">🛡️ แดชบอร์ดผู้ดูแล</string>
+
+    <!-- Global Theme & Multi-Language Customization -->
+    <string name="appearance_card_title">🎨 ธีมและภาษา</string>
+    <string name="appearance_card_subtitle">สลับธีมขาว/ดำและภาษาของแอปทุกหน้าจอ</string>
+    <string name="appearance_theme_label">ธีมพื้นหลัง</string>
+    <string name="theme_light">☀️ ขาว (สว่าง)</string>
+    <string name="theme_dark">🌙 ดำ (มืด)</string>
+    <string name="theme_system">📱 ตามระบบ</string>
+    <string name="appearance_language_label">ภาษาของแอป (12 ภาษา)</string>
+    <string name="lang_system_default">🌐 ค่าเริ่มต้นระบบ</string>
+    <string name="btn_language_short">🌐 ภาษา</string>
+    <string name="dialog_choose_language_title">เลือกภาษาของแอป</string>
+    <string name="desc_toggle_theme">สลับธีมสว่างหรือมืด</string>
+    <string name="toast_theme_switched_light">เปลี่ยนเป็นธีมสว่าง (ขาว) แล้ว ☀️</string>
+    <string name="toast_theme_switched_dark">เปลี่ยนเป็นธีมมืด (ดำ) แล้ว 🌙</string>
+    <string name="toast_theme_switched_system">ตั้งธีมตามระบบแล้ว 📱</string>
+    <string name="toast_language_updated">เปลี่ยนภาษาแอปเป็น %1$s แล้ว</string>
+    <string name="chef_btn_build">+ สร้าง</string>
+</resources>

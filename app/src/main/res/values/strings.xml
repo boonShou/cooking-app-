@@ -61,6 +61,11 @@
     <string name="ingredient_3">Broccoli florets &amp; fresh asparagus</string>
     <string name="ingredient_4">Cherry tomatoes &amp; garlic butter glaze</string>
     <string name="section_instructions">Step-by-Step Instructions</string>
+    <string name="steps_table_col_step">Step</string>
+    <string name="steps_table_col_instruction">Cooking Instruction</string>
+    <string name="steps_table_col_done">Done</string>
+    <string name="steps_progress_badge">%1$d / %2$d Done</string>
+    <string name="steps_all_done_badge">All %1$d Done ✓</string>
     <string name="step_1">1. Season salmon fillet with salt, pepper, and garlic butter.</string>
     <string name="step_2">2. Pan-sear salmon on medium heat until golden and crispy.</string>
     <string name="step_3">3. Sauté broccoli, asparagus, and cherry tomatoes in garlic butter.</string>
@@ -100,6 +105,8 @@
     <string name="account_options">Account Settings</string>
 
     <!-- Auth Strings -->
+    <string name="tab_auth_login">Log In</string>
+    <string name="tab_auth_register">Register</string>
     <string name="login_title">Welcome Back 👋</string>
     <string name="login_subtitle">Log in to save and sync your favorite recipes</string>
     <string name="label_email">Email Address</string>
@@ -226,7 +233,7 @@
     <!-- PDF Food Book AI Import Strings -->
     <string name="btn_upload_pdf_food_book">Import PDF Food Book / Recipe</string>
     <string name="toast_pdf_analyzing">Reading PDF cookbook page with Smart AI…</string>
-    <string name="toast_pdf_success">PDF Food Book parsed! AI categorized as: %1$s</string>
+    <string name="toast_pdf_success">Found 1 menu in PDF book! AI categorized as: %1$s</string>
     <string name="toast_pdf_error">Unable to render or parse selected PDF food book</string>
     <string name="pdf_imported_desc">Imported from PDF Food Book: %1$s (%2$s  •  %3$s)</string>
 
@@ -234,20 +241,24 @@
     <string name="batch_import_title">AI Cookbook Discovered ✨</string>
     <string name="batch_import_subtitle">AI identified %d dishes. Each is categorized and ready.</string>
     <string name="batch_import_subtitle_validated">AI read all %1$d pages and validated %2$d recipes with book food photos &amp; ingredients (skipped %3$d story/non-photo sections).</string>
-    <string name="batch_import_subtitle_smart_ai">AI read %1$d pages &amp; validated %2$d recipes by ingredients + food photos (skipped %3$d story/non-photo sections). Tap any category badge to teach AI.</string>
-    <string name="batch_import_subtitle_tap_hint">AI validated %1$d dishes by ingredients &amp; photos. Tap any category badge to teach AI.</string>
+    <string name="batch_import_subtitle_smart_ai">AI read %1$d pages &amp; found %2$d menus inside this book (skipped %3$d story/index pages). Tap any category badge to teach AI.</string>
+    <string name="batch_import_subtitle_tap_hint">AI found %1$d menus inside this book. Tap any category badge to teach AI.</string>
+    <string name="batch_menu_count_summary">📖 %1$d Menus Inside This Book  •  %2$d Pages Scanned</string>
+    <string name="batch_menu_count_summary_with_ai">📖 %1$d Menus Inside Book (%2$d rescued by Offline AI 🧠)  •  %3$d Pages</string>
     <string name="dialog_teach_ai_category_title">Change Category (Teach AI 🧠)</string>
     <string name="category_badge_editable">%1$s ✎</string>
     <string name="toast_ai_learned_category">Updated to %1$s • AI learned from ingredients &amp; photo!</string>
     <string name="toast_ai_learned_batch_revalidated">Updated to %1$s • AI learned &amp; re-validated %2$d similar dishes!</string>
-    <string name="btn_import_all_batch">Import All (%d Recipes) 🍲</string>
+    <string name="btn_import_all_batch">Import All (%d Menus) 🍲</string>
     <string name="btn_edit_single">Edit ➔</string>
     <string name="toast_batch_imported">Successfully imported %d recipes to your collection!</string>
     <string name="batch_item_stats_format">⏱ %1$s  •  %2$d ingredients</string>
     <string name="pdf_progress_title">AI Reading Cookbook 📖</string>
     <string name="pdf_progress_reading_pages">Reading page %1$d of %2$d…</string>
+    <string name="pdf_progress_garbled_ocr">Detected custom-font/scanned book — running OCR on page %1$d of %2$d (%3$d menus found)…</string>
     <string name="pdf_progress_ocr_pages">Scanning photo page %1$d of %2$d (%3$d menus found)…</string>
-    <string name="pdf_progress_thumbs">Validating dish photos &amp; ingredients (%1$d of %2$d)…</string>
+    <string name="pdf_progress_offline_ai">Offline AI reading page %1$d of %2$d (%3$d menus found)…</string>
+    <string name="pdf_progress_thumbs">Validating dishes &amp; photos (%1$d of %2$d menus found)…</string>
     <string name="country_international">🌍 International</string>
     <string name="btn_load_more_recipes">Show More Recipes (%d remaining)</string>
     <string name="snackbar_removed_from_saved">Removed \"%1$s\" from Saved</string>
@@ -322,12 +333,13 @@
     <!-- 5th Bottom Nav Tab: Explore & Global AI Menu Strings -->
     <string name="nav_explore">Explore</string>
     <string name="cat_asian">Asian</string>
+    <string name="cat_drinks">Drinks</string>
     <string name="cat_beef">Beef</string>
     <string name="cat_chicken">Chicken</string>
     <string name="cat_seafood">Seafood</string>
     <string name="cat_pasta">Pasta</string>
     <string name="explore_title">Explore &amp; AI Menu</string>
-    <string name="explore_subtitle">Discover online dishes &amp; ask Gemini AI Chef</string>
+    <string name="explore_subtitle">Discover unlimited dishes, drinks &amp; Gemini AI Chef</string>
     <string name="explore_source_loading">Connecting API…</string>
     <string name="explore_source_online">Online API 🌐</string>
     <string name="explore_source_offline">Offline Fallback ⚡</string>
@@ -339,7 +351,9 @@
     <string name="explore_chip_healthy">Healthy meal idea</string>
     <string name="explore_btn_save_ai_dish">💾 Save AI Dish to Menu</string>
     <string name="explore_menu_section_title">Online &amp; Local Menu</string>
-    <string name="explore_search_hint">Search dish name (online &amp; local)…</string>
+    <string name="explore_search_hint">Search dishes or drinks…</string>
+    <string name="explore_search_hint_chef">Search Chef menus…</string>
+    <string name="explore_search_hint_user_share">Search shared recipes…</string>
     <string name="explore_btn_search">Search</string>
     <string name="explore_country_label">Country / Cuisine</string>
     <string name="explore_country_all">🌍 All Countries</string>
@@ -348,7 +362,10 @@
     <string name="explore_btn_saved_check">Saved ✓</string>
     <string name="explore_btn_ask_ai">Ask AI</string>
     <string name="explore_btn_refresh_new">↻ New</string>
-    <string name="explore_empty_results">All matching dishes are already saved, or no new dishes matched.\nTap ↻ New for fresh dishes or ask Global AI Chef above!</string>
+    <string name="explore_btn_load_more">Load More New Dishes &amp; Drinks ↻</string>
+    <string name="explore_loading_more">Loading more fresh items…</string>
+    <string name="explore_btn_ask_ai_empty">✨ Ask AI Chef for \"%1$s\"</string>
+    <string name="explore_empty_results">All matching items are already saved, or no new items matched.\nTap below to generate it with AI Chef or tap ↻ New!</string>
     <string name="explore_ai_validating">Checking saved menu, photo &amp; category…</string>
     <string name="explore_ai_validated_existing">✓ Verified photo &amp; existing category</string>
     <string name="explore_ai_validated_new_cat">✨ New category \"%1$s\" will be auto-created</string>
@@ -357,4 +374,382 @@
     <string name="explore_ai_badge_gemini">Gemini 3.5</string>
     <string name="snackbar_added_to_saved">Saved \"%1$s\" to your Saved Menu</string>
     <string name="snackbar_added_new_category">Saved \"%1$s\" • Created new category \"%2$s\" ✨</string>
+
+    <!-- Smart Category Manager & AI Auto-Logo Strings -->
+    <string name="cat_btn_add">+ Add</string>
+    <string name="cat_btn_reorder">↕ Reorder</string>
+    <string name="cat_btn_done">Done ✓</string>
+    <string name="cat_btn_reset">Reset</string>
+    <string name="cat_drag_label">⋮⋮ Drag</string>
+    <string name="cat_manage_hint">Drag cards to rearrange • Tap ✏️ to rename (AI auto-updates logo) • Tap 🗑 to remove</string>
+    <string name="cat_action_rename">Rename &amp; AI Logo</string>
+    <string name="cat_action_delete">Delete Category</string>
+    <string name="cat_dialog_add_title">Add Category with AI Logo ✨</string>
+    <string name="cat_dialog_rename_title">Rename Category &amp; Auto-Logo ✏️</string>
+    <string name="cat_dialog_name_label">Category Name</string>
+    <string name="cat_dialog_name_hint">e.g. Seafood, Vegetarian, Bubble Tea, Korean BBQ…</string>
+    <string name="cat_dialog_helper">Just type the category name — AI automatically understands it, fixes typos, and creates the matching logo.</string>
+    <string name="cat_ai_logo_ready">✨ AI Auto-Logo Preview</string>
+    <string name="cat_ai_logo_designing">🤖 AI designing custom logo…</string>
+    <string name="cat_ai_logo_designed">✨ AI Custom Logo Ready</string>
+    <string name="cat_btn_ai_design_logo">✨ Ask AI to Design / Refresh Logo</string>
+    <string name="cat_spelling_suggestion">✨ Did you mean \"%1$s\"? Tap to fix spelling</string>
+    <string name="cat_saved_added">Added \"%1$s\" with AI-matched logo ✨</string>
+    <string name="cat_saved_renamed">Renamed to \"%1$s\" &amp; updated logo ✨</string>
+    <string name="cat_saved_deleted">Removed \"%1$s\" category</string>
+    <string name="cat_saved_order">Category order saved ✓</string>
+    <string name="cat_reset_done">Restored default categories &amp; order</string>
+
+    <!-- Firebase Authentication & Per-User Cloud Firestore Sync Strings -->
+    <string name="login_subtitle_firebase">Sign in with your verified account to sync your personal recipes &amp; categories</string>
+    <string name="register_subtitle_firebase">Create your personal chef account — we\'ll email a verification link</string>
+    <string name="btn_forgot_password">Forgot Password?</string>
+    <string name="dialog_forgot_password_title">Reset Password 🔑</string>
+    <string name="dialog_forgot_password_msg">Enter your registered email address and we\'ll send you a password reset link.</string>
+    <string name="btn_send_reset_link">Send Reset Link</string>
+    <string name="toast_reset_email_sent">Password reset email sent to %1$s! Check your inbox (and Spam folder).</string>
+    <string name="dialog_verify_email_title">Verify Your Email ✉️</string>
+    <string name="dialog_verify_email_register_msg">We sent a verification link to %1$s.\n\nPlease open your email, tap the link to verify your account, and then log in to sync your personal cookbook.</string>
+    <string name="dialog_verify_email_login_msg">Your email (%1$s) is not verified yet.\n\nPlease open the verification link in your inbox (check Spam/Junk too), then tap Log In again.</string>
+    <string name="btn_resend_verification">Resend Email</string>
+    <string name="btn_go_to_login">Go to Log In</string>
+    <string name="toast_verification_resent">Verification email resent! Please check your inbox.</string>
+    <string name="btn_logging_in">Signing in &amp; syncing…</string>
+    <string name="btn_creating_account">Creating account…</string>
+    <string name="btn_sync_now">☁️ Sync My Data to Cloud Now</string>
+    <string name="btn_syncing_cloud">Syncing with Firebase…</string>
+    <string name="profile_status_verified_sync">☁️ Auto-Sync Active • Up to date</string>
+    <string name="profile_status_auto_syncing">☁️ Auto-Syncing with Firebase…</string>
+    <string name="profile_status_auto_sync_offline">☁️ Auto-Sync Pending • Saved locally</string>
+    <string name="profile_status_guest_local">Local Guest Mode • Sign in for Cloud Auto-Sync</string>
+    <string name="dialog_logout_title">Log Out?</string>
+    <string name="dialog_logout_msg">Your personal recipes, categories, and meal plans are safely synced to your Firebase account. Logging out clears this device back to Guest Chef so another user won\'t see your data.</string>
+
+    <!-- Real Google Sign-In & Account Profile Settings Strings -->
+    <string name="btn_google_signing_in">Connecting to Google…</string>
+    <string name="dialog_google_setup_title">Finish Google Sign-In Setup 🔧</string>
+    <string name="btn_edit_account_profile">⚙️ Edit Account &amp; Profile Settings</string>
+    <string name="account_settings_title">Account &amp; Profile Settings</string>
+    <string name="account_settings_subtitle">Manage your profile photo, personal info &amp; login security</string>
+    <string name="account_card_identity_title">Profile Photo &amp; Identity 📷</string>
+    <string name="account_photo_free_sync_note">☁️ Photo is auto-compressed (256×256) &amp; synced free in Cloud Firestore</string>
+    <string name="btn_avatar_camera">📷 Camera</string>
+    <string name="btn_avatar_gallery">🖼️ Gallery</string>
+    <string name="btn_avatar_remove">Remove</string>
+    <string name="label_chef_bio">Chef Bio</string>
+    <string name="hint_chef_bio">Tell us what you love cooking…</string>
+    <string name="label_skill_level">Cooking Skill Level</string>
+    <string name="account_card_personal_title">Personal Details 👤</string>
+    <string name="label_dob">Date of Birth</string>
+    <string name="hint_dob_select">Tap to pick date of birth…</string>
+    <string name="label_age_not_set">Age: Not set</string>
+    <string name="label_age_format">Age: %1$d yrs</string>
+    <string name="label_gender">Gender</string>
+    <string name="label_phone_number">Phone Number</string>
+    <string name="hint_phone_number">e.g. +60 12-345 6789</string>
+    <string name="label_recovery_email">Recovery Email (Backup)</string>
+    <string name="hint_recovery_email">e.g. backup@email.com</string>
+    <string name="btn_save_account_profile">💾 Save Profile &amp; Sync</string>
+    <string name="account_card_security_title">Login &amp; Account Security 🔐</string>
+    <string name="label_primary_email">Primary Login Email</string>
+    <string name="btn_change_email">✉️ Change Login Email</string>
+    <string name="btn_update_password">🔐 Update Password</string>
+    <string name="btn_send_reset_password">🔑 Send Password Reset Email</string>
+    <string name="btn_delete_account">🗑 Delete Account Permanently</string>
+    <string name="account_guest_security_note">Sign in with a verified email or Google account to change email, update password, or sync your profile photo across devices.</string>
+
+    <!-- 2-Tab Add New Recipe (AI Scan & Manual Entry) Strings -->
+    <string name="add_recipe_header_title">Add New Recipe</string>
+    <string name="add_recipe_subtitle_ai_scan">Capture or upload multiple dish/menu photos or a PDF cookbook — AI extracts recipes automatically</string>
+    <string name="add_recipe_subtitle_manual">Create and customize your own personal recipe step-by-step</string>
+    <string name="tab_ai_scan">✨ AI Scan (PDF / Multi-Image)</string>
+    <string name="tab_manual_entry">✍️ Manual Entry</string>
+    <string name="ai_scan_hub_title">AI Recipe &amp; Cookbook Scanner ✨</string>
+    <string name="ai_scan_hub_desc">Take photos, batch-upload multiple dish or menu images, or import a full PDF cookbook.</string>
+    <string name="btn_multi_photo_upload">🖼️ Multi-Photo Upload</string>
+    <string name="btn_import_pdf_food_book_emoji">📄 Import PDF Food Book / Recipe</string>
+    <string name="selected_photos_label">Selected Photos (%1$d)</string>
+    <string name="btn_clear_photos">Clear</string>
+    <string name="add_more_photos_tile">+ Add More</string>
+    <string name="ai_scan_starting">Starting offline AI &amp; ML Kit scan…</string>
+    <string name="ai_scan_photo_progress">Scanning photo %1$d of %2$d with Offline AI &amp; ML Kit…</string>
+    <string name="ai_extracted_menus_header">AI Extracted Menus (%1$d Ready)</string>
+    <string name="btn_select_all">Select All</string>
+    <string name="btn_deselect_all">Deselect All</string>
+    <string name="btn_rename_extracted">Rename Title</string>
+    <string name="btn_edit_in_manual_tab">Edit in Manual Tab ✏️</string>
+    <string name="extracted_item_stats">%1$d ingredients • %2$d steps</string>
+    <string name="btn_save_selected_recipes">💾 Save Selected Recipes (%1$d)</string>
+    <string name="btn_save_selected_recipes_default">💾 Save Selected Recipes</string>
+    <string name="manual_photo_tap_prompt">Tap to Add Dish Photo (Optional)</string>
+    <string name="manual_photo_tap_sub">Take Photo or Choose from Gallery</string>
+    <string name="pill_change_photo">Change Photo</string>
+    <string name="hint_manual_prep_time">e.g. 20 min</string>
+    <string name="hint_manual_calories">e.g. 350 kcal</string>
+    <string name="label_short_description">Short Description</string>
+    <string name="label_ingredients_clean">Ingredients</string>
+    <string name="hint_manual_ingredients">Enter ingredients, one per line</string>
+    <string name="label_cooking_steps_clean">Cooking Steps</string>
+    <string name="hint_manual_steps">Enter cooking steps, one per line</string>
+    <string name="btn_save_recipe_clean">Save Recipe</string>
+    <string name="option_create_new_category">+ Create New Category…</string>
+    <string name="ai_photo_batch_summary">✨ Extracted %1$d dish(es) from %2$d photo(s)</string>
+    <string name="symbol_remove_cross">✕</string>
+
+    <!-- Role-Based Access Control (USER / CHEF / ADMIN) & Shared Libraries -->
+    <string name="label_account_role">Account Role</string>
+    <string name="role_pill_user">👤 User (Home Cook)</string>
+    <string name="role_pill_chef">👨‍🍳 Chef (Menu Creator)</string>
+    <string name="role_hint_user">Browse Chef &amp; Community libraries, use AI Chef, schedule meals, and share home recipes.</string>
+    <string name="role_hint_chef">Create, AI-scan, and publish curated menus to the Chef Library for all users to cook.</string>
+    <string name="dialog_choose_role_title">Choose Your Account Role</string>
+    <string name="btn_continue_role">Continue</string>
+
+    <!-- Add Recipe Role Publishing Strings -->
+    <string name="create_chef_menu_header_title">Create Chef Menu</string>
+    <string name="edit_chef_menu_header_title">Edit Chef Menu</string>
+    <string name="edit_recipe_header_title">Edit Recipe</string>
+    <string name="toggle_publish_chef_title">👨‍🍳 Publish to Chef Library</string>
+    <string name="toggle_publish_chef_sub">Make this menu visible to all users in Explore → Chef Library</string>
+    <string name="toggle_share_community_title">🤝 Share to User Share Library</string>
+    <string name="toggle_share_community_sub">Share your home recipe with other home cooks in Explore → User Share</string>
+    <string name="btn_publish_chef_menu">👨‍🍳 Publish to Chef Library</string>
+    <string name="btn_save_chef_draft">Save as Chef Draft</string>
+    <string name="btn_save_and_share_recipe">🤝 Save &amp; Share Recipe</string>
+    <string name="btn_publish_selected_chef_menus">👨‍🍳 Publish Selected Menus (%1$d)</string>
+    <string name="btn_share_selected_community_recipes">🤝 Save &amp; Share Selected (%1$d)</string>
+
+    <!-- MainActivity Role Greeting & Banners -->
+    <string name="home_greeting_user">Hello,</string>
+    <string name="home_greeting_chef">Chef Studio,</string>
+    <string name="home_greeting_admin">Admin Panel,</string>
+    <string name="banner_chef_studio_title">👨‍🍳 Chef Studio</string>
+    <string name="banner_chef_studio_sub_default">0 Published Menus • Tap to create or scan</string>
+    <string name="banner_chef_studio_sub_count">%1$d Published Menus • Tap to create or scan</string>
+    <string name="banner_chef_studio_cta">+ Create</string>
+    <string name="banner_admin_title">🛡️ Admin Management</string>
+    <string name="banner_admin_sub">Manage users, roles, Chef Library &amp; User Share</string>
+    <string name="banner_admin_cta">Open →</string>
+
+    <!-- RecipeDetailActivity Role Actions -->
+    <string name="author_role_verified_chef">Verified Chef 👨‍🍳</string>
+    <string name="author_role_community_user">Home Cook • User Share 🤝</string>
+    <string name="author_role_admin_curator">Admin Curator 🛡️</string>
+    <string name="btn_edit_my_menu">✏️ Edit My Menu</string>
+    <string name="btn_admin_remove_library">🗑️ Remove from Public Library</string>
+    <string name="btn_share_to_community">🤝 Share to User Share Library</string>
+    <string name="btn_shared_in_community_remove">✓ Shared in User Library • Tap to Unshare</string>
+
+    <!-- ExploreMenuActivity 3-Tab Shared Libraries -->
+    <string name="explore_tab_chef_library">👨‍🍳 Chefs</string>
+    <string name="explore_tab_user_share">🤝 User Share</string>
+    <string name="explore_tab_global_online">🌐 Global</string>
+    <string name="explore_subtitle_chef_library">Verified menus published by Chefs for everyone to cook &amp; schedule</string>
+    <string name="explore_subtitle_user_share">Home-cooked recipes shared user-to-user across the community</string>
+    <string name="explore_section_chef_library">👨‍🍳 Chef Library</string>
+    <string name="explore_section_user_share">🤝 User Share Library</string>
+    <string name="explore_share_banner_chef_title">👨‍🍳 Publish a Chef Menu</string>
+    <string name="explore_share_banner_chef_sub">Scan a PDF/photo or write manually to publish to Chef Library</string>
+    <string name="explore_share_banner_chef_cta">+ Publish</string>
+    <string name="explore_share_banner_user_title">🤝 Share Your Home Recipe</string>
+    <string name="explore_share_banner_user_sub">Post your favorite dish for other home cooks to try &amp; like</string>
+    <string name="explore_share_banner_cta">+ Share</string>
+    <string name="explore_source_chef_loading">Loading Chef Library…</string>
+    <string name="explore_source_community_loading">Loading User Share…</string>
+    <string name="explore_source_chef_live">Cloud Chef Library • Live</string>
+    <string name="explore_source_community_live">User Share Library • Live</string>
+    <string name="explore_empty_chef_library">No Chef menus published yet. Be the first Chef to publish or browse Global Online!</string>
+    <string name="explore_empty_user_share">No community recipes shared yet. Share your first home recipe or browse Global Online!</string>
+    <string name="explore_btn_browse_global">🌐 Browse Global Online</string>
+    <string name="explore_btn_like_default">🤍 0</string>
+    <string name="explore_btn_clone_drafts">📋 Clone Draft</string>
+    <string name="badge_chef_verified">Chef Verified 👨‍🍳</string>
+    <string name="badge_admin_pick">⭐ Admin Pick</string>
+    <string name="badge_user_share">User Share 🤝</string>
+    <string name="label_shared_by_user">Shared by %1$s</string>
+    <string name="btn_admin_remove_short">🗑️ Remove</string>
+
+    <!-- ProfileActivity Role Badges & Shortcuts -->
+    <string name="role_badge_user">👤 Home Cook (User)</string>
+    <string name="role_badge_chef">👨‍🍳 Verified Chef</string>
+    <string name="role_badge_admin">🛡️ System Admin</string>
+    <string name="btn_open_admin_dashboard">🛡️ Open Admin Dashboard</string>
+    <string name="btn_profile_add_chef_menu">👨‍🍳 Create / Scan Chef Menu</string>
+    <string name="btn_profile_add_user_recipe">✍️ Create &amp; Share Home Recipe</string>
+
+    <!-- AdminDashboardActivity Strings -->
+    <string name="admin_dashboard_title">🛡️ Admin Dashboard</string>
+    <string name="admin_dashboard_subtitle">Manage users, libraries &amp; categories</string>
+    <string name="admin_btn_app_home">Preview</string>
+    <string name="admin_btn_refresh">↻ Refresh</string>
+    <string name="admin_stat_total_users">Total Users</string>
+    <string name="admin_stat_verified_chefs">Verified Chefs</string>
+    <string name="admin_stat_chef_menus">Chef Library</string>
+    <string name="admin_stat_user_shared">User Share</string>
+    <string name="admin_tab_users">👥 Users</string>
+    <string name="admin_tab_chef_lib">👨‍🍳 Chefs</string>
+    <string name="admin_tab_user_share">🤝 Share</string>
+    <string name="admin_tab_categories">🗂️ Cats</string>
+    <string name="admin_search_hint_users">Search name, email, or role…</string>
+    <string name="admin_search_hint_recipes">Search title, chef, or category…</string>
+    <string name="admin_search_hint_categories">Search global categories…</string>
+    <string name="admin_filter_all">All</string>
+    <string name="admin_filter_users">Users</string>
+    <string name="admin_filter_chefs">Chefs</string>
+    <string name="admin_filter_admins">Admins</string>
+    <string name="admin_sort_newest">🕒 Newest</string>
+    <string name="admin_sort_most_liked">❤️ Most Liked</string>
+    <string name="admin_chef_hint">⭐ Featured menus pin to the top of Explore &amp; Home</string>
+    <string name="admin_btn_add_category">+ Add Global Category</string>
+    <string name="admin_categories_hint">Synced to all users via Cloud Firestore</string>
+    <string name="admin_empty_list">No items found in this section yet.</string>
+    <string name="admin_footer_note">Verified Admin Session • Cloud Firestore</string>
+    <string name="admin_footer_synced">Synced: %1$d accounts • %2$d shared • %3$d categories</string>
+    <string name="admin_btn_protected">Protected</string>
+    <string name="admin_btn_make_user">→ User</string>
+    <string name="admin_btn_make_chef">→ Chef</string>
+    <string name="admin_btn_suspend">🚫 Suspend</string>
+    <string name="admin_btn_unsuspend">✅ Unsuspend</string>
+    <string name="admin_badge_suspended">🚫 Suspended</string>
+    <string name="admin_btn_feature">⭐ Feature</string>
+    <string name="admin_btn_unfeature">★ Featured</string>
+    <string name="admin_btn_edit">✏️ Edit</string>
+    <string name="admin_btn_inspect">👁️ View</string>
+    <string name="admin_btn_details">ℹ️ Details</string>
+    <string name="admin_btn_rename">✏️ Rename</string>
+
+    <!-- Dedicated Chef Studio Mode (ROLE_CHEF) -->
+    <string name="nav_chef_studio">Studio</string>
+    <string name="nav_chef_my_menus">My Menus</string>
+    <string name="nav_chef_create">Create +</string>
+    <string name="nav_chef_inspiration">Inspiration</string>
+
+    <string name="chef_studio_badge">VERIFIED CHEF STUDIO 👨‍🍳</string>
+    <string name="chef_studio_title">Chef Studio</string>
+    <string name="chef_studio_subtitle">Create, publish &amp; manage your official menus</string>
+    <string name="chef_analytics_title">Chef Performance Overview</string>
+    <string name="chef_stat_published">Published</string>
+    <string name="chef_stat_drafts">Drafts</string>
+    <string name="chef_stat_saves">Total Reach</string>
+    <string name="chef_stat_top_category_fmt">Top Specialty: %1$s</string>
+    <string name="chef_quick_actions_title">Quick Menu Creation</string>
+    <string name="chef_quick_pdf_title">Scan PDF Cookbook</string>
+    <string name="chef_quick_pdf_sub">AI batch-extracts menus from PDF</string>
+    <string name="chef_quick_photo_title">Multi-Photo Scan</string>
+    <string name="chef_quick_photo_sub">Upload dish or menu photos</string>
+    <string name="chef_quick_manual_title">Manual Menu Builder</string>
+    <string name="chef_quick_manual_sub">Craft recipe step-by-step</string>
+    <string name="chef_btn_build">+ Build</string>
+    <string name="stat_count_zero" translatable="false">0</string>
+    <string name="icon_language_globe" translatable="false">🌐</string>
+    <string name="chef_recent_menus_title">Recent Menus</string>
+    <string name="chef_view_all_menus">Manage All →</string>
+    <string name="chef_my_menus_title">My Menu Inventory</string>
+    <string name="chef_my_menus_subtitle">Edit, publish to Chef Library, or remove your recipes</string>
+    <string name="chef_search_menus_hint">Search your menus or drafts…</string>
+    <string name="chef_filter_all">All</string>
+    <string name="chef_filter_published">🌍 Published</string>
+    <string name="chef_filter_drafts">📝 Drafts</string>
+    <string name="chef_status_published">🌍 Published in Chef Library</string>
+    <string name="chef_status_draft">📝 Local Draft</string>
+    <string name="chef_btn_edit">✏️ Edit</string>
+    <string name="chef_btn_publish">🌍 Publish</string>
+    <string name="chef_btn_unpublish">📥 Unpublish</string>
+    <string name="chef_btn_delete">🗑️ Delete</string>
+    <string name="chef_empty_menus">You haven\'t created any menus yet.\nTap Create + or Scan a Cookbook to publish your first dish!</string>
+    <string name="chef_btn_create_first">✨ Create Your First Menu</string>
+
+    <!-- Chef Author Mode in RecipeDetailActivity -->
+    <string name="chef_author_panel_title">Chef Author Studio Panel 👨‍🍳</string>
+    <string name="chef_author_stats_fmt">Status: %1$s  •  Rating: ⭐ %2$s</string>
+    <string name="chef_author_btn_edit">✏️ Edit Recipe</string>
+    <string name="chef_author_btn_publish">🌍 Publish to Chef Library</string>
+    <string name="chef_author_btn_unpublish">📥 Unpublish from Library</string>
+    <string name="chef_author_btn_delete">🗑️ Delete Menu</string>
+    <string name="chef_author_btn_clone_draft">📥 Clone to My Menu Draft</string>
+
+    <!-- Chef Inspiration Mode in ExploreMenuActivity -->
+    <string name="chef_inspiration_title">Chef Inspiration 🌍</string>
+    <string name="chef_inspiration_subtitle">Research global dishes &amp; market trends — clone any idea into your own menu draft</string>
+    <string name="chef_inspiration_section_title">Global Dish Ideas (Clone to Draft)</string>
+
+    <!-- Global Theme & Multi-Language Customization -->
+    <string name="appearance_card_title">🎨 Appearance &amp; Language</string>
+    <string name="appearance_card_subtitle">Switch White/Black theme &amp; app language across all screens</string>
+    <string name="appearance_theme_label">Background Theme</string>
+    <string name="theme_light">☀️ White (Light)</string>
+    <string name="theme_dark">🌙 Black (Dark)</string>
+    <string name="theme_system">📱 System</string>
+    <string name="appearance_language_label">App Language (12 Languages)</string>
+    <string name="lang_system_default">🌐 System Default</string>
+    <string name="btn_language_short">🌐 Language</string>
+    <string name="dialog_choose_language_title">Choose App Language</string>
+    <string name="desc_toggle_theme">Switch Light or Dark Theme</string>
+    <string name="toast_theme_switched_light">Switched to Light (White) Theme ☀️</string>
+    <string name="toast_theme_switched_dark">Switched to Dark (Black) Theme 🌙</string>
+    <string name="toast_theme_switched_system">Theme set to System Default 📱</string>
+    <string name="toast_language_updated">App language updated to %1$s</string>
+
+    <!-- TheMealDB V1 Ingredient Filter, Random Surprise & Recipe API Featured Dinner -->
+    <string name="explore_btn_surprise_dish">🎲 Surprise Online Dish</string>
+    <string name="explore_surprise_loading">Picking a surprise dish…</string>
+    <string name="explore_featured_dinner_badge">🍽️ FEATURED DINNER TONIGHT • RECIPE API</string>
+    <string name="explore_featured_dinner_cta">View Recipe ➔</string>
+    <string name="assistant_match_online_searching">Searching online recipes for \"%1$s\"…</string>
+    <string name="assistant_match_combined_count">Found %1$d local &amp; %2$d online recipes</string>
+    <string name="assistant_match_online_only_count">Found %1$d online recipes matching your fridge</string>
+    <string name="assistant_online_badge">Online 🌐</string>
+    <string name="assistant_loading_recipe_details">Loading full online recipe…</string>
+
+    <!-- Smart Kitchen Assistant: Photo Ingredient Scanner & Global Menu Matcher -->
+    <string name="btn_snap_ingredients">📷 Snap Ingredients</string>
+    <string name="btn_upload_ingredients_photo">🖼️ Upload Photo</string>
+    <string name="desc_scanned_ingredients_preview">Scanned ingredients photo preview</string>
+    <string name="desc_clear_scanned_ingredients">Clear scanned ingredients</string>
+    <string name="assistant_scanning_ingredients">🔍 Identifying visible ingredients…</string>
+    <string name="assistant_detected_ingredients_hint">Tap ✕ on any chip to refine your Global Menu matches</string>
+    <string name="assistant_detected_zero_ingredients">No edible ingredients clearly detected</string>
+    <string name="assistant_detected_zero_hint">Try a brighter photo of your ingredients or type them below.</string>
+    <plurals name="assistant_detected_online_count">
+        <item quantity="one">✨ Gemini AI Detected %d Ingredient 🌐</item>
+        <item quantity="other">✨ Gemini AI Detected %d Ingredients 🌐</item>
+    </plurals>
+    <plurals name="assistant_detected_offline_count">
+        <item quantity="one">⚡ Offline AI Detected %d Ingredient</item>
+        <item quantity="other">⚡ Offline AI Detected %d Ingredients</item>
+    </plurals>
+    <string name="assistant_match_global_badge">Matches %1$d/%2$d • 🌍 Global Menu</string>
+    <string name="assistant_match_local_badge">Matches %1$d/%2$d • 📖 My Cookbook</string>
+    <string name="assistant_matched_ingredients_line">✓ %1$s</string>
+    <string name="assistant_btn_save_recipe">+ Save</string>
+    <string name="assistant_btn_saved_recipe">✓ Saved</string>
+    <string name="assistant_btn_lets_cook">Let\'s Cook ➔</string>
+    <string name="assistant_saving_recipe">Saving full recipe…</string>
+    <string name="assistant_saved_to_cookbook">Saved \"%1$s\" to My Recipes ✓</string>
+    <string name="assistant_searching_global_menu">Searching Global Menu for %1$d ingredient(s)…</string>
+    <string name="icon_close_x" translatable="false">✕</string>
+
+    <!-- Dual SQL Offline-First Sync, Guest Merge, Trash & Local JSON Backup -->
+    <string name="dialog_guest_merge_title">Merge Local Guest Recipes?</string>
+    <string name="dialog_guest_merge_message">Merge &amp; upload %1$d local guest recipe(s) to your account? Any matching titles are saved safely as \"(Local Copy)\" without overwriting cloud data.</string>
+    <string name="btn_merge_upload_guest">Merge &amp; Upload</string>
+    <string name="btn_skip_guest_merge">Skip</string>
+    <string name="toast_guest_recipes_merged">Merged &amp; synced %1$d guest recipe(s) ✓</string>
+
+    <string name="account_card_data_backup_title">Local SQLite Trash &amp; Offline Backup</string>
+    <string name="account_data_backup_subtitle">Restore recently deleted menus (kept 30 days) or transfer your full SQLite cookbook via offline JSON backup.</string>
+    <string name="sync_status_all_synced">All local SQLite changes synced ✓</string>
+    <string name="sync_status_pending_uploads">Saved locally • Sync pending</string>
+    <string name="btn_open_trash">🗑️ Recently Deleted Menus (Trash)</string>
+    <string name="btn_export_local_backup">📤 Export Local Backup (.json)</string>
+    <string name="btn_import_local_backup">📥 Import Backup (.json)</string>
+    <string name="dialog_trash_title">Recently Deleted Menus (Trash)</string>
+    <string name="dialog_trash_empty">Your Trash is empty. Deleted recipes are safely kept here for 30 days before auto-purge.</string>
+    <string name="dialog_trash_item_detail">%1$s • %2$d day(s) left before auto-purge</string>
+    <string name="btn_trash_restore">Restore Menu</string>
+    <string name="btn_trash_delete_forever">Delete Permanently</string>
+    <string name="toast_trash_restored">Restored \"%1$s\" back to your cookbook ✓</string>
+    <string name="toast_trash_deleted_forever">Permanently deleted \"%1$s\"</string>
+    <string name="toast_backup_export_success">Exported backup: %1$d recipes, %2$d schedules, %3$d categories ✓</string>
+    <string name="toast_backup_import_success">Imported &amp; merged %1$d recipes and %2$d schedules ✓</string>
 </resources>

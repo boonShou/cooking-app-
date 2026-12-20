@@ -14,6 +14,7 @@
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
     <application
+        android:name=".CookingRecipeApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -70,6 +71,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Account & Profile Settings Activity -->
+        <activity
+            android:name=".AccountSettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Login Activity -->
         <activity
             android:name=".LoginActivity"
@@ -112,6 +119,18 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- Role-Based Admin Management Dashboard -->
+        <activity
+            android:name=".AdminDashboardActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Dedicated Chef Studio Creator Dashboard (ROLE_CHEF) -->
+        <activity
+            android:name=".ChefStudioActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Week 08: Alarm & Notification Action BroadcastReceiver -->
         <receiver
             android:name=".MealReminderReceiver"
@@ -130,6 +149,16 @@
             android:name=".MealScheduleCheckJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Per-App Language Persistence for Android 12 and below (API < 33) -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
     </application>
 
 </manifest>

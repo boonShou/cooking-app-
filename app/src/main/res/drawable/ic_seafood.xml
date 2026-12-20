@@ -1,0 +1,52 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Ocean wave backdrop -->
+    <path
+        android:fillColor="#E3F2FD"
+        android:pathData="M24,6 A18,18 0 1,1 23.99,6 Z"
+        android:strokeColor="#90CAF9"
+        android:strokeWidth="1.2" />
+    <!-- Curved coral shrimp body -->
+    <path
+        android:fillColor="#FF7043"
+        android:pathData="M14,22 C14,14 21,11 28,12 C34,13 37,18 35,24 C33,29 27,31 23,29 C21,28 21,25 23,24 C26,23 28,21 27,19 C26,17 22,17 20,20 C18,22 16,24 14,22 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.5" />
+    <!-- Shrimp stripes -->
+    <path
+        android:pathData="M24,12.5 L24,17.2 M30,14 L27.5,18.2 M34,19 L29,21"
+        android:strokeColor="#FFF3E0"
+        android:strokeLineCap="round"
+        android:strokeWidth="1.4" />
+    <!-- Shrimp tail fin -->
+    <path
+        android:fillColor="#E64A19"
+        android:pathData="M14,22 L9,25 L12,28 L16,26 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.4" />
+    <!-- Shrimp eye -->
+    <path
+        android:fillColor="#2C3532"
+        android:pathData="M24.2,26.2 A1.2,1.2 0 1,1 24.19,26.2 Z" />
+    <!-- Lemon wedge -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M18,35 C22,38 29,38 33,34 L25.5,31 Z"
+        android:strokeColor="#2C3532"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="1.4" />
+    <!-- Fresh herb leaf -->
+    <path
+        android:fillColor="#52B788"
+        android:pathData="M31,31 C33,28 37,28 38,31 C36,33 33,33 31,31 Z"
+        android:strokeColor="#2C3532"
+        android:strokeWidth="1.2" />
+</vector>

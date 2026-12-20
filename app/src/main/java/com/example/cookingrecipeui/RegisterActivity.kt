@@ -1,6 +1,7 @@
 package com.example.cookingrecipeui
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
@@ -9,11 +10,30 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
 
 class RegisterActivity : AppCompatActivity() {
+
+    private lateinit var btnRoleUser: MaterialButton
+    private lateinit var btnRoleChef: MaterialButton
+    private lateinit var tvRegisterRoleHint: TextView
+    private lateinit var etName: EditText
+    private lateinit var etEmail: EditText
+    private lateinit var etPassword: EditText
+    private lateinit var etConfirmPassword: EditText
+    private lateinit var tvRegisterStatus: TextView
+    private lateinit var btnSubmit: MaterialButton
+    private lateinit var btnGoogle: MaterialButton
+    private lateinit var btnGuest: MaterialButton
+
+    private var isFromOnboarding: Boolean = false
+    private var selectedRole: String = UserPreferencesManager.ROLE_USER
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,113 +47,276 @@ class RegisterActivity : AppCompatActivity() {
             insets
         }
 
+        isFromOnboarding = intent.getBooleanExtra(LoginActivity.EXTRA_FROM_ONBOARDING, false)
+
         val btnBack = findViewById<ImageButton>(R.id.btnBackRegister)
-        val etName = findViewById<EditText>(R.id.etRegisterName)
-        val etEmail = findViewById<EditText>(R.id.etRegisterEmail)
-        val etPassword = findViewById<EditText>(R.id.etRegisterPassword)
-        val etConfirmPassword = findViewById<EditText>(R.id.etRegisterConfirmPassword)
-        val btnSubmit = findViewById<MaterialButton>(R.id.btnRegisterSubmit)
-        val btnGoogle = findViewById<MaterialButton>(R.id.btnRegisterGoogle)
-        val btnGuest = findViewById<MaterialButton>(R.id.btnRegisterGuest)
+        AppLanguageUiHelper.bindLanguageButton(this, findViewById(R.id.btnRegisterLanguage))
+        AppLanguageUiHelper.bindThemeButton(this, findViewById(R.id.btnRegisterTheme))
+        val btnTabLogin = findViewById<MaterialButton>(R.id.btnRegisterTabLogin)
+        btnRoleUser = findViewById(R.id.btnRoleUser)
+        btnRoleChef = findViewById(R.id.btnRoleChef)
+        tvRegisterRoleHint = findViewById(R.id.tvRegisterRoleHint)
+        etName = findViewById(R.id.etRegisterName)
+        etEmail = findViewById(R.id.etRegisterEmail)
+        etPassword = findViewById(R.id.etRegisterPassword)
+        etConfirmPassword = findViewById(R.id.etRegisterConfirmPassword)
+        tvRegisterStatus = findViewById(R.id.tvRegisterStatus)
+        btnSubmit = findViewById(R.id.btnRegisterSubmit)
+        btnGoogle = findViewById(R.id.btnRegisterGoogle)
+        btnGuest = findViewById(R.id.btnRegisterGuest)
         val tvPromptLogin = findViewById<TextView>(R.id.tvPromptLogin)
 
+        btnRoleUser.setOnClickListener { selectRole(UserPreferencesManager.ROLE_USER) }
+        btnRoleChef.setOnClickListener { selectRole(UserPreferencesManager.ROLE_CHEF) }
+        selectRole(UserPreferencesManager.ROLE_USER)
+
         btnBack.setOnClickListener {
+            FirebaseAuthHelper.clearUnverifiedSession()
+            if (isTaskRoot) {
+                startActivity(Intent(this, OnboardingActivity::class.java))
+            }
             finish()
         }
 
         btnSubmit.setOnClickListener {
-            val name = etName.text.toString().trim()
-            val email = etEmail.text.toString().trim()
-            val password = etPassword.text.toString().trim()
-            val confirm = etConfirmPassword.text.toString().trim()
-
-            if (name.isEmpty() || email.isEmpty() || password.isEmpty() || confirm.isEmpty()) {
-                Toast.makeText(this, "Please fill in all registration fields", Toast.LENGTH_SHORT).show()
-            } else if (password != confirm) {
-                Toast.makeText(this, "Passwords do not match", Toast.LENGTH_SHORT).show()
-            } else {
-                RecipeRepository.saveUserSession(this, name, email)
-                UserPreferencesManager.saveUserSession(this, name, isLoggedIn = true)
-                Toast.makeText(this, "Account registered successfully for $name!", Toast.LENGTH_LONG).show()
-                finish()
-            }
+            attemptRegister()
         }
 
         btnGoogle.setOnClickListener {
-            showGoogleAccountPicker(isRegister = true)
+            attemptGoogleSignUp()
         }
 
         btnGuest.setOnClickListener {
-            RecipeRepository.saveUserSession(this, "Guest Chef", "guest.chef@cookingapp.io")
-            UserPreferencesManager.saveUserSession(this, "Guest Chef", isLoggedIn = true)
-            Toast.makeText(this, "Welcome, Guest Chef! You can start exploring recipes now.", Toast.LENGTH_SHORT).show()
+            FirebaseAuthHelper.signOutAndResetLocal(this)
+            Toast.makeText(
+                this,
+                "Continuing as Guest Chef (local mode). Sign up anytime to sync with Firebase.",
+                Toast.LENGTH_SHORT
+            ).show()
+            if (isFromOnboarding || isTaskRoot) {
+                val intent = Intent(this, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+                startActivity(intent)
+            }
             finish()
         }
 
-        tvPromptLogin.setOnClickListener {
-            val intent = Intent(this, LoginActivity::class.java)
+        val openLogin = View.OnClickListener {
+            FirebaseAuthHelper.clearUnverifiedSession()
+            val intent = Intent(this, LoginActivity::class.java).apply {
+                putExtra(LoginActivity.EXTRA_FROM_ONBOARDING, isFromOnboarding)
+            }
             startActivity(intent)
             finish()
         }
+        btnTabLogin.setOnClickListener(openLogin)
+        tvPromptLogin.setOnClickListener(openLogin)
     }
 
-    private fun showGoogleAccountPicker(isRegister: Boolean) {
-        val googleAccounts = arrayOf(
-            Pair("Alex Chen", "alex.chen.cooks@gmail.com"),
-            Pair("Sarah Miller", "sarah.m.recipes@gmail.com"),
-            Pair("Enter custom Google Account", "")
-        )
-        val displayOptions = googleAccounts.map {
-            if (it.second.isNotEmpty()) "${it.first} (${it.second})" else it.first
-        }.toTypedArray()
+    private fun selectRole(role: String) {
+        selectedRole = if (role == UserPreferencesManager.ROLE_CHEF) {
+            UserPreferencesManager.ROLE_CHEF
+        } else {
+            UserPreferencesManager.ROLE_USER
+        }
+        val primaryColor = ContextCompat.getColor(this, R.color.primary_color)
+        val inactiveBg = ContextCompat.getColor(this, R.color.secondary_tint)
+        val whiteColor = ContextCompat.getColor(this, R.color.white)
 
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.dialog_google_accounts_title)
-            .setIcon(R.drawable.ic_google)
-            .setItems(displayOptions) { _, which ->
-                if (which < 2) {
-                    val (name, email) = googleAccounts[which]
-                    RecipeRepository.saveUserSession(this, name, email)
-                    UserPreferencesManager.saveUserSession(this, name, isLoggedIn = true)
-                    val actionMsg = if (isRegister) "Account created with Google" else "Signed in with Google"
-                    Toast.makeText(this, "$actionMsg as $name!", Toast.LENGTH_SHORT).show()
-                    finish()
-                } else {
-                    promptCustomGoogleAccount(isRegister)
-                }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        if (selectedRole == UserPreferencesManager.ROLE_CHEF) {
+            btnRoleChef.backgroundTintList = ColorStateList.valueOf(primaryColor)
+            btnRoleChef.setTextColor(whiteColor)
+            btnRoleUser.backgroundTintList = ColorStateList.valueOf(inactiveBg)
+            btnRoleUser.setTextColor(primaryColor)
+            tvRegisterRoleHint.setText(R.string.role_hint_chef)
+        } else {
+            btnRoleUser.backgroundTintList = ColorStateList.valueOf(primaryColor)
+            btnRoleUser.setTextColor(whiteColor)
+            btnRoleChef.backgroundTintList = ColorStateList.valueOf(inactiveBg)
+            btnRoleChef.setTextColor(primaryColor)
+            tvRegisterRoleHint.setText(R.string.role_hint_user)
+        }
+        btnRoleUser.invalidate()
+        btnRoleChef.invalidate()
     }
 
-    private fun promptCustomGoogleAccount(isRegister: Boolean) {
-        val input = EditText(this).apply {
-            hint = "e.g. yourname@gmail.com"
-            inputType = android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
-            setPadding(48, 32, 48, 32)
+    private fun attemptRegister() {
+        val name = etName.text.toString().trim()
+        val email = etEmail.text.toString().trim()
+        val password = etPassword.text.toString()
+        val confirm = etConfirmPassword.text.toString()
+
+        AuthInputValidator.validateDisplayName(name)?.let { err ->
+            showStatusMessage(err, isError = true)
+            etName.requestFocus()
+            return
+        }
+        AuthInputValidator.validateEmail(email)?.let { err ->
+            showStatusMessage(err, isError = true)
+            etEmail.requestFocus()
+            return
+        }
+        AuthInputValidator.validatePassword(password)?.let { err ->
+            showStatusMessage(err, isError = true)
+            etPassword.requestFocus()
+            return
+        }
+        AuthInputValidator.validateConfirmPassword(password, confirm)?.let { err ->
+            showStatusMessage(err, isError = true)
+            etConfirmPassword.requestFocus()
+            return
         }
 
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
-            .setTitle("Enter Google Email")
-            .setIcon(R.drawable.ic_google)
-            .setView(input)
-            .setPositiveButton("Continue") { _, _ ->
-                val enteredEmail = input.text.toString().trim()
-                if (enteredEmail.isNotEmpty() && enteredEmail.contains("@")) {
-                    val derivedName = enteredEmail.substringBefore("@")
-                        .replace(".", " ")
-                        .split(" ")
-                        .joinToString(" ") { it.replaceFirstChar { char -> char.uppercase() } }
-                    RecipeRepository.saveUserSession(this, derivedName, enteredEmail)
-                    UserPreferencesManager.saveUserSession(this, derivedName, isLoggedIn = true)
-                    val actionMsg = if (isRegister) "Account created with Google" else "Signed in with Google"
-                    Toast.makeText(this, "$actionMsg as $derivedName!", Toast.LENGTH_SHORT).show()
-                    finish()
-                } else {
-                    Toast.makeText(this, "Please enter a valid Google email", Toast.LENGTH_SHORT).show()
+        setLoadingState(true)
+        tvRegisterStatus.visibility = View.GONE
+
+        lifecycleScope.launch {
+            val result = FirebaseAuthHelper.registerWithEmail(
+                name = name,
+                email = email,
+                password = password,
+                context = this@RegisterActivity,
+                selectedRole = selectedRole
+            )
+            when (result) {
+                is RegisterResult.VerificationEmailSent -> {
+                    setLoadingState(false)
+                    showVerificationSentDialog(result.email)
+                }
+
+                is RegisterResult.Failure -> {
+                    setLoadingState(false)
+                    showStatusMessage(result.message, isError = true)
                 }
             }
-            .setNegativeButton(android.R.string.cancel, null)
+        }
+    }
+
+    private fun showVerificationSentDialog(email: String) {
+        val roleLabel = if (selectedRole == UserPreferencesManager.ROLE_CHEF) {
+            "Chef (Menu Creator)"
+        } else {
+            "User (Home Cook)"
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.dialog_verify_email_title)
+            .setMessage(
+                getString(R.string.dialog_verify_email_register_msg, email) +
+                    "\n\nSelected Account Role: $roleLabel"
+            )
+            .setCancelable(false)
+            .setPositiveButton(R.string.btn_go_to_login) { _, _ ->
+                FirebaseAuthHelper.clearUnverifiedSession()
+                val intent = Intent(this, LoginActivity::class.java).apply {
+                    putExtra(LoginActivity.EXTRA_PREFILL_EMAIL, email)
+                    putExtra(LoginActivity.EXTRA_FROM_ONBOARDING, isFromOnboarding)
+                }
+                startActivity(intent)
+                finish()
+            }
+            .setNeutralButton(R.string.btn_resend_verification) { _, _ ->
+                lifecycleScope.launch {
+                    val resend = FirebaseAuthHelper.resendVerificationEmail()
+                    if (resend.isSuccess) {
+                        Toast.makeText(this@RegisterActivity, R.string.toast_verification_resent, Toast.LENGTH_LONG).show()
+                    } else {
+                        val err = resend.exceptionOrNull()?.message ?: "Could not resend verification email."
+                        Toast.makeText(this@RegisterActivity, err, Toast.LENGTH_LONG).show()
+                    }
+                    showVerificationSentDialog(email)
+                }
+            }
             .show()
+    }
+
+    private fun attemptGoogleSignUp() {
+        setLoadingState(true, isGoogle = true)
+        tvRegisterStatus.visibility = View.GONE
+
+        lifecycleScope.launch {
+            val result = FirebaseAuthHelper.signInWithGoogle(
+                activityContext = this@RegisterActivity,
+                selectedRole = selectedRole
+            )
+            when (result) {
+                is SignInResult.Success -> {
+                    setLoadingState(false)
+                    routeAfterAuth(result)
+                }
+
+                is SignInResult.GoogleSetupRequired -> {
+                    setLoadingState(false)
+                    MaterialAlertDialogBuilder(this@RegisterActivity)
+                        .setTitle(R.string.dialog_google_setup_title)
+                        .setMessage(result.message)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+
+                SignInResult.Cancelled -> {
+                    setLoadingState(false)
+                }
+
+                is SignInResult.EmailNotVerified -> {
+                    setLoadingState(false)
+                    showVerificationSentDialog(result.email)
+                }
+
+                is SignInResult.Failure -> {
+                    setLoadingState(false)
+                    showStatusMessage(result.message, isError = true)
+                }
+            }
+        }
+    }
+
+    private fun routeAfterAuth(result: SignInResult.Success) {
+        UserPreferencesManager.saveRememberedRoleForAccount(
+            context = this,
+            uid = result.uid,
+            email = result.email,
+            role = result.role
+        )
+        val syncNote = if (result.syncResult.success) {
+            result.syncResult.message
+        } else {
+            "Signed in! (${result.syncResult.message})"
+        }
+        val greetingPrefix = when (result.role) {
+            UserPreferencesManager.ROLE_ADMIN -> "Welcome, Admin"
+            UserPreferencesManager.ROLE_CHEF -> "Welcome, Chef"
+            else -> "Welcome"
+        }
+        Toast.makeText(
+            this,
+            "$greetingPrefix ${result.displayName}! $syncNote",
+            Toast.LENGTH_LONG
+        ).show()
+
+        val clearBackStack = isFromOnboarding || isTaskRoot
+        ChefBottomNavHelper.routeByRole(this, role = result.role, clearBackStack = clearBackStack)
+        finish()
+    }
+
+    private fun setLoadingState(loading: Boolean, isGoogle: Boolean = false) {
+        btnSubmit.isEnabled = !loading
+        btnGoogle.isEnabled = !loading
+        btnGuest.isEnabled = !loading
+        btnRoleUser.isEnabled = !loading
+        btnRoleChef.isEnabled = !loading
+        btnSubmit.text = getString(if (loading && !isGoogle) R.string.btn_creating_account else R.string.btn_register_submit)
+        btnGoogle.text = getString(if (loading && isGoogle) R.string.btn_google_signing_in else R.string.btn_register_google)
+    }
+
+    private fun showStatusMessage(message: String, isError: Boolean) {
+        tvRegisterStatus.text = message
+        tvRegisterStatus.setTextColor(
+            ContextCompat.getColor(
+                this,
+                if (isError) R.color.favorite_red else R.color.primary_color
+            )
+        )
+        tvRegisterStatus.visibility = View.VISIBLE
     }
 }

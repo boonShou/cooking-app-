@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">美食食谱助手</string>
+    <string name="onboarding_title">让我们一起烹饪美味佳肴！</string>
+    <string name="onboarding_subtitle">每天制作新鲜料理，享受健康美味的生活方式</string>
+    <string name="btn_lets_cooking">开始烹饪 🍲</string>
+
+    <string name="home_greeting_m">下午好，</string>
+    <string name="home_username">访客厨师</string>
+    <string name="home_title_question">今天想做什么菜？</string>
+    <string name="search_hint_cook">搜索想做的食谱…</string>
+    <string name="section_popular_lunch">人气推荐</string>
+    <string name="btn_lets_cook">开始做菜</string>
+    <string name="category_all">全部</string>
+    <string name="cat_western">西餐</string>
+    <string name="cat_dessert">甜品</string>
+    <string name="cat_pizza">披萨</string>
+    <string name="cat_burger">汉堡</string>
+    <string name="cat_coffee">咖啡</string>
+    <string name="cat_asian">亚洲菜</string>
+    <string name="cat_drinks">饮品</string>
+    <string name="cat_beef">牛肉</string>
+    <string name="cat_chicken">鸡肉</string>
+    <string name="cat_seafood">海鲜</string>
+    <string name="cat_pasta">意面</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">首页</string>
+    <string name="nav_plan">计划</string>
+    <string name="nav_explore">探索</string>
+    <string name="nav_saved">收藏</string>
+    <string name="nav_profile">我的</string>
+    <string name="nav_chef_studio">工作室</string>
+    <string name="nav_chef_my_menus">我的菜单</string>
+    <string name="nav_chef_create">创建 +</string>
+    <string name="nav_chef_inspiration">灵感</string>
+
+    <!-- Recipe Detail -->
+    <string name="time_label">烹饪时间</string>
+    <string name="calories_label">菜品分类</string>
+    <string name="rating_label">评分</string>
+    <string name="section_description">菜品简介</string>
+    <string name="section_ingredients">食材清单</string>
+    <string name="section_instructions">详细步骤</string>
+    <string name="steps_table_col_step">步骤</string>
+    <string name="steps_table_col_instruction">烹饪说明</string>
+    <string name="steps_table_col_done">完成</string>
+    <string name="steps_progress_badge">已完成 %1$d / %2$d</string>
+    <string name="steps_all_done_badge">全部 %1$d 步完成 ✓</string>
+    <string name="btn_ask_ai_chef">问 AI 厨师</string>
+    <string name="btn_schedule_to_cook">📅 加入烹饪计划</string>
+
+    <!-- Saved -->
+    <string name="saved_title">收藏食谱 ❤️</string>
+    <string name="saved_subtitle">您收藏的精选美味</string>
+    <string name="search_saved_hint">搜索收藏的食谱…</string>
+    <string name="empty_home_recipes">暂无匹配的食谱。\n点击上方 + 扫描或添加新食谱！</string>
+    <string name="empty_saved_recipes">暂无收藏的食谱。\n点击任意食谱上的爱心图标即可收藏！</string>
+
+    <!-- Profile & Preferences -->
+    <string name="profile_title">个人中心</string>
+    <string name="profile_name">访客厨师</string>
+    <string name="profile_email">登录或注册以云端同步食谱</string>
+    <string name="profile_bio">家庭大厨 &amp; 美食探索者 🍳</string>
+    <string name="stat_saved_label">已收藏</string>
+    <string name="stat_cooked_label">已烹饪</string>
+    <string name="stat_streak_label">连续天数</string>
+    <string name="btn_login">登录</string>
+    <string name="btn_signup">注册账号</string>
+    <string name="btn_logout">退出登录</string>
+    <string name="account_options">账号设置</string>
+    <string name="btn_edit_account_profile">⚙️ 编辑账号与个人资料</string>
+    <string name="btn_profile_add_recipe">扫描或添加新食谱 📷</string>
+    <string name="btn_open_admin_dashboard">🛡️ 打开管理员控制台</string>
+    <string name="btn_profile_add_chef_menu">👨‍🍳 创建 / 扫描主厨菜单</string>
+    <string name="btn_profile_add_user_recipe">✍️ 创建并分享家常食谱</string>
+    <string name="role_badge_user">👤 家庭用户 (普通用户)</string>
+    <string name="role_badge_chef">👨‍🍳 认证主厨</string>
+    <string name="role_badge_admin">🛡️ 系统管理员</string>
+    <string name="profile_status_verified_sync">☁️ 自动同步已启用 • 已是最新</string>
+    <string name="profile_status_auto_syncing">☁️ 正在自动同步至 Firebase…</string>
+    <string name="profile_status_auto_sync_offline">☁️ 待同步 • 已保存至本地</string>
+    <string name="profile_status_guest_local">本地访客模式 • 登录开启云端自动同步</string>
+    <string name="dialog_logout_title">确定退出登录？</string>
+    <string name="dialog_logout_msg">您的个人食谱、分类与饮食计划已安全同步至 Firebase 账号。退出后本机将切换回访客模式。</string>
+
+    <string name="prefs_card_title">烹饪偏好设置 ⚙️</string>
+    <string name="prefs_card_subtitle">本地保存，重启应用后自动生效</string>
+    <string name="prefs_chef_name_label">厨师昵称</string>
+    <string name="prefs_chef_name_hint">输入您的显示昵称…</string>
+    <string name="prefs_btn_save_name">保存</string>
+    <string name="prefs_dietary_label">饮食偏好</string>
+    <string name="dietary_all">全部</string>
+    <string name="dietary_halal">清真</string>
+    <string name="dietary_vegetarian">素食</string>
+    <string name="dietary_healthy">健康轻食</string>
+    <string name="prefs_voice_switch_label">烹饪时自动开启语音播报</string>
+    <string name="prefs_default_reminder_label">默认备餐提醒</string>
+    <string name="prefs_ai_engine_label">AI 厨师引擎 (离线 / 自定义 API) 🧠</string>
+    <string name="prefs_btn_save">保存偏好</string>
+    <string name="prefs_btn_reset">恢复默认</string>
+    <string name="toast_prefs_saved">偏好设置已保存</string>
+    <string name="toast_prefs_reset">已恢复默认设置</string>
+
+    <!-- Auth -->
+    <string name="tab_auth_login">登录</string>
+    <string name="tab_auth_register">注册</string>
+    <string name="login_title">欢迎回来 👋</string>
+    <string name="login_subtitle">登录以保存并同步您喜爱的食谱</string>
+    <string name="login_subtitle_firebase">使用已验证账号登录，同步您的个人食谱与分类</string>
+    <string name="label_email">电子邮箱</string>
+    <string name="hint_email">请输入您的邮箱…</string>
+    <string name="label_password">密码</string>
+    <string name="hint_password">请输入您的密码…</string>
+    <string name="btn_forgot_password">忘记密码？</string>
+    <string name="prompt_register">还没有账号？点击注册</string>
+    <string name="register_title">创建账号 ✨</string>
+    <string name="register_subtitle">加入热爱烹饪的美食社区</string>
+    <string name="register_subtitle_firebase">创建您的个人厨师账号 — 我们将发送邮箱验证链接</string>
+    <string name="label_fullname">姓名 / 昵称</string>
+    <string name="hint_fullname">请输入您的姓名…</string>
+    <string name="label_confirm_password">确认密码</string>
+    <string name="hint_confirm_password">请再次输入密码…</string>
+    <string name="btn_register_submit">注册账号</string>
+    <string name="prompt_login">已有账号？立即登录</string>
+    <string name="divider_or_continue_with">或使用以下方式继续</string>
+    <string name="btn_register_google">使用 Google 注册</string>
+    <string name="btn_register_guest">以访客厨师继续 🍳</string>
+    <string name="btn_login_google">使用 Google 登录</string>
+    <string name="btn_login_guest">以访客厨师继续 🍳</string>
+    <string name="label_account_role">账号身份</string>
+    <string name="role_pill_user">👤 普通用户 (家庭烹饪)</string>
+    <string name="role_pill_chef">👨‍🍳 认证主厨 (菜单创作者)</string>
+    <string name="role_hint_user">浏览主厨与用户共享食谱库、使用 AI 厨师、安排餐食计划并分享家常菜。</string>
+    <string name="role_hint_chef">创建、AI 扫描并发布官方精选菜单到主厨库，供所有用户烹饪。</string>
+    <string name="dialog_choose_role_title">选择您的账号身份</string>
+    <string name="btn_continue_role">继续</string>
+
+    <!-- Explore & Shared Libraries -->
+    <string name="explore_title">探索与 AI 菜单</string>
+    <string name="explore_subtitle">发现海量全球菜品、饮品与 Gemini AI 厨师</string>
+    <string name="explore_tab_chef_library">👨‍🍳 主厨库</string>
+    <string name="explore_tab_user_share">🤝 用户分享</string>
+    <string name="explore_tab_global_online">🌐 全球菜谱</string>
+    <string name="explore_subtitle_chef_library">由认证主厨发布的官方精选菜单</string>
+    <string name="explore_subtitle_user_share">社区家庭用户互相分享的美味家常食谱</string>
+    <string name="explore_section_chef_library">👨‍🍳 主厨精选库</string>
+    <string name="explore_section_user_share">🤝 用户共享食谱库</string>
+    <string name="explore_ai_card_title">全球 AI 厨师 ✨</string>
+    <string name="explore_ai_card_subtitle">随时向 AI 厨师提问，或定制专属食谱一键保存</string>
+    <string name="explore_ai_hint">向 AI 厨师提问或生成定制菜谱…</string>
+    <string name="explore_btn_search">搜索</string>
+    <string name="explore_btn_ask_ai">问 AI</string>
+    <string name="explore_btn_refresh_new">↻ 换一批</string>
+    <string name="explore_btn_save_to_menu">+ 保存到菜单</string>
+    <string name="explore_btn_saved_check">已保存 ✓</string>
+    <string name="explore_country_label">国家 / 菜系</string>
+    <string name="explore_country_all">🌍 全部国家</string>
+    <string name="explore_search_hint">搜索菜品或饮品…</string>
+    <string name="explore_search_hint_chef">搜索主厨菜单…</string>
+    <string name="explore_search_hint_user_share">搜索用户分享食谱…</string>
+
+    <!-- Add Recipe -->
+    <string name="add_recipe_header_title">添加新食谱</string>
+    <string name="create_chef_menu_header_title">创建主厨菜单</string>
+    <string name="edit_chef_menu_header_title">编辑主厨菜单</string>
+    <string name="edit_recipe_header_title">编辑食谱</string>
+    <string name="tab_ai_scan">✨ AI 扫描 (PDF / 多图)</string>
+    <string name="tab_manual_entry">✍️ 手动录入</string>
+    <string name="btn_save_recipe_clean">保存食谱</string>
+    <string name="btn_publish_chef_menu">👨‍🍳 发布到主厨库</string>
+    <string name="btn_save_chef_draft">保存为主厨草稿</string>
+    <string name="btn_save_and_share_recipe">🤝 保存并分享食谱</string>
+    <string name="toggle_publish_chef_title">👨‍🍳 发布到主厨库</string>
+    <string name="toggle_share_community_title">🤝 分享至用户共享库</string>
+
+    <!-- Meal Planner -->
+    <string name="planner_title">餐食计划与提醒 📅</string>
+    <string name="planner_subtitle">安排每日菜谱，提前获取食材清单与烹饪闹钟</string>
+    <string name="planner_select_dish_label">选择要烹饪的菜品</string>
+    <string name="planner_date_label">📅 烹饪日期</string>
+    <string name="planner_time_label">⏰ 预约时间</string>
+    <string name="btn_save_cooking_schedule">保存烹饪计划 🔔</string>
+    <string name="planner_upcoming_meals_title">即将开始的烹饪计划</string>
+
+    <!-- Smart Assistant & Categories -->
+    <string name="assistant_title">智能厨房助手 ✨</string>
+    <string name="title_categories">菜品分类</string>
+    <string name="see_all">查看全部</string>
+    <string name="title_explore_categories">探索分类</string>
+    <string name="account_settings_title">账号与个人资料设置</string>
+    <string name="btn_save_account_profile">💾 保存资料并同步</string>
+
+    <!-- Home Banners & Chef Studio & Admin -->
+    <string name="home_greeting_user">你好，</string>
+    <string name="home_greeting_chef">主厨工作室，</string>
+    <string name="home_greeting_admin">管理控制台，</string>
+    <string name="chef_studio_badge">认证主厨工作室 👨‍🍳</string>
+    <string name="chef_studio_title">主厨工作室</string>
+    <string name="chef_analytics_title">主厨数据概览</string>
+    <string name="chef_stat_published">已发布</string>
+    <string name="chef_stat_drafts">草稿</string>
+    <string name="chef_stat_saves">总触达</string>
+    <string name="chef_quick_actions_title">快速创建菜单</string>
+    <string name="chef_quick_pdf_title">扫描 PDF 食谱书</string>
+    <string name="chef_quick_photo_title">多图批量扫描</string>
+    <string name="chef_quick_manual_title">手动菜单编辑器</string>
+    <string name="chef_recent_menus_title">最近菜单</string>
+    <string name="chef_view_all_menus">管理全部 →</string>
+    <string name="chef_my_menus_title">我的菜单库</string>
+    <string name="chef_filter_all">全部</string>
+    <string name="chef_filter_published">🌍 已发布</string>
+    <string name="chef_filter_drafts">📝 草稿</string>
+    <string name="chef_inspiration_title">主厨灵感 🌍</string>
+    <string name="admin_dashboard_title">🛡️ 管理员控制台</string>
+    <string name="admin_dashboard_subtitle">管理用户、角色与公开食谱库</string>
+    <string name="admin_btn_app_home">首页</string>
+    <string name="admin_btn_refresh">↻ 刷新</string>
+    <string name="admin_stat_total_users">总用户数</string>
+    <string name="admin_stat_verified_chefs">认证主厨</string>
+    <string name="admin_stat_chef_menus">主厨库</string>
+    <string name="admin_stat_user_shared">用户分享</string>
+    <string name="admin_tab_users">👥 用户</string>
+    <string name="admin_tab_chef_lib">👨‍🍳 主厨库</string>
+    <string name="admin_tab_user_share">🤝 共享库</string>
+
+    <!-- Global Theme & Multi-Language Customization -->
+    <string name="appearance_card_title">🎨 外观与语言</string>
+    <string name="appearance_card_subtitle">全局切换白色/黑色主题与应用显示语言</string>
+    <string name="appearance_theme_label">背景主题</string>
+    <string name="theme_light">☀️ 白色 (浅色)</string>
+    <string name="theme_dark">🌙 黑色 (深色)</string>
+    <string name="theme_system">📱 跟随系统</string>
+    <string name="appearance_language_label">应用语言 (12 种语言)</string>
+    <string name="lang_system_default">🌐 跟随系统</string>
+    <string name="btn_language_short">🌐 语言</string>
+    <string name="dialog_choose_language_title">选择应用语言</string>
+    <string name="desc_toggle_theme">切换浅色或深色主题</string>
+    <string name="toast_theme_switched_light">已切换至浅色（白色）主题 ☀️</string>
+    <string name="toast_theme_switched_dark">已切换至深色（黑色）主题 🌙</string>
+    <string name="toast_theme_switched_system">主题已设为跟随系统 📱</string>
+    <string name="toast_language_updated">应用语言已切换为 %1$s</string>
+    <string name="chef_btn_build">+ 创建</string>
+</resources>

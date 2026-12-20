@@ -93,6 +93,7 @@ class MealPlannerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_meal_planner)
+        AppLanguageUiHelper.bindLanguageButton(this, findViewById(R.id.btnPlannerLanguage))
 
         val mainView = findViewById<View>(R.id.mainMealPlanner)
         ViewCompat.setOnApplyWindowInsetsListener(mainView) { v, insets ->

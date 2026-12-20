@@ -63,7 +63,8 @@ object CloudAiChefClient {
         recipe: Recipe?,
         currentStepIndex: Int,
         dietaryMode: String,
-        learnedMistakes: List<CookingMistakeRecord>
+        learnedMistakes: List<CookingMistakeRecord>,
+        responseLanguageLabel: String = "English"
     ): String {
         val recipeBlock = if (recipe != null) {
             val ingredientsText = recipe.ingredients.take(15).joinToString(", ") { it.trim() }
@@ -92,7 +93,8 @@ object CloudAiChefClient {
             .joinToString("\n") { "- ${it.displayLabel} (${it.count}x on ${it.recipeTitle}): ${it.preventionTip}" }
             .ifBlank { "None recorded yet." }
 
-        return "$SYSTEM_ROLE\n\nActive Recipe & User Context:\n$recipeBlock\n\nPast Cooking Mistakes:\n$mistakesBlock"
+        val langLine = "Respond in ${responseLanguageLabel.ifBlank { "English" }}."
+        return "$SYSTEM_ROLE $langLine\n\nActive Recipe & User Context:\n$recipeBlock\n\nPast Cooking Mistakes:\n$mistakesBlock"
     }
 
     fun buildGeminiRequestBody(systemContext: String, userQuery: String): String {
@@ -178,12 +180,19 @@ object CloudAiChefClient {
         val model = UserPreferencesManager.getCustomApiModel(appContext)
         val endpoint = UserPreferencesManager.getCustomApiEndpoint(appContext)
         val dietaryMode = UserPreferencesManager.getDietaryMode(appContext)
+        val languageLabel = UserPreferencesManager.getAppLanguageLabel(appContext)
 
         if (apiKey.isBlank()) {
             return Result.failure(IllegalStateException("No API key saved in Cooking Preferences."))
         }
 
-        val systemContext = buildSystemContext(recipe, currentStepIndex, dietaryMode, learnedMistakes)
+        val systemContext = buildSystemContext(
+            recipe = recipe,
+            currentStepIndex = currentStepIndex,
+            dietaryMode = dietaryMode,
+            learnedMistakes = learnedMistakes,
+            responseLanguageLabel = languageLabel
+        )
         return executeRequest(
             provider = provider,
             apiKey = apiKey,
@@ -210,6 +219,33 @@ object CloudAiChefClient {
             customEndpoint = customEndpoint.trim(),
             systemContext = "You are a connectivity test assistant. Reply briefly.",
             userQuery = "Reply with OK."
+        )
+    }
+
+    /**
+     * Lightweight structured prompt helper for non-chat AI features (e.g. AI Category Logo Designer).
+     * Returns failure immediately if the user has not configured a Cloud API key.
+     */
+    suspend fun generateStructuredPrompt(
+        context: Context,
+        systemPrompt: String,
+        userPrompt: String
+    ): Result<String> {
+        val appContext = context.applicationContext
+        val provider = UserPreferencesManager.getCustomApiProvider(appContext)
+        val apiKey = UserPreferencesManager.getCustomApiKey(appContext)
+        val model = UserPreferencesManager.getCustomApiModel(appContext)
+        val endpoint = UserPreferencesManager.getCustomApiEndpoint(appContext)
+        if (apiKey.isBlank()) {
+            return Result.failure(IllegalStateException("No Cloud API key configured."))
+        }
+        return executeRequest(
+            provider = provider,
+            apiKey = apiKey,
+            model = model.trim().ifBlank { defaultModelForProvider(provider) },
+            customEndpoint = endpoint,
+            systemContext = systemPrompt,
+            userQuery = userPrompt
         )
     }
 

@@ -13,6 +13,23 @@
             </InsightsFilterSettings>
           </value>
         </entry>
+        <entry key="Firebase Crashlytics">
+          <value>
+            <InsightsFilterSettings>
+              <option name="connection">
+                <ConnectionSetting>
+                  <option name="appId" value="com.example.cookingrecipeui" />
+                  <option name="mobileSdkAppId" value="1:458249163597:android:d564f919b0c19f9b2c5d04" />
+                  <option name="projectId" value="cookingrecipeui" />
+                  <option name="projectNumber" value="458249163597" />
+                </ConnectionSetting>
+              </option>
+              <option name="signal" value="SIGNAL_UNSPECIFIED" />
+              <option name="timeIntervalDays" value="THIRTY_DAYS" />
+              <option name="visibilityType" value="ALL" />
+            </InsightsFilterSettings>
+          </value>
+        </entry>
       </map>
     </option>
   </component>

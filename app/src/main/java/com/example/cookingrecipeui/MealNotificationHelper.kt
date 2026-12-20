@@ -23,6 +23,29 @@ object MealNotificationHelper {
     const val CHANNEL_MEAL_REMINDERS = "meal_reminders_high_v2"
     const val CHANNEL_PREP_UPDATES = "prep_updates_high_v2"
 
+    /**
+     * Re-registers all upcoming local AlarmManager meal reminders after restoring
+     * `scheduled_meals` from cloud sync or an offline JSON backup on a new device.
+     */
+    fun rearmUpcomingMealAlarms(
+        context: Context,
+        meals: List<ScheduledMeal>,
+        nowMillis: Long = System.currentTimeMillis()
+    ): Int {
+        var armed = 0
+        meals.forEach { meal ->
+            if (meal.scheduledTimeMillis > nowMillis) {
+                try {
+                    MealReminderReceiver.scheduleMealAlarms(context.applicationContext, meal)
+                    armed++
+                } catch (_: Throwable) {
+                    // Best-effort alarm registration
+                }
+            }
+        }
+        return armed
+    }
+
     fun createNotificationChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

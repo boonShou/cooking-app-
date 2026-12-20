@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cooking Recipe UI</string>
+    <string name="onboarding_title">Cuisinons quelque chose de délicieux !</string>
+    <string name="onboarding_subtitle">Cuisinez des plats frais chaque jour et profitez d\'une vie saine et savoureuse</string>
+    <string name="btn_lets_cooking">C\'est parti ! 🍲</string>
+
+    <string name="home_greeting_m">Bonjour,</string>
+    <string name="home_username">Chef Invité</string>
+    <string name="home_title_question">Que cuisine-t-on aujourd\'hui ?</string>
+    <string name="search_hint_cook">Rechercher une recette…</string>
+    <string name="section_popular_lunch">Plats Populaires</string>
+    <string name="btn_lets_cook">Cuisiner</string>
+    <string name="category_all">Tout</string>
+    <string name="cat_western">Occidental</string>
+    <string name="cat_dessert">Dessert</string>
+    <string name="cat_pizza">Pizza</string>
+    <string name="cat_burger">Burger</string>
+    <string name="cat_coffee">Café</string>
+    <string name="cat_asian">Asiatique</string>
+    <string name="cat_drinks">Boissons</string>
+    <string name="cat_beef">Bœuf</string>
+    <string name="cat_chicken">Poulet</string>
+    <string name="cat_seafood">Fruits de mer</string>
+    <string name="cat_pasta">Pâtes</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_plan">Planning</string>
+    <string name="nav_explore">Explorer</string>
+    <string name="nav_saved">Favoris</string>
+    <string name="nav_profile">Profil</string>
+    <string name="nav_chef_studio">Studio</string>
+    <string name="nav_chef_my_menus">Mes Menus</string>
+    <string name="nav_chef_create">Créer +</string>
+    <string name="nav_chef_inspiration">Idées</string>
+
+    <!-- Recipe Detail -->
+    <string name="time_label">Temps</string>
+    <string name="calories_label">Catégorie</string>
+    <string name="rating_label">Note</string>
+    <string name="section_description">Description</string>
+    <string name="section_ingredients">Ingrédients</string>
+    <string name="section_instructions">Instructions Étape par Étape</string>
+    <string name="steps_table_col_step">Étape</string>
+    <string name="steps_table_col_instruction">Instruction</string>
+    <string name="steps_table_col_done">Fait</string>
+    <string name="steps_progress_badge">%1$d / %2$d Fait</string>
+    <string name="steps_all_done_badge">Toutes %1$d Faites ✓</string>
+    <string name="btn_ask_ai_chef">Demander au Chef IA</string>
+    <string name="btn_schedule_to_cook">📅 Planifier ce Plat</string>
+
+    <!-- Saved -->
+    <string name="saved_title">Recettes Favorites ❤️</string>
+    <string name="saved_subtitle">Votre collection de plats préférés</string>
+    <string name="search_saved_hint">Rechercher dans les favoris…</string>
+
+    <!-- Profile & Preferences -->
+    <string name="profile_title">Profil Utilisateur</string>
+    <string name="profile_name">Chef Invité</string>
+    <string name="profile_email">Connectez-vous pour synchroniser vos recettes</string>
+    <string name="stat_saved_label">Favoris</string>
+    <string name="stat_cooked_label">Cuisinés</string>
+    <string name="stat_streak_label">Série</string>
+    <string name="btn_login">Connexion</string>
+    <string name="btn_signup">Inscription</string>
+    <string name="btn_logout">Déconnexion</string>
+    <string name="account_options">Paramètres du Compte</string>
+    <string name="btn_edit_account_profile">⚙️ Modifier le Compte &amp; Profil</string>
+    <string name="btn_profile_add_recipe">Scanner ou Ajouter une Recette 📷</string>
+    <string name="btn_open_admin_dashboard">🛡️ Ouvrir le Panneau Admin</string>
+    <string name="role_badge_user">👤 Cuisinier Maison (Utilisateur)</string>
+    <string name="role_badge_chef">👨‍🍳 Chef Vérifié</string>
+    <string name="role_badge_admin">🛡️ Administrateur</string>
+    <string name="prefs_card_title">Préférences Culinaires ⚙️</string>
+    <string name="prefs_card_subtitle">Enregistrées localement entre les sessions</string>
+    <string name="prefs_chef_name_label">Nom du Chef</string>
+    <string name="prefs_btn_save_name">Enregistrer</string>
+    <string name="prefs_dietary_label">Régime Alimentaire</string>
+    <string name="dietary_all">Tous</string>
+    <string name="dietary_halal">Halal</string>
+    <string name="dietary_vegetarian">Végétarien</string>
+    <string name="dietary_healthy">Sain</string>
+    <string name="prefs_voice_switch_label">Activer la lecture vocale en cuisinant</string>
+    <string name="prefs_default_reminder_label">Rappel par Défaut</string>
+    <string name="prefs_btn_save">Enregistrer</string>
+    <string name="prefs_btn_reset">Réinitialiser</string>
+
+    <!-- Auth -->
+    <string name="tab_auth_login">Connexion</string>
+    <string name="tab_auth_register">Inscription</string>
+    <string name="login_title">Bon Retour 👋</string>
+    <string name="login_subtitle_firebase">Connectez-vous pour synchroniser vos recettes personnelles</string>
+    <string name="label_email">Adresse E-mail</string>
+    <string name="hint_email">entrez votre e-mail…</string>
+    <string name="label_password">Mot de passe</string>
+    <string name="hint_password">entrez votre mot de passe…</string>
+    <string name="btn_forgot_password">Mot de passe oublié ?</string>
+    <string name="prompt_register">Pas encore de compte ? S\'inscrire</string>
+    <string name="register_title">Créer un Compte ✨</string>
+    <string name="label_fullname">Nom Complet</string>
+    <string name="label_confirm_password">Confirmer le Mot de passe</string>
+    <string name="btn_register_submit">Créer le Compte</string>
+    <string name="prompt_login">Déjà un compte ? Se connecter</string>
+    <string name="divider_or_continue_with">ou continuer avec</string>
+    <string name="btn_login_google">Continuer avec Google</string>
+    <string name="btn_register_google">S\'inscrire avec Google</string>
+    <string name="btn_login_guest">Continuer en tant qu\'Invité 🍳</string>
+    <string name="btn_register_guest">Continuer en tant qu\'Invité 🍳</string>
+    <string name="label_account_role">Rôle du Compte</string>
+    <string name="role_pill_user">👤 Utilisateur (Maison)</string>
+    <string name="role_pill_chef">👨‍🍳 Chef (Créateur)</string>
+    <string name="dialog_choose_role_title">Choisissez votre Rôle</string>
+    <string name="btn_continue_role">Continuer</string>
+
+    <!-- Explore, Planner, Add, Studio, Admin -->
+    <string name="explore_title">Explorer &amp; Menu IA</string>
+    <string name="explore_tab_chef_library">👨‍🍳 Chefs</string>
+    <string name="explore_tab_user_share">🤝 Partage</string>
+    <string name="explore_tab_global_online">🌐 Mondial</string>
+    <string name="explore_btn_search">Rechercher</string>
+    <string name="explore_btn_ask_ai">Demander IA</string>
+    <string name="explore_btn_refresh_new">↻ Nouveau</string>
+    <string name="add_recipe_header_title">Ajouter une Recette</string>
+    <string name="tab_ai_scan">✨ Scan IA (PDF / Photos)</string>
+    <string name="tab_manual_entry">✍️ Saisie Manuelle</string>
+    <string name="btn_save_recipe_clean">Enregistrer la Recette</string>
+    <string name="planner_title">Planificateur de Repas 📅</string>
+    <string name="btn_save_cooking_schedule">Enregistrer le Planning 🔔</string>
+    <string name="title_categories">Catégories</string>
+    <string name="see_all">Tout voir</string>
+    <string name="chef_studio_title">Studio du Chef</string>
+    <string name="admin_dashboard_title">🛡️ Panneau Admin</string>
+
+    <!-- Global Theme & Multi-Language Customization -->
+    <string name="appearance_card_title">🎨 Apparence &amp; Langue</string>
+    <string name="appearance_card_subtitle">Changez le thème Clair/Sombre et la langue partout</string>
+    <string name="appearance_theme_label">Thème d\'Arrière-plan</string>
+    <string name="theme_light">☀️ Blanc (Clair)</string>
+    <string name="theme_dark">🌙 Noir (Sombre)</string>
+    <string name="theme_system">📱 Système</string>
+    <string name="appearance_language_label">Langue de l\'App (12 Langues)</string>
+    <string name="lang_system_default">🌐 Par défaut</string>
+    <string name="btn_language_short">🌐 Langue</string>
+    <string name="dialog_choose_language_title">Choisir la Langue</string>
+    <string name="desc_toggle_theme">Basculer thème Clair ou Sombre</string>
+    <string name="toast_theme_switched_light">Thème Clair (Blanc) activé ☀️</string>
+    <string name="toast_theme_switched_dark">Thème Sombre (Noir) activé 🌙</string>
+    <string name="toast_theme_switched_system">Thème réglé sur Système 📱</string>
+    <string name="toast_language_updated">Langue mise à jour vers %1$s</string>
+    <string name="chef_btn_build">+ Créer</string>
+</resources>

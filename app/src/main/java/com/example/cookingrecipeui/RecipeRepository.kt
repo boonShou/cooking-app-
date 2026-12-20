@@ -1,6 +1,13 @@
 package com.example.cookingrecipeui
 
 import android.content.Context
+import com.example.cookingrecipeui.data.local.AppDatabase
+import com.example.cookingrecipeui.data.local.CategoryDao
+import com.example.cookingrecipeui.data.local.CategoryEntity
+import com.example.cookingrecipeui.data.local.RecipeDao
+import com.example.cookingrecipeui.data.local.RecipeEntity
+import com.example.cookingrecipeui.data.local.SyncStatus
+import com.example.cookingrecipeui.data.local.toEntity
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 
@@ -15,36 +22,614 @@ data class Recipe(
     val description: String,
     val ingredients: List<String>,
     val steps: List<String>,
-    val imageUri: String? = null,       // Local file path for camera-captured photos
+    val imageUri: String? = null,       // Local file path or remote URL
     val drawableResId: Int? = null,     // Fallback built-in XML drawable (e.g. R.drawable.img_pasta)
     var isSaved: Boolean = false,
-    val country: String = "🌍 International" // Specific Country / Cuisine Origin
+    val country: String = "🌍 International", // Specific Country / Cuisine Origin
+    val authorUid: String = "",
+    val authorRole: String = "",
+    val authorAvatarBase64: String = "",
+    val photoBase64: String = "",
+    val likesCount: Int = 0,
+    val librarySource: String = "",     // "", "CHEF_LIBRARY", "COMMUNITY_LIBRARY"
+    val isFeatured: Boolean = false
 )
 
 object RecipeRepository {
     private const val PREFS_NAME = "cooking_app_prefs"
     private const val KEY_RECIPES = "saved_recipes_json"
+    private const val KEY_RECIPES_MIGRATED_TO_ROOM = "recipes_migrated_to_room_v1"
+    private const val KEY_CATEGORIES_MIGRATED_TO_ROOM = "categories_migrated_to_room_v2"
     private const val KEY_CUSTOM_CATEGORIES = "custom_categories_json"
+    private const val KEY_GLOBAL_CATEGORIES = "global_categories_json"
+    private const val KEY_CATEGORY_ORDER = "category_order_json"
+    private const val KEY_CATEGORY_META = "category_meta_json"
+    private const val KEY_HIDDEN_DEFAULT_CATEGORIES = "hidden_default_categories_json"
     private const val KEY_COOKED_COUNT = "cooked_count"
     private const val KEY_USER_NAME = "user_name"
     private const val KEY_USER_EMAIL = "user_email"
     private const val KEY_IS_LOGGED_IN = "is_logged_in"
+    const val TRASH_RETENTION_DAYS = 30
     private val gson = Gson()
 
     val DEFAULT_CATEGORIES: List<String> = listOf(
         "Western", "Asian", "Dessert", "Pizza", "Burger", "Coffee", "Healthy", "Breakfast"
     )
 
-    fun getCustomCategories(context: Context): MutableList<String> {
+    private fun categoryDao(context: Context): CategoryDao {
+        return AppDatabase.getInstance(context).categoryDao()
+    }
+
+    /**
+     * One-time automatic migration of legacy category SharedPreferences JSON
+     * (global, custom, order, visual metadata, hidden defaults) into the Room SQLite `categories` table.
+     */
+    @Synchronized
+    fun ensureCategoriesMigrated(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val json = prefs.getString(KEY_CUSTOM_CATEGORIES, null) ?: return mutableListOf()
-        return try {
-            val type = object : TypeToken<MutableList<String>>() {}.type
-            val list: MutableList<String>? = gson.fromJson(json, type)
-            list?.map { it.trim() }?.filter { it.isNotBlank() }?.toMutableList() ?: mutableListOf()
-        } catch (_: Throwable) {
-            mutableListOf()
+        val dao = categoryDao(context)
+        if (!prefs.getBoolean(KEY_CATEGORIES_MIGRATED_TO_ROOM, false)) {
+            val legacyGlobal = readLegacyStringList(prefs, KEY_GLOBAL_CATEGORIES)
+                .mapNotNull { normalizeCategoryLabel(it) }
+                .distinctBy { it.lowercase() }
+                .ifEmpty { DEFAULT_CATEGORIES }
+            val legacyCustom = readLegacyStringList(prefs, KEY_CUSTOM_CATEGORIES)
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+            val legacyOrder = readLegacyStringList(prefs, KEY_CATEGORY_ORDER)
+                .map { it.trim() }
+                .filter { it.isNotBlank() && !it.equals("All", ignoreCase = true) }
+            val legacyHidden = readLegacyStringList(prefs, KEY_HIDDEN_DEFAULT_CATEGORIES)
+                .map { it.trim().lowercase() }
+                .filter { it.isNotBlank() }
+                .toSet()
+            val legacyMeta: Map<String, CategoryVisualMeta> = try {
+                val json = prefs.getString(KEY_CATEGORY_META, null)
+                if (json.isNullOrBlank()) emptyMap()
+                else {
+                    val type = object : TypeToken<Map<String, CategoryVisualMeta>>() {}.type
+                    gson.fromJson<Map<String, CategoryVisualMeta>>(json, type) ?: emptyMap()
+                }
+            } catch (_: Throwable) {
+                emptyMap()
+            }
+
+            val now = System.currentTimeMillis()
+            val orderIndexMap = legacyOrder.withIndex().associate { it.value.lowercase() to it.index }
+            val combined = LinkedHashMap<String, CategoryEntity>()
+            var fallbackSort = legacyOrder.size
+
+            legacyGlobal.forEach { name ->
+                val id = CategoryEntity.normalizeId(name)
+                val meta = legacyMeta[id]
+                combined[id] = CategoryEntity(
+                    id = id,
+                    name = name,
+                    sortOrder = orderIndexMap[id] ?: fallbackSort++,
+                    isGlobal = true,
+                    isHidden = id in legacyHidden,
+                    iconMetaJson = CategoryEntity.encodeMeta(meta),
+                    syncStatus = SyncStatus.SYNCED,
+                    updatedAt = now
+                )
+            }
+            legacyCustom.forEach { name ->
+                val id = CategoryEntity.normalizeId(name)
+                if (!combined.containsKey(id)) {
+                    val meta = legacyMeta[id]
+                    combined[id] = CategoryEntity(
+                        id = id,
+                        name = name,
+                        sortOrder = orderIndexMap[id] ?: fallbackSort++,
+                        isGlobal = false,
+                        isHidden = id in legacyHidden,
+                        iconMetaJson = CategoryEntity.encodeMeta(meta),
+                        syncStatus = SyncStatus.PENDING_UPLOAD,
+                        updatedAt = now
+                    )
+                }
+            }
+            legacyMeta.forEach { (rawKey, meta) ->
+                val id = rawKey.trim().lowercase()
+                if (id.isNotBlank() && !combined.containsKey(id)) {
+                    combined[id] = CategoryEntity(
+                        id = id,
+                        name = meta.name.ifBlank { id.replaceFirstChar { it.uppercaseChar() } },
+                        sortOrder = orderIndexMap[id] ?: fallbackSort++,
+                        isGlobal = DEFAULT_CATEGORIES.any { it.equals(meta.name, ignoreCase = true) },
+                        isHidden = id in legacyHidden,
+                        iconMetaJson = CategoryEntity.encodeMeta(meta),
+                        syncStatus = SyncStatus.PENDING_UPLOAD,
+                        updatedAt = now
+                    )
+                }
+            }
+            legacyHidden.forEach { hiddenId ->
+                if (hiddenId.isNotBlank() && !combined.containsKey(hiddenId)) {
+                    val defName = DEFAULT_CATEGORIES.firstOrNull { it.equals(hiddenId, ignoreCase = true) }
+                        ?: hiddenId.replaceFirstChar { it.uppercaseChar() }
+                    combined[hiddenId] = CategoryEntity(
+                        id = hiddenId,
+                        name = defName,
+                        sortOrder = fallbackSort++,
+                        isGlobal = true,
+                        isHidden = true,
+                        iconMetaJson = "",
+                        syncStatus = SyncStatus.PENDING_UPLOAD,
+                        updatedAt = now
+                    )
+                }
+            }
+
+            if (combined.isNotEmpty()) {
+                dao.upsertCategoriesSync(combined.values.toList())
+            }
+            prefs.edit()
+                .putBoolean(KEY_CATEGORIES_MIGRATED_TO_ROOM, true)
+                .remove(KEY_GLOBAL_CATEGORIES)
+                .remove(KEY_CUSTOM_CATEGORIES)
+                .remove(KEY_CATEGORY_ORDER)
+                .remove(KEY_CATEGORY_META)
+                .remove(KEY_HIDDEN_DEFAULT_CATEGORIES)
+                .apply()
+        } else if (dao.countCategoriesSync() == 0) {
+            val now = System.currentTimeMillis()
+            val defaults = DEFAULT_CATEGORIES.mapIndexed { idx, name ->
+                CategoryEntity(
+                    id = CategoryEntity.normalizeId(name),
+                    name = name,
+                    sortOrder = idx,
+                    isGlobal = true,
+                    isHidden = false,
+                    iconMetaJson = "",
+                    syncStatus = SyncStatus.SYNCED,
+                    updatedAt = now
+                )
+            }
+            dao.upsertCategoriesSync(defaults)
         }
+    }
+
+    private fun readLegacyStringList(prefs: android.content.SharedPreferences, key: String): List<String> {
+        val json = prefs.getString(key, null) ?: return emptyList()
+        return try {
+            val type = object : TypeToken<List<String>>() {}.type
+            gson.fromJson<List<String>>(json, type) ?: emptyList()
+        } catch (_: Throwable) {
+            emptyList()
+        }
+    }
+
+    fun getGlobalCategories(context: Context): List<String> {
+        ensureCategoriesMigrated(context)
+        val globals = categoryDao(context).getAllCategoriesSync()
+            .filter { it.isGlobal }
+            .mapNotNull { normalizeCategoryLabel(it.name) }
+            .distinctBy { it.lowercase() }
+        return if (globals.isNotEmpty()) globals else DEFAULT_CATEGORIES
+    }
+
+    fun saveGlobalCategories(context: Context, categories: List<String>): List<String> {
+        ensureCategoriesMigrated(context)
+        val cleaned = mergeGlobalCategories(categories)
+        val dao = categoryDao(context)
+        val existingById = dao.getAllCategoriesIncludingDeletedSync().associateBy { it.id }
+        val now = System.currentTimeMillis()
+        val updated = cleaned.mapIndexed { idx, name ->
+            val id = CategoryEntity.normalizeId(name)
+            val prev = existingById[id]
+            CategoryEntity(
+                id = id,
+                name = name,
+                sortOrder = prev?.sortOrder ?: idx,
+                isGlobal = true,
+                isHidden = prev?.isHidden ?: false,
+                iconMetaJson = prev?.iconMetaJson.orEmpty(),
+                syncStatus = prev?.syncStatus ?: SyncStatus.SYNCED,
+                updatedAt = now,
+                isDeleted = false,
+                deletedAt = null
+            )
+        }
+        dao.upsertCategoriesSync(updated)
+        return cleaned
+    }
+
+    fun mergeGlobalCategories(rawCategories: List<String>): List<String> {
+        val deduped = LinkedHashMap<String, String>()
+        rawCategories.forEach { raw ->
+            val clean = normalizeCategoryLabel(raw) ?: return@forEach
+            val key = clean.lowercase()
+            if (!deduped.containsKey(key)) deduped[key] = clean
+        }
+        return if (deduped.isNotEmpty()) deduped.values.toList() else DEFAULT_CATEGORIES
+    }
+
+    fun getCustomCategories(context: Context): MutableList<String> {
+        ensureCategoriesMigrated(context)
+        return categoryDao(context).getAllCategoriesSync()
+            .filter { !it.isGlobal && !it.isHidden }
+            .map { it.name.trim() }
+            .filter { it.isNotBlank() }
+            .toMutableList()
+    }
+
+    private fun getHiddenDefaultCategories(context: Context): MutableSet<String> {
+        ensureCategoriesMigrated(context)
+        return categoryDao(context).getAllCategoriesSync()
+            .filter { it.isHidden }
+            .map { it.id.lowercase() }
+            .toMutableSet()
+    }
+
+    private fun saveHiddenDefaultCategories(context: Context, hidden: Set<String>) {
+        ensureCategoriesMigrated(context)
+        val dao = categoryDao(context)
+        val existing = dao.getAllCategoriesIncludingDeletedSync().associateBy { it.id }.toMutableMap()
+        val now = System.currentTimeMillis()
+        val normalizedHidden = hidden.map { it.trim().lowercase() }.filter { it.isNotBlank() }.toSet()
+
+        val toUpsert = mutableListOf<CategoryEntity>()
+        existing.values.forEach { row ->
+            val shouldHide = row.id in normalizedHidden
+            if (row.isHidden != shouldHide) {
+                toUpsert.add(
+                    row.copy(
+                        isHidden = shouldHide,
+                        updatedAt = now,
+                        syncStatus = SyncStatus.PENDING_UPLOAD
+                    )
+                )
+            }
+        }
+        normalizedHidden.forEach { hiddenId ->
+            if (!existing.containsKey(hiddenId)) {
+                val displayName = DEFAULT_CATEGORIES.firstOrNull { it.equals(hiddenId, ignoreCase = true) }
+                    ?: hiddenId.replaceFirstChar { it.uppercaseChar() }
+                toUpsert.add(
+                    CategoryEntity(
+                        id = hiddenId,
+                        name = displayName,
+                        sortOrder = existing.size + toUpsert.size,
+                        isGlobal = true,
+                        isHidden = true,
+                        iconMetaJson = "",
+                        syncStatus = SyncStatus.PENDING_UPLOAD,
+                        updatedAt = now
+                    )
+                )
+            }
+        }
+        if (toUpsert.isNotEmpty()) {
+            dao.upsertCategoriesSync(toUpsert)
+        }
+    }
+
+    fun getCategoryOrder(context: Context): MutableList<String> {
+        ensureCategoriesMigrated(context)
+        return categoryDao(context).getAllCategoriesSync()
+            .filter { !it.isHidden }
+            .sortedWith(compareBy<CategoryEntity> { it.sortOrder }.thenBy { it.name })
+            .map { it.name.trim() }
+            .filter { it.isNotBlank() && !it.equals("All", ignoreCase = true) }
+            .toMutableList()
+    }
+
+    fun getHiddenDefaultCategoriesSnapshot(context: Context): List<String> {
+        return getHiddenDefaultCategories(context).toList()
+    }
+
+    fun getAllCategoryVisualMetaMap(context: Context): Map<String, CategoryVisualMeta> {
+        return getCategoryMetaMap(context).toMap()
+    }
+
+    fun saveCategoryOrder(context: Context, orderedCategories: List<String>) {
+        ensureCategoriesMigrated(context)
+        val deduped = LinkedHashMap<String, String>()
+        orderedCategories.forEach { raw ->
+            val trimmed = raw.trim()
+            if (trimmed.isNotBlank() && !trimmed.equals("All", ignoreCase = true)) {
+                val key = trimmed.lowercase()
+                if (!deduped.containsKey(key)) deduped[key] = trimmed
+            }
+        }
+        val dao = categoryDao(context)
+        val existingById = dao.getAllCategoriesIncludingDeletedSync().associateBy { it.id }
+        val now = System.currentTimeMillis()
+        val toUpsert = deduped.entries.mapIndexed { idx, (id, name) ->
+            val prev = existingById[id]
+            CategoryEntity(
+                id = id,
+                name = prev?.name?.ifBlank { name } ?: name,
+                sortOrder = idx,
+                isGlobal = prev?.isGlobal ?: DEFAULT_CATEGORIES.any { it.equals(name, ignoreCase = true) },
+                isHidden = false,
+                iconMetaJson = prev?.iconMetaJson.orEmpty(),
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now,
+                isDeleted = false,
+                deletedAt = null
+            )
+        }
+        if (toUpsert.isNotEmpty()) {
+            dao.upsertCategoriesSync(toUpsert)
+        }
+        FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
+    }
+
+    private fun getCategoryMetaMap(context: Context): MutableMap<String, CategoryVisualMeta> {
+        ensureCategoriesMigrated(context)
+        val map = LinkedHashMap<String, CategoryVisualMeta>()
+        categoryDao(context).getAllCategoriesSync().forEach { row ->
+            val meta = row.toVisualMetaOrNull()
+            if (meta != null) {
+                map[row.id] = meta
+            }
+        }
+        return map
+    }
+
+    private fun saveCategoryMetaMap(context: Context, map: Map<String, CategoryVisualMeta>) {
+        ensureCategoriesMigrated(context)
+        val dao = categoryDao(context)
+        val existing = dao.getAllCategoriesIncludingDeletedSync().associateBy { it.id }
+        val now = System.currentTimeMillis()
+        val toUpsert = map.entries.mapIndexed { idx, (rawKey, meta) ->
+            val id = rawKey.trim().lowercase()
+            val prev = existing[id]
+            CategoryEntity(
+                id = id,
+                name = meta.name.ifBlank { prev?.name ?: id.replaceFirstChar { it.uppercaseChar() } },
+                sortOrder = prev?.sortOrder ?: (existing.size + idx),
+                isGlobal = prev?.isGlobal ?: DEFAULT_CATEGORIES.any { it.equals(meta.name, ignoreCase = true) },
+                isHidden = prev?.isHidden ?: false,
+                iconMetaJson = CategoryEntity.encodeMeta(meta),
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now,
+                isDeleted = false,
+                deletedAt = null
+            )
+        }
+        if (toUpsert.isNotEmpty()) {
+            dao.upsertCategoriesSync(toUpsert)
+        }
+    }
+
+    fun getCategoryVisualMeta(context: Context, categoryName: String): CategoryVisualMeta {
+        val clean = categoryName.trim()
+        if (clean.equals("All", ignoreCase = true)) {
+            return CategoryAiDesigner.resolveOffline("All")
+        }
+        ensureCategoriesMigrated(context)
+        val saved = categoryDao(context).getCategoryByIdSync(clean.lowercase())?.toVisualMetaOrNull()
+        return saved ?: CategoryAiDesigner.resolveOffline(clean)
+    }
+
+    fun saveCategoryVisualMeta(context: Context, meta: CategoryVisualMeta) {
+        val key = meta.name.trim().lowercase()
+        if (key.isBlank() || key == "all") return
+        ensureCategoriesMigrated(context)
+        val dao = categoryDao(context)
+        val existing = dao.getCategoryByIdSync(key)
+        val now = System.currentTimeMillis()
+        val nextSort = existing?.sortOrder ?: dao.countCategoriesSync()
+        dao.upsertCategorySync(
+            CategoryEntity(
+                id = key,
+                name = meta.name.trim(),
+                sortOrder = nextSort,
+                isGlobal = existing?.isGlobal ?: DEFAULT_CATEGORIES.any { it.equals(meta.name.trim(), ignoreCase = true) },
+                isHidden = existing?.isHidden ?: false,
+                iconMetaJson = CategoryEntity.encodeMeta(meta),
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now,
+                isDeleted = false,
+                deletedAt = null
+            )
+        )
+        FirebaseCloudSyncManager.pushCategoryMetaAsync(meta)
+    }
+
+    /**
+     * Pure helper for drag-and-drop list reordering (keeps index 0 pinned when [pinFirst] is true).
+     */
+    fun <T> reorderList(items: List<T>, fromIndex: Int, toIndex: Int, pinFirst: Boolean = false): List<T> {
+        val minIdx = if (pinFirst) 1 else 0
+        if (fromIndex < minIdx || toIndex < minIdx || fromIndex >= items.size || toIndex >= items.size || fromIndex == toIndex) {
+            return items
+        }
+        val mutable = items.toMutableList()
+        val moved = mutable.removeAt(fromIndex)
+        mutable.add(toIndex, moved)
+        return mutable
+    }
+
+    /**
+     * Adds a new category (or updates its AI-designed logo metadata if it already exists),
+     * persists its visual metadata, and places it in the user's ordered category list.
+     * Returns the canonical saved category name.
+     */
+    fun addOrUpdateCategory(
+        context: Context,
+        meta: CategoryVisualMeta,
+        insertAtTop: Boolean = false
+    ): Pair<String, Boolean> {
+        ensureCategoriesMigrated(context)
+        val normalized = normalizeCategoryLabel(meta.name) ?: CategoryAiDesigner.formatDisplayName(meta.name)
+        val hidden = getHiddenDefaultCategories(context)
+        if (hidden.remove(normalized.lowercase())) {
+            saveHiddenDefaultCategories(context, hidden)
+        }
+
+        val allExisting = getAllCategories(context)
+        val existingMatch = findExistingCategory(allExisting, normalized)
+        val finalName = existingMatch ?: normalized
+        val finalMeta = meta.copy(name = finalName)
+        saveCategoryVisualMeta(context, finalMeta)
+
+        val isNew = existingMatch == null
+        if (isNew) {
+            val currentOrder = getAllCategories(context).toMutableList()
+            currentOrder.removeAll { it.equals(finalName, ignoreCase = true) }
+            if (insertAtTop) {
+                currentOrder.add(0, finalName)
+            } else {
+                currentOrder.add(finalName)
+            }
+            saveCategoryOrder(context, currentOrder)
+        }
+        return finalName to isNew
+    }
+
+    /**
+     * Renames an existing category (built-in or custom), updates its AI-matched logo metadata,
+     * preserves its exact position in the user's category order, and migrates all recipes
+     * belonging to [oldName] into the renamed category.
+     */
+    fun renameCategory(
+        context: Context,
+        oldName: String,
+        newMeta: CategoryVisualMeta
+    ): String {
+        ensureCategoriesMigrated(context)
+        val cleanOld = oldName.trim()
+        val newName = normalizeCategoryLabel(newMeta.name) ?: CategoryAiDesigner.formatDisplayName(newMeta.name)
+        if (cleanOld.isBlank() || cleanOld.equals("All", ignoreCase = true)) return newName
+
+        val currentOrder = getAllCategories(context).toMutableList()
+        val oldIndex = currentOrder.indexOfFirst { it.equals(cleanOld, ignoreCase = true) }
+        val sameName = cleanOld.equals(newName, ignoreCase = true)
+
+        if (!sameName) {
+            val now = System.currentTimeMillis()
+            val dao = categoryDao(context)
+            val oldId = CategoryEntity.normalizeId(cleanOld)
+            val isDefaultOld = DEFAULT_CATEGORIES.any { it.equals(cleanOld, ignoreCase = true) }
+
+            if (isDefaultOld) {
+                val hidden = getHiddenDefaultCategories(context)
+                hidden.add(oldId)
+                hidden.remove(newName.lowercase())
+                saveHiddenDefaultCategories(context, hidden)
+            } else {
+                dao.softDeleteCategorySync(oldId, now, now, SyncStatus.PENDING_DELETE)
+            }
+
+            currentOrder.removeAll { it.equals(newName, ignoreCase = true) && !it.equals(cleanOld, ignoreCase = true) }
+            val replaceIdx = currentOrder.indexOfFirst { it.equals(cleanOld, ignoreCase = true) }
+            if (replaceIdx >= 0) {
+                currentOrder[replaceIdx] = newName
+            } else if (oldIndex >= 0 && oldIndex <= currentOrder.size) {
+                currentOrder.add(oldIndex, newName)
+            } else {
+                currentOrder.add(newName)
+            }
+
+            val finalMeta = newMeta.copy(name = newName)
+            saveCategoryVisualMeta(context, finalMeta)
+            saveCategoryOrder(context, currentOrder)
+
+            // Migrate all recipes from old category to new category
+            val recipes = getAllRecipes(context)
+            var recipesChanged = false
+            val migrated = recipes.map { recipe ->
+                if (recipe.category.equals(cleanOld, ignoreCase = true)) {
+                    recipesChanged = true
+                    recipe.copy(category = newName)
+                } else {
+                    recipe
+                }
+            }
+            if (recipesChanged) {
+                saveAllRecipes(context, migrated)
+            }
+
+            FirebaseCloudSyncManager.deleteCategoryMetaAsync(cleanOld)
+            FirebaseCloudSyncManager.pushCategoryMetaAsync(finalMeta)
+            FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
+        } else {
+            saveCategoryVisualMeta(context, newMeta.copy(name = newName))
+        }
+        return newName
+    }
+
+    /**
+     * Deletes a category and safely reassigns any recipes inside it to [fallbackCategory]
+     * (or the first remaining category) so no recipes are ever lost.
+     */
+    fun deleteCategory(
+        context: Context,
+        categoryName: String,
+        fallbackCategory: String? = null
+    ): Boolean {
+        ensureCategoriesMigrated(context)
+        val clean = categoryName.trim()
+        if (clean.isBlank() || clean.equals("All", ignoreCase = true)) return false
+
+        val remaining = getAllCategories(context).filterNot { it.equals(clean, ignoreCase = true) }
+        if (remaining.isEmpty()) return false // Never delete the very last category
+
+        val targetFallback = fallbackCategory
+            ?.takeIf { fb -> remaining.any { it.equals(fb, ignoreCase = true) } }
+            ?: remaining.first()
+
+        val now = System.currentTimeMillis()
+        val id = CategoryEntity.normalizeId(clean)
+        if (DEFAULT_CATEGORIES.any { it.equals(clean, ignoreCase = true) }) {
+            val hidden = getHiddenDefaultCategories(context)
+            hidden.add(id)
+            saveHiddenDefaultCategories(context, hidden)
+        } else {
+            categoryDao(context).softDeleteCategorySync(id, now, now, SyncStatus.PENDING_DELETE)
+        }
+
+        saveCategoryOrder(context, remaining)
+        FirebaseCloudSyncManager.deleteCategoryMetaAsync(clean)
+        FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
+
+        // Reassign any recipes in the deleted category
+        val recipes = getAllRecipes(context)
+        var changed = false
+        val updated = recipes.map { recipe ->
+            if (recipe.category.equals(clean, ignoreCase = true)) {
+                changed = true
+                recipe.copy(category = targetFallback)
+            } else {
+                recipe
+            }
+        }
+        if (changed) {
+            saveAllRecipes(context, updated)
+        }
+        return true
+    }
+
+    /**
+     * Restores the default built-in categories and clears custom sort ordering (keeps user recipes intact).
+     */
+    fun resetCategoriesToDefault(context: Context) {
+        ensureCategoriesMigrated(context)
+        val dao = categoryDao(context)
+        val now = System.currentTimeMillis()
+        val existing = dao.getAllCategoriesIncludingDeletedSync().associateBy { it.id }
+        val restored = DEFAULT_CATEGORIES.mapIndexed { idx, name ->
+            val id = CategoryEntity.normalizeId(name)
+            val prev = existing[id]
+            CategoryEntity(
+                id = id,
+                name = name,
+                sortOrder = idx,
+                isGlobal = true,
+                isHidden = false,
+                iconMetaJson = prev?.iconMetaJson.orEmpty(),
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now,
+                isDeleted = false,
+                deletedAt = null
+            )
+        }
+        dao.upsertCategoriesSync(restored)
+        FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
     }
 
     /**
@@ -82,15 +667,23 @@ object RecipeRepository {
      * category if it does not already exist. Returns `true` if a brand-new category was created.
      */
     fun ensureCategoryRegistered(context: Context, rawCategory: String): Boolean {
+        ensureCategoriesMigrated(context)
         val normalized = normalizeCategoryLabel(rawCategory) ?: return false
         val allExisting = getAllCategories(context)
         if (findExistingCategory(allExisting, normalized) != null) {
             return false
         }
-        val existingCustom = getCustomCategories(context)
-        existingCustom.add(normalized)
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_CUSTOM_CATEGORIES, gson.toJson(existingCustom)).apply()
+        val hidden = getHiddenDefaultCategories(context)
+        if (hidden.remove(normalized.lowercase())) {
+            saveHiddenDefaultCategories(context, hidden)
+        }
+        // Auto-generate and store matching logo metadata immediately in Room SQLite
+        saveCategoryVisualMeta(context, CategoryAiDesigner.resolveOffline(normalized))
+        val savedOrder = getCategoryOrder(context)
+        if (savedOrder.isNotEmpty() && savedOrder.none { it.equals(normalized, ignoreCase = true) }) {
+            savedOrder.add(normalized)
+            saveCategoryOrder(context, savedOrder)
+        }
         return true
     }
 
@@ -161,21 +754,43 @@ object RecipeRepository {
     }
 
     /**
-     * Returns all built-in categories plus any auto-created or recipe-backed custom categories.
+     * Returns all visible built-in and custom categories in the user's rearranged order.
      */
     fun getAllCategories(context: Context): List<String> {
-        val result = LinkedHashMap<String, String>()
-        DEFAULT_CATEGORIES.forEach { result[it.lowercase()] = it }
+        val hidden = getHiddenDefaultCategories(context)
+        val available = LinkedHashMap<String, String>()
+        getGlobalCategories(context).forEach { cat ->
+            if (cat.lowercase() !in hidden) {
+                available[cat.lowercase()] = cat
+            }
+        }
         getCustomCategories(context).forEach { cat ->
             val key = cat.lowercase()
-            if (!result.containsKey(key)) result[key] = cat
+            if (!available.containsKey(key)) available[key] = cat
         }
         getAllRecipesRaw(context).forEach { recipe ->
             val clean = normalizeCategoryLabel(recipe.category) ?: return@forEach
             val key = clean.lowercase()
-            if (!result.containsKey(key)) result[key] = clean
+            if (key !in hidden && !available.containsKey(key)) available[key] = clean
         }
-        return result.values.toList()
+
+        val savedOrder = getCategoryOrder(context)
+        if (savedOrder.isEmpty()) {
+            return available.values.toList()
+        }
+
+        val ordered = LinkedHashMap<String, String>()
+        savedOrder.forEach { name ->
+            val key = name.lowercase()
+            val resolved = available[key]
+            if (resolved != null) {
+                ordered[key] = resolved
+            }
+        }
+        available.forEach { (key, value) ->
+            if (!ordered.containsKey(key)) ordered[key] = value
+        }
+        return ordered.values.toList()
     }
 
     fun normalizeCategoryLabel(rawCategory: String): String? {
@@ -192,127 +807,315 @@ object RecipeRepository {
         if (lower in blocked) return null
         val builtIn = DEFAULT_CATEGORIES.firstOrNull { it.equals(cleaned, ignoreCase = true) }
         if (builtIn != null) return builtIn
+        val upperSpecials = setOf("bbq")
         return cleaned.split(" ").joinToString(" ") { word ->
-            word.lowercase().replaceFirstChar { ch -> ch.uppercaseChar() }
+            val w = word.lowercase()
+            if (w in upperSpecials) w.uppercase() else w.replaceFirstChar { ch -> ch.uppercaseChar() }
         }
     }
 
     fun getCategoryIconRes(category: String): Int {
-        val c = category.lowercase()
-        return when {
-            c == "all" -> R.drawable.ic_all_food
-            c == "western" || c.contains("pasta") || c.contains("italian") || c.contains("french") ||
-                c.contains("steak") || c.contains("grill") || c.contains("bbq") || c.contains("mexican") ||
-                c.contains("american") || c.contains("mediterranean") -> R.drawable.ic_western
-            c == "asian" || c.contains("dumpling") || c.contains("dim sum") || c.contains("chinese") ||
-                c.contains("japanese") || c.contains("korean") || c.contains("thai") || c.contains("indian") ||
-                c.contains("malaysian") || c.contains("vietnamese") || c.contains("noodle") ||
-                c.contains("ramen") || c.contains("curry") || c.contains("rice") -> R.drawable.ic_asian
-            c == "dessert" || c.contains("sweet") || c.contains("pastry") || c.contains("bakery") ||
-                c.contains("cake") -> R.drawable.ic_dessert
-            c == "pizza" || c.contains("flatbread") -> R.drawable.ic_pizza
-            c == "burger" || c.contains("sandwich") || c.contains("street") -> R.drawable.ic_burger
-            c == "healthy" || c.contains("salad") || c.contains("vegan") || c.contains("vegetarian") ||
-                c.contains("soup") || c.contains("seafood") || c.contains("bowl") -> R.drawable.ic_healthy
-            c == "breakfast" || c.contains("brunch") || c.contains("egg") -> R.drawable.ic_breakfast
-            c == "coffee" || c.contains("tea") || c.contains("drink") || c.contains("beverage") -> R.drawable.ic_coffee
-            else -> R.drawable.ic_all_food
+        val meta = CategoryAiDesigner.resolveOffline(category)
+        return CategoryAiDesigner.drawableForIconKey(meta.iconKey)
+    }
+
+    private fun recipeDao(context: Context): RecipeDao {
+        return AppDatabase.getInstance(context).recipeDao()
+    }
+
+    /**
+     * One-time automatic migration from legacy SharedPreferences JSON (`saved_recipes_json`)
+     * into the Week 10 Jetpack Room SQLite `recipes` table, plus initial starter seeding.
+     */
+    @Synchronized
+    private fun ensureRecipesMigratedAndSeeded(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val dao = recipeDao(context)
+        if (!prefs.getBoolean(KEY_RECIPES_MIGRATED_TO_ROOM, false)) {
+            val legacyJson = prefs.getString(KEY_RECIPES, null)
+            val legacyList: List<Recipe> = if (!legacyJson.isNullOrBlank()) {
+                try {
+                    val type = object : TypeToken<List<Recipe>>() {}.type
+                    gson.fromJson<List<Recipe>>(legacyJson, type) ?: emptyList()
+                } catch (_: Throwable) {
+                    emptyList()
+                }
+            } else {
+                emptyList()
+            }
+            if (legacyList.isNotEmpty()) {
+                val sanitized = legacyList.mapIndexed { idx, r ->
+                    sanitizeLegacyRecipeFields(r).toEntity(displayOrder = idx.toLong())
+                }
+                dao.replaceAllRecipesSync(sanitized)
+            } else if (dao.countRecipesSync() == 0) {
+                val defaults = getDefaultRecipes()
+                dao.replaceAllRecipesSync(defaults.mapIndexed { idx, r -> r.toEntity(displayOrder = idx.toLong()) })
+            }
+            prefs.edit()
+                .putBoolean(KEY_RECIPES_MIGRATED_TO_ROOM, true)
+                .remove(KEY_RECIPES)
+                .apply()
+        } else if (dao.countRecipesSync() == 0) {
+            val defaults = getDefaultRecipes()
+            dao.replaceAllRecipesSync(defaults.mapIndexed { idx, r -> r.toEntity(displayOrder = idx.toLong()) })
+        }
+    }
+
+    private fun sanitizeLegacyRecipeFields(recipe: Recipe): Recipe {
+        val safeAuthorUid = (recipe.authorUid as String?).orEmpty()
+        val safeAuthorRole = (recipe.authorRole as String?).orEmpty()
+        val safeAuthorAvatar = (recipe.authorAvatarBase64 as String?).orEmpty()
+        val safePhotoBase64 = (recipe.photoBase64 as String?).orEmpty()
+        val safeLibrarySource = (recipe.librarySource as String?).orEmpty()
+        val safeCountry = (recipe.country as String?).takeUnless { it.isNullOrBlank() } ?: "🌍 International"
+        return recipe.copy(
+            country = safeCountry,
+            authorUid = safeAuthorUid,
+            authorRole = safeAuthorRole,
+            authorAvatarBase64 = safeAuthorAvatar,
+            photoBase64 = safePhotoBase64,
+            librarySource = safeLibrarySource
+        )
+    }
+
+    private fun normalizeLoadedRecipe(recipe: Recipe, customCatsLower: Set<String>): Recipe {
+        val country = when (recipe.id) {
+            "default_1" -> "🇳🇴 Norway"
+            "default_2" -> "🇮🇹 Italy"
+            "default_3" -> "🇺🇸 USA"
+            "default_4" -> "🇯🇵 Japan"
+            "default_5" -> "🇬🇷 Greece"
+            "default_6" -> "🇺🇸 USA"
+            "default_7" -> "🇮🇹 Italy"
+            "default_8" -> "🇺🇸 USA"
+            "default_9" -> "🇮🇹 Italy"
+            else -> if (recipe.country.isNullOrBlank()) "🌍 International" else recipe.country
+        }
+        val rWithCountry = sanitizeLegacyRecipeFields(recipe).copy(country = country)
+        val rWithCategory = if (
+            rWithCountry.id.startsWith("mealdb_") &&
+            rWithCountry.category !in SmartCategoryClassifier.supportedCategories &&
+            rWithCountry.category.lowercase() !in customCatsLower
+        ) {
+            val mapped = ExploreApiRepository.resolveAppCategory(
+                title = rWithCountry.title,
+                rawCategory = rWithCountry.category,
+                area = rWithCountry.chefName
+            )
+            rWithCountry.copy(category = mapped)
+        } else {
+            rWithCountry
+        }
+        return when (rWithCategory.id) {
+            "default_1" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_salmon) else rWithCategory
+            "default_2" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_pasta) else rWithCategory
+            "default_3" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_berry) else rWithCategory
+            "default_4" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_chicken) else rWithCategory
+            "default_5" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_salad) else rWithCategory
+            "default_6" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_pancakes) else rWithCategory
+            "default_7" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_pizza) else rWithCategory
+            "default_8" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_burger) else rWithCategory
+            "default_9" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_coffee) else rWithCategory
+            else -> rWithCategory
         }
     }
 
     private fun getAllRecipesRaw(context: Context): List<Recipe> {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val json = prefs.getString(KEY_RECIPES, null) ?: return emptyList()
-        return try {
-            val type = object : TypeToken<List<Recipe>>() {}.type
-            gson.fromJson<List<Recipe>>(json, type) ?: emptyList()
-        } catch (_: Throwable) {
-            emptyList()
-        }
+        ensureRecipesMigratedAndSeeded(context)
+        return recipeDao(context).getAllRecipesSync().map { it.toRecipe() }
     }
 
     fun getAllRecipes(context: Context): MutableList<Recipe> {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val json = prefs.getString(KEY_RECIPES, null)
-        if (json != null) {
-            val type = object : TypeToken<MutableList<Recipe>>() {}.type
-            val loaded: MutableList<Recipe> = gson.fromJson(json, type)
-            val existingIds = loaded.map { it.id }.toSet()
-            getDefaultRecipes().forEach { def ->
-                if (!existingIds.contains(def.id)) {
-                    loaded.add(def)
-                }
+        ensureRecipesMigratedAndSeeded(context)
+        val dao = recipeDao(context)
+        val loadedEntities = dao.getAllRecipesSync()
+        val loaded = loadedEntities.map { it.toRecipe() }.toMutableList()
+        val allKnownIds = dao.getAllRecipesIncludingDeletedSync().map { it.id }.toSet()
+        var nextOrder = (loadedEntities.maxOfOrNull { it.displayOrder } ?: -1L) + 1L
+        val missingDefaults = mutableListOf<RecipeEntity>()
+        getDefaultRecipes().forEach { def ->
+            if (!allKnownIds.contains(def.id)) {
+                loaded.add(def)
+                missingDefaults.add(def.toEntity(displayOrder = nextOrder++, syncStatus = SyncStatus.SYNCED))
             }
-            val customCats = getCustomCategories(context).map { it.lowercase() }.toSet()
-            return loaded.map { recipe ->
-                val country = when (recipe.id) {
-                    "default_1" -> "🇳🇴 Norway"
-                    "default_2" -> "🇮🇹 Italy"
-                    "default_3" -> "🇺🇸 USA"
-                    "default_4" -> "🇯🇵 Japan"
-                    "default_5" -> "🇬🇷 Greece"
-                    "default_6" -> "🇺🇸 USA"
-                    "default_7" -> "🇮🇹 Italy"
-                    "default_8" -> "🇺🇸 USA"
-                    "default_9" -> "🇮🇹 Italy"
-                    else -> if (recipe.country.isBlank()) "🌍 International" else recipe.country
-                }
-                val rWithCountry = if (recipe.country != country) recipe.copy(country = country) else recipe
-                val rWithCategory = if (
-                    rWithCountry.id.startsWith("mealdb_") &&
-                    rWithCountry.category !in SmartCategoryClassifier.supportedCategories &&
-                    rWithCountry.category.lowercase() !in customCats
-                ) {
-                    val mapped = ExploreApiRepository.resolveAppCategory(
-                        title = rWithCountry.title,
-                        rawCategory = rWithCountry.category,
-                        area = rWithCountry.chefName
-                    )
-                    rWithCountry.copy(category = mapped)
-                } else {
-                    rWithCountry
-                }
-                when (rWithCategory.id) {
-                    "default_1" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_salmon) else rWithCategory
-                    "default_2" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_pasta) else rWithCategory
-                    "default_3" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_berry) else rWithCategory
-                    "default_4" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_chicken) else rWithCategory
-                    "default_5" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_salad) else rWithCategory
-                    "default_6" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_pancakes) else rWithCategory
-                    "default_7" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_pizza) else rWithCategory
-                    "default_8" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_burger) else rWithCategory
-                    "default_9" -> if (rWithCategory.imageUri == null) rWithCategory.copy(drawableResId = R.drawable.photo_coffee) else rWithCategory
-                    else -> rWithCategory
-                }
-            }.toMutableList()
         }
-        // Seed initial starter recipes matching the app's design on first launch
-        val defaults = getDefaultRecipes()
-        saveAllRecipes(context, defaults)
-        return defaults
+        if (missingDefaults.isNotEmpty()) {
+            dao.upsertRecipesSync(missingDefaults)
+        }
+        val customCats = getCustomCategories(context).map { it.lowercase() }.toSet()
+        return loaded.map { normalizeLoadedRecipe(it, customCats) }.toMutableList()
+    }
+
+    /**
+     * Returns non-default recipes created or saved locally (used to detect Guest Mode menus
+     * before signing into a cloud account so they can be merged instead of lost).
+     */
+    fun getNonDefaultLocalRecipes(context: Context): List<Recipe> {
+        ensureRecipesMigratedAndSeeded(context)
+        return recipeDao(context).getAllRecipesSync()
+            .filter { !it.id.startsWith("default_") }
+            .map { it.toRecipe() }
+    }
+
+    /**
+     * Direct Room SQLite search across title, ingredients, category, and country.
+     */
+    fun searchRecipesLocal(context: Context, query: String): List<Recipe> {
+        ensureRecipesMigratedAndSeeded(context)
+        val clean = query.trim()
+        val customCats = getCustomCategories(context).map { it.lowercase() }.toSet()
+        val results = if (clean.isBlank()) {
+            recipeDao(context).getAllRecipesSync()
+        } else {
+            recipeDao(context).searchRecipesSync(clean)
+        }
+        return results.map { normalizeLoadedRecipe(it.toRecipe(), customCats) }
+    }
+
+    /**
+     * Direct Room SQLite query for saved/bookmarked recipes.
+     */
+    fun getSavedRecipesLocal(context: Context): List<Recipe> {
+        ensureRecipesMigratedAndSeeded(context)
+        val customCats = getCustomCategories(context).map { it.lowercase() }.toSet()
+        return recipeDao(context).getSavedRecipesSync()
+            .map { normalizeLoadedRecipe(it.toRecipe(), customCats) }
+    }
+
+    /**
+     * Direct Room SQLite query for recipes matching a specific category.
+     */
+    fun getRecipesByCategoryLocal(context: Context, category: String): List<Recipe> {
+        ensureRecipesMigratedAndSeeded(context)
+        val customCats = getCustomCategories(context).map { it.lowercase() }.toSet()
+        return recipeDao(context).getRecipesByCategorySync(category.trim())
+            .map { normalizeLoadedRecipe(it.toRecipe(), customCats) }
     }
 
     fun saveAllRecipes(context: Context, recipes: List<Recipe>) {
+        val dao = recipeDao(context)
+        val now = System.currentTimeMillis()
+        val preservedDeleted = dao.getDeletedRecipesSync()
+        val activeEntities = recipes.mapIndexed { index, recipe ->
+            sanitizeLegacyRecipeFields(recipe).toEntity(
+                displayOrder = index.toLong(),
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now,
+                isDeleted = false,
+                deletedAt = null
+            )
+        }
+        val activeIds = activeEntities.map { it.id }.toSet()
+        val combined = activeEntities + preservedDeleted.filter { it.id !in activeIds }
+        dao.replaceAllRecipesSync(combined)
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putString(KEY_RECIPES, gson.toJson(recipes)).apply()
+        prefs.edit()
+            .putBoolean(KEY_RECIPES_MIGRATED_TO_ROOM, true)
+            .remove(KEY_RECIPES)
+            .apply()
+        FirebaseCloudSyncManager.pushRecipesBatchAsync(recipes)
     }
 
     fun addOrUpdateRecipe(context: Context, recipe: Recipe) {
         ensureCategoryRegistered(context, recipe.category)
-        val list = getAllRecipes(context)
-        val index = list.indexOfFirst { it.id == recipe.id }
-        if (index != -1) {
-            list[index] = recipe
-        } else {
-            list.add(0, recipe) // Put newly scanned/created menu at the top
+        ensureRecipesMigratedAndSeeded(context)
+        val dao = recipeDao(context)
+        val existing = dao.getRecipeByIdIncludingDeletedSync(recipe.id)
+        val order = existing?.displayOrder ?: ((dao.getMinDisplayOrderSync() ?: 0L) - 1L)
+        val now = System.currentTimeMillis()
+        dao.upsertRecipeSync(
+            sanitizeLegacyRecipeFields(recipe).toEntity(
+                displayOrder = order,
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now,
+                isDeleted = false,
+                deletedAt = null
+            )
+        )
+        FirebaseCloudSyncManager.pushRecipeAsync(recipe)
+    }
+
+    /**
+     * Soft-deletes a recipe into local Trash (`isDeleted = true`, retained for 30 days)
+     * and marks it `PENDING_UPLOAD` for cloud sync.
+     */
+    fun deleteRecipe(context: Context, recipeId: String): Boolean {
+        ensureRecipesMigratedAndSeeded(context)
+        val now = System.currentTimeMillis()
+        val updatedRows = recipeDao(context).softDeleteRecipeSync(
+            id = recipeId,
+            deletedAt = now,
+            updatedAt = now,
+            syncStatus = SyncStatus.PENDING_UPLOAD
+        )
+        if (updatedRows > 0) {
+            FirebaseCloudSyncManager.deleteRecipeAsync(recipeId)
+            return true
         }
-        saveAllRecipes(context, list)
+        return false
+    }
+
+    /**
+     * Restores a soft-deleted recipe from Recently Deleted (Trash) back to the active menu.
+     */
+    fun restoreRecipe(context: Context, recipeId: String): Boolean {
+        ensureRecipesMigratedAndSeeded(context)
+        val dao = recipeDao(context)
+        val now = System.currentTimeMillis()
+        val restoredRows = dao.restoreRecipeSync(
+            id = recipeId,
+            updatedAt = now,
+            syncStatus = SyncStatus.PENDING_UPLOAD
+        )
+        if (restoredRows > 0) {
+            dao.getRecipeByIdSync(recipeId)?.toRecipe()?.let { restored ->
+                FirebaseCloudSyncManager.pushRecipeAsync(restored)
+            }
+            return true
+        }
+        return false
+    }
+
+    /**
+     * Permanently removes a recipe from Room SQLite Trash and requests cloud deletion.
+     */
+    fun permanentlyDeleteRecipe(context: Context, recipeId: String): Boolean {
+        ensureRecipesMigratedAndSeeded(context)
+        val deletedRows = recipeDao(context).deleteRecipeByIdSync(recipeId)
+        if (deletedRows > 0) {
+            FirebaseCloudSyncManager.deleteRecipeAsync(recipeId)
+            return true
+        }
+        return false
+    }
+
+    /**
+     * Lists soft-deleted recipes currently in Trash, ordered newest deletion first.
+     */
+    fun getDeletedRecipes(context: Context): List<RecipeEntity> {
+        ensureRecipesMigratedAndSeeded(context)
+        return recipeDao(context).getDeletedRecipesSync()
+    }
+
+    /**
+     * Permanently purges soft-deleted recipes older than [retentionDays] (default 30 days).
+     */
+    fun purgeExpiredTrash(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis(),
+        retentionDays: Int = TRASH_RETENTION_DAYS
+    ): Int {
+        ensureRecipesMigratedAndSeeded(context)
+        val cutoff = nowMillis - retentionDays.toLong() * 24L * 60L * 60L * 1000L
+        return recipeDao(context).purgeExpiredDeletedRecipesSync(cutoff)
     }
 
     fun addRecipes(context: Context, newRecipes: List<Recipe>) {
         if (newRecipes.isEmpty()) return
         val list = getAllRecipes(context)
         list.removeAll { !it.id.startsWith("default_") && it.title.startsWith("Cookbook Dish (Page ") }
+        val touched = mutableListOf<Recipe>()
         for (recipe in newRecipes.reversed()) {
             val index = list.indexOfFirst {
                 it.id == recipe.id ||
@@ -320,27 +1123,52 @@ object RecipeRepository {
             }
             if (index != -1) {
                 val existing = list[index]
-                list[index] = recipe.copy(
+                val merged = recipe.copy(
                     id = existing.id,
                     isSaved = existing.isSaved || recipe.isSaved
                 )
+                list[index] = merged
+                touched.add(merged)
             } else {
                 list.add(0, recipe)
+                touched.add(recipe)
             }
         }
-        saveAllRecipes(context, list)
+        val now = System.currentTimeMillis()
+        val dao = recipeDao(context)
+        val preservedDeleted = dao.getDeletedRecipesSync()
+        val entities = list.mapIndexed { idx, r ->
+            sanitizeLegacyRecipeFields(r).toEntity(
+                displayOrder = idx.toLong(),
+                syncStatus = SyncStatus.PENDING_UPLOAD,
+                updatedAt = now,
+                isDeleted = false,
+                deletedAt = null
+            )
+        }
+        val activeIds = entities.map { it.id }.toSet()
+        dao.replaceAllRecipesSync(entities + preservedDeleted.filter { it.id !in activeIds })
+        FirebaseCloudSyncManager.pushRecipesBatchAsync(touched)
     }
 
     fun toggleFavorite(context: Context, recipeId: String): Boolean {
-        val list = getAllRecipes(context)
-        val recipe = list.find { it.id == recipeId } ?: return false
-        recipe.isSaved = !recipe.isSaved
-        saveAllRecipes(context, list)
-        return recipe.isSaved
+        ensureRecipesMigratedAndSeeded(context)
+        val dao = recipeDao(context)
+        val existing = dao.getRecipeByIdSync(recipeId) ?: return false
+        val nextSaved = !existing.isSaved
+        val now = System.currentTimeMillis()
+        dao.setSavedStatusWithSync(recipeId, nextSaved, now, SyncStatus.PENDING_UPLOAD)
+        val updated = existing.toRecipe().copy(isSaved = nextSaved)
+        FirebaseCloudSyncManager.pushRecipeAsync(updated)
+        return nextSaved
     }
 
     fun getRecipeById(context: Context, recipeId: String?): Recipe? {
-        return getAllRecipes(context).find { it.id == recipeId }
+        if (recipeId.isNullOrBlank()) return null
+        ensureRecipesMigratedAndSeeded(context)
+        val entity = recipeDao(context).getRecipeByIdSync(recipeId) ?: return null
+        val customCats = getCustomCategories(context).map { it.lowercase() }.toSet()
+        return normalizeLoadedRecipe(entity.toRecipe(), customCats)
     }
 
     fun getCookedCount(context: Context): Int {
@@ -352,15 +1180,138 @@ object RecipeRepository {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val next = getCookedCount(context) + 1
         prefs.edit().putInt(KEY_COOKED_COUNT, next).apply()
+        FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
         return next
     }
 
     fun saveUserSession(context: Context, name: String, email: String) {
+        saveUserSessionLocalOnly(context, name, email)
+        FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
+    }
+
+    fun saveUserSessionLocalOnly(context: Context, name: String, email: String) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit()
             .putString(KEY_USER_NAME, name)
             .putString(KEY_USER_EMAIL, email)
             .putBoolean(KEY_IS_LOGGED_IN, true)
+            .apply()
+    }
+
+    /**
+     * Replaces local Room SQLite recipe & category tables with strictly the signed-in user's cloud data.
+     */
+    fun applyCloudSnapshot(
+        context: Context,
+        userName: String,
+        userEmail: String,
+        cookedCount: Int,
+        recipes: List<Recipe>,
+        customCategories: List<String>,
+        categoryOrder: List<String>,
+        categoryMetaMap: Map<String, CategoryVisualMeta>,
+        hiddenDefaultCategories: Set<String>
+    ) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val finalRecipes = if (recipes.isNotEmpty()) recipes else getDefaultRecipes()
+        val entities = finalRecipes.mapIndexed { idx, r ->
+            sanitizeLegacyRecipeFields(r).toEntity(
+                displayOrder = idx.toLong(),
+                syncStatus = SyncStatus.SYNCED,
+                updatedAt = now,
+                isDeleted = false,
+                deletedAt = null
+            )
+        }
+        recipeDao(context).replaceAllRecipesSync(entities)
+
+        // Rebuild Room `categories` table from cloud snapshot
+        val orderIdx = categoryOrder.withIndex().associate { it.value.lowercase() to it.index }
+        val hiddenLower = hiddenDefaultCategories.map { it.lowercase() }.toSet()
+        val catMap = LinkedHashMap<String, CategoryEntity>()
+        var nextSort = categoryOrder.size
+        DEFAULT_CATEGORIES.forEach { defName ->
+            val id = CategoryEntity.normalizeId(defName)
+            catMap[id] = CategoryEntity(
+                id = id,
+                name = defName,
+                sortOrder = orderIdx[id] ?: nextSort++,
+                isGlobal = true,
+                isHidden = id in hiddenLower,
+                iconMetaJson = CategoryEntity.encodeMeta(categoryMetaMap[id]),
+                syncStatus = SyncStatus.SYNCED,
+                updatedAt = now
+            )
+        }
+        customCategories.forEach { catName ->
+            val id = CategoryEntity.normalizeId(catName)
+            if (id.isNotBlank() && !catMap.containsKey(id)) {
+                catMap[id] = CategoryEntity(
+                    id = id,
+                    name = catName,
+                    sortOrder = orderIdx[id] ?: nextSort++,
+                    isGlobal = false,
+                    isHidden = id in hiddenLower,
+                    iconMetaJson = CategoryEntity.encodeMeta(categoryMetaMap[id]),
+                    syncStatus = SyncStatus.SYNCED,
+                    updatedAt = now
+                )
+            }
+        }
+        categoryMetaMap.forEach { (rawId, meta) ->
+            val id = rawId.trim().lowercase()
+            if (id.isNotBlank() && !catMap.containsKey(id)) {
+                catMap[id] = CategoryEntity(
+                    id = id,
+                    name = meta.name.ifBlank { id.replaceFirstChar { it.uppercaseChar() } },
+                    sortOrder = orderIdx[id] ?: nextSort++,
+                    isGlobal = DEFAULT_CATEGORIES.any { it.equals(meta.name, ignoreCase = true) },
+                    isHidden = id in hiddenLower,
+                    iconMetaJson = CategoryEntity.encodeMeta(meta),
+                    syncStatus = SyncStatus.SYNCED,
+                    updatedAt = now
+                )
+            }
+        }
+        categoryDao(context).replaceAllCategoriesSync(catMap.values.toList())
+
+        prefs.edit()
+            .putString(KEY_USER_NAME, userName)
+            .putString(KEY_USER_EMAIL, userEmail)
+            .putBoolean(KEY_IS_LOGGED_IN, true)
+            .putInt(KEY_COOKED_COUNT, cookedCount)
+            .putBoolean(KEY_RECIPES_MIGRATED_TO_ROOM, true)
+            .putBoolean(KEY_CATEGORIES_MIGRATED_TO_ROOM, true)
+            .remove(KEY_RECIPES)
+            .remove(KEY_CUSTOM_CATEGORIES)
+            .remove(KEY_CATEGORY_ORDER)
+            .remove(KEY_CATEGORY_META)
+            .remove(KEY_HIDDEN_DEFAULT_CATEGORIES)
+            .apply()
+    }
+
+    /**
+     * Clears all user-specific local Room SQLite recipes, categories, and session data back to clean
+     * Guest Chef defaults so another user never sees the previous user's data.
+     */
+    fun resetAllUserDataForLogout(context: Context) {
+        recipeDao(context).deleteAllRecipesSync()
+        categoryDao(context).deleteAllCategoriesSync()
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit()
+            .putBoolean(KEY_IS_LOGGED_IN, false)
+            .putBoolean(KEY_RECIPES_MIGRATED_TO_ROOM, true)
+            .putBoolean(KEY_CATEGORIES_MIGRATED_TO_ROOM, true)
+            .remove(KEY_USER_NAME)
+            .remove(KEY_USER_EMAIL)
+            .remove(KEY_RECIPES)
+            .remove(KEY_GLOBAL_CATEGORIES)
+            .remove(KEY_CUSTOM_CATEGORIES)
+            .remove(KEY_CATEGORY_ORDER)
+            .remove(KEY_CATEGORY_META)
+            .remove(KEY_HIDDEN_DEFAULT_CATEGORIES)
+            .remove(KEY_COOKED_COUNT)
             .apply()
     }
 
@@ -402,7 +1353,7 @@ object RecipeRepository {
             "breakfast" -> R.drawable.photo_pancakes
             "pizza" -> R.drawable.photo_pizza
             "burger" -> R.drawable.photo_burger
-            "coffee" -> R.drawable.photo_coffee
+            "coffee", "drinks", "drink", "beverage", "tea", "smoothie", "juice", "shake", "mocktail", "cocktail", "cocoa" -> R.drawable.photo_coffee
             "asian", "dumplings", "dim sum", "chinese", "japanese", "korean", "thai", "indian", "noodles" ->
                 R.drawable.photo_chicken
             "western", "pasta", "italian" -> R.drawable.photo_pasta
@@ -421,7 +1372,7 @@ object RecipeRepository {
                 R.drawable.photo_burger
             listOf("pizza", "calzone", "margherita", "flatbread").any { t.contains(it) } ->
                 R.drawable.photo_pizza
-            listOf("coffee", "espresso", "latte", "cappuccino", "matcha", "mocha", "chai").any { t.contains(it) } ->
+            listOf("coffee", "espresso", "latte", "cappuccino", "matcha", "mocha", "chai", "tea", "lemonade", "juice", "shake", "milkshake", "mocktail", "cocktail", "cocoa", "boba", "drink").any { t.contains(it) } ->
                 R.drawable.photo_coffee
             listOf("pancake", "waffle", "omelette", "omelet", "french toast", "breakfast", "egg").any { t.contains(it) } ->
                 R.drawable.photo_pancakes
