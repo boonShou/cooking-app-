@@ -224,6 +224,23 @@ object FirebaseSqlSyncManager : CloudDatabaseBackend {
         }
     }
 
+    private val queryOperations = setOf(
+        "GetMyCloudSnapshot",
+        "ListChefLibraryRecipes",
+        "ListCommunityLibraryRecipes",
+        "AdminListUsers"
+    )
+
+    internal fun resolveOperationUrl(endpoint: String, operationName: String): String {
+        val trimmed = endpoint.trim().trimEnd('/')
+        val base = trimmed
+            .removeSuffix(":executeGraphql")
+            .removeSuffix(":executeQuery")
+            .removeSuffix(":executeMutation")
+        val action = if (operationName in queryOperations) ":executeQuery" else ":executeMutation"
+        return "$base$action"
+    }
+
     internal suspend fun executeOperation(
         endpoint: String,
         idToken: String,
@@ -231,14 +248,16 @@ object FirebaseSqlSyncManager : CloudDatabaseBackend {
         variables: Map<String, Any?>
     ): Result<JsonObject> = withContext(Dispatchers.IO) {
         try {
+            val targetUrl = resolveOperationUrl(endpoint, operationName)
             val payload = mapOf(
                 "operationName" to operationName,
                 "variables" to variables
             )
             val bodyJson = gson.toJson(payload)
             val request = Request.Builder()
-                .url(endpoint)
+                .url(targetUrl)
                 .addHeader("Authorization", "Bearer $idToken")
+                .addHeader("X-Firebase-Auth-Token", idToken)
                 .addHeader("Content-Type", "application/json")
                 .post(bodyJson.toRequestBody(JSON_MEDIA_TYPE))
                 .build()

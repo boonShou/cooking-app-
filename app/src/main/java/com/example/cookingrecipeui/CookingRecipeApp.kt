@@ -11,5 +11,6 @@ class CookingRecipeApp : Application() {
     override fun onCreate() {
         super.onCreate()
         UserPreferencesManager.applySavedThemeAndLanguage(this)
+        AppAnalyticsHelper.init(this)
     }
 }

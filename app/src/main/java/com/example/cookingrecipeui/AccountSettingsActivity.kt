@@ -524,6 +524,7 @@ class AccountSettingsActivity : AppCompatActivity() {
                         RecipeRepository.restoreRecipe(this@AccountSettingsActivity, recipeId)
                     }
                     if (restored) {
+                        AppAnalyticsHelper.logTrashAction(this@AccountSettingsActivity, "restore")
                         if (FirebaseAuthHelper.isVerifiedSignedIn()) {
                             FirebaseCloudSyncManager.autoSyncNow(this@AccountSettingsActivity)
                         }
@@ -542,6 +543,7 @@ class AccountSettingsActivity : AppCompatActivity() {
                         RecipeRepository.permanentlyDeleteRecipe(this@AccountSettingsActivity, recipeId)
                     }
                     if (purged) {
+                        AppAnalyticsHelper.logTrashAction(this@AccountSettingsActivity, "delete_forever")
                         if (FirebaseAuthHelper.isVerifiedSignedIn()) {
                             FirebaseCloudSyncManager.autoSyncNow(this@AccountSettingsActivity)
                         }
@@ -573,6 +575,12 @@ class AccountSettingsActivity : AppCompatActivity() {
             val result = LocalBackupManager.exportToUri(this@AccountSettingsActivity, uri)
             btnExportBackup.isEnabled = true
             result.onSuccess { summary ->
+                AppAnalyticsHelper.logBackupAction(
+                    context = this@AccountSettingsActivity,
+                    action = "export",
+                    recipesCount = summary.recipesCount,
+                    mealsCount = summary.scheduledMealsCount
+                )
                 Toast.makeText(
                     this@AccountSettingsActivity,
                     getString(
@@ -599,6 +607,12 @@ class AccountSettingsActivity : AppCompatActivity() {
             val result = LocalBackupManager.importFromUri(this@AccountSettingsActivity, uri)
             btnImportBackup.isEnabled = true
             result.onSuccess { summary ->
+                AppAnalyticsHelper.logBackupAction(
+                    context = this@AccountSettingsActivity,
+                    action = "import",
+                    recipesCount = summary.recipesCount,
+                    mealsCount = summary.scheduledMealsCount
+                )
                 refreshSyncStatusBadge()
                 Toast.makeText(
                     this@AccountSettingsActivity,

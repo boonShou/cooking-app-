@@ -427,7 +427,7 @@ object FirebaseAuthHelper {
         val webClientId = resolveWebClientId(activityContext)
             ?: return SignInResult.GoogleSetupRequired(
                 "Google Sign-In needs 2 quick clicks in Firebase Console:\n\n" +
-                    "1. Open Firebase Console (cookingrecipeui) → Project Settings → Your Android App → Add your SHA-1 fingerprint.\n" +
+                    "1. Open Firebase Console (your Firebase project) → Project Settings → Your Android App → Add your SHA-1 fingerprint.\n" +
                     "2. Go to Authentication → Sign-in method → enable Google → Save.\n" +
                     "3. Download the updated google-services.json into app/google-services.json and rebuild the app."
             )

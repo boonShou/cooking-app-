@@ -304,6 +304,7 @@ class LoginActivity : AppCompatActivity() {
         Toast.makeText(this, "$greeting $syncNote", Toast.LENGTH_LONG).show()
 
         val clearBackStack = isFromOnboarding || isTaskRoot
+        AppAnalyticsHelper.logLoginSuccess(this, method = "firebase_auth", role = role)
         ChefBottomNavHelper.routeByRole(this, role = role, clearBackStack = clearBackStack)
         finish()
     }

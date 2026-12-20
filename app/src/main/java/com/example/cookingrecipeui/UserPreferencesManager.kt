@@ -100,6 +100,8 @@ object UserPreferencesManager {
     private const val KEY_PROFILE_RECOVERY_EMAIL = "profile_recovery_email"
     private const val KEY_PROFILE_PHOTO_BASE64 = "profile_photo_base64"
     private const val KEY_PROFILE_PHOTO_URL = "profile_photo_url"
+    private const val KEY_PROFILE_DIRTY = "profile_sync_dirty"
+    private const val KEY_PROFILE_UPDATED_AT = "profile_updated_at_ms"
 
     // Supported AI Chef Engine Modes (Offline + Bring-Your-Own-Key Cloud API)
     const val AI_ENGINE_AUTO = "Auto (Best Available)"
@@ -178,6 +180,7 @@ object UserPreferencesManager {
     fun saveUserRole(context: Context, role: String, syncToCloud: Boolean = true) {
         saveUserRoleLocalOnly(context, role)
         if (syncToCloud && isLoggedIn(context)) {
+            markProfileDirty(context)
             FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
         }
     }
@@ -292,13 +295,42 @@ object UserPreferencesManager {
         if (profileDetails != null) {
             writeProfileDetailsToEditor(editor, profileDetails)
         }
-        editor.apply()
+        editor
+            .putBoolean(KEY_PROFILE_DIRTY, false)
+            .putLong(KEY_PROFILE_UPDATED_AT, System.currentTimeMillis())
+            .apply()
+    }
+
+    fun isProfileDirty(context: Context): Boolean {
+        return getPrefs(context).getBoolean(KEY_PROFILE_DIRTY, false)
+    }
+
+    fun getProfileUpdatedAt(context: Context): Long {
+        return getPrefs(context).getLong(KEY_PROFILE_UPDATED_AT, 0L)
+    }
+
+    fun markProfileDirty(context: Context, updatedAtMs: Long = System.currentTimeMillis()) {
+        getPrefs(context).edit()
+            .putBoolean(KEY_PROFILE_DIRTY, true)
+            .putLong(KEY_PROFILE_UPDATED_AT, updatedAtMs)
+            .apply()
+    }
+
+    fun markProfileSynced(context: Context, syncedAtMs: Long = System.currentTimeMillis()) {
+        getPrefs(context).edit()
+            .putBoolean(KEY_PROFILE_DIRTY, false)
+            .putLong(KEY_PROFILE_UPDATED_AT, syncedAtMs)
+            .apply()
     }
 
     fun saveProfileDetails(context: Context, details: UserProfileDetails) {
+        val now = System.currentTimeMillis()
         val editor = getPrefs(context).edit()
         writeProfileDetailsToEditor(editor, details)
-        editor.apply()
+        editor
+            .putBoolean(KEY_PROFILE_DIRTY, true)
+            .putLong(KEY_PROFILE_UPDATED_AT, now)
+            .apply()
         FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
     }
 
@@ -344,6 +376,8 @@ object UserPreferencesManager {
         val cleanName = name.trim().ifBlank { DEFAULT_CHEF_NAME }
         getPrefs(context).edit()
             .putString(KEY_CHEF_NAME, cleanName)
+            .putBoolean(KEY_PROFILE_DIRTY, true)
+            .putLong(KEY_PROFILE_UPDATED_AT, System.currentTimeMillis())
             .apply()
         FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
     }
@@ -355,6 +389,8 @@ object UserPreferencesManager {
         val valueToSave = category?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_CATEGORY
         getPrefs(context).edit()
             .putString(KEY_LAST_CATEGORY, valueToSave)
+            .putBoolean(KEY_PROFILE_DIRTY, true)
+            .putLong(KEY_PROFILE_UPDATED_AT, System.currentTimeMillis())
             .apply()
         FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
     }
@@ -374,6 +410,8 @@ object UserPreferencesManager {
             .putBoolean(KEY_VOICE_READ_ALOUD, voiceEnabled)
             .putString(KEY_DEFAULT_REMINDER, defaultReminder.ifBlank { DEFAULT_REMINDER })
             .putString(KEY_AI_ENGINE_MODE, aiEngineMode.ifBlank { DEFAULT_AI_ENGINE_MODE })
+            .putBoolean(KEY_PROFILE_DIRTY, true)
+            .putLong(KEY_PROFILE_UPDATED_AT, System.currentTimeMillis())
             .apply()
         FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
     }
@@ -414,6 +452,8 @@ object UserPreferencesManager {
     fun saveVoiceReadAloud(context: Context, enabled: Boolean) {
         getPrefs(context).edit()
             .putBoolean(KEY_VOICE_READ_ALOUD, enabled)
+            .putBoolean(KEY_PROFILE_DIRTY, true)
+            .putLong(KEY_PROFILE_UPDATED_AT, System.currentTimeMillis())
             .apply()
         FirebaseCloudSyncManager.pushProfileAndPrefsAsync(context)
     }
@@ -550,6 +590,8 @@ object UserPreferencesManager {
             .remove(KEY_PROFILE_RECOVERY_EMAIL)
             .remove(KEY_PROFILE_PHOTO_BASE64)
             .remove(KEY_PROFILE_PHOTO_URL)
+            .putBoolean(KEY_PROFILE_DIRTY, false)
+            .putLong(KEY_PROFILE_UPDATED_AT, 0L)
             .apply()
     }
 

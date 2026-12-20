@@ -1,5 +1,0 @@
-connectorId: "default"
-generate:
-  kotlinSdk:
-    outputDir: "../../app/src/main/java/com/example/cookingrecipeui/dataconnect/generated"
-    package: "com.example.cookingrecipeui.dataconnect.generated"

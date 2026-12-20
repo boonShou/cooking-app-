@@ -16,3 +16,30 @@ local.properties
 *.task
 *.task.tmp
 app/src/main/assets/models/*.task
+
+# Secrets, API keys & local config
+*.properties.local
+.env
+.env.*
+*api*key*
+*.keystore
+*.jks
+
+# Firebase config, security rules, Cloud Firestore / SQL Data Connect & emulator files
+google-services.json
+app/google-services.json
+firebase.json
+.firebaserc
+firestore.rules
+firestore.indexes.json
+database.rules.json
+storage.rules
+dataconnect/
+.dataconnect/
+firebase-debug.log
+firebase-debug.*.log
+firestore-debug.log
+dataconnect-debug.log
+pglite-debug.log
+ui-debug.log
+.idea/appInsightsSettings.xml

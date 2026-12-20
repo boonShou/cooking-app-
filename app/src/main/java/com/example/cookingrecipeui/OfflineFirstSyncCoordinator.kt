@@ -233,6 +233,22 @@ object SyncMergeEngine {
     }
 
     /**
+     * Determines whether the local user profile should be pushed to the cloud during Step 1.
+     * - Always returns `true` when [cloudUser] is null (brand-new account needs initial FK row).
+     * - Returns `true` for an existing cloud account ONLY if the user modified their local profile
+     *   (`localDirty == true`) and `localUpdatedAt >= cloudUser.updatedAt`, preventing a fresh
+     *   device login from overwriting an existing cloud profile with local defaults.
+     */
+    fun shouldPushLocalUserProfile(
+        localDirty: Boolean,
+        localUpdatedAt: Long,
+        cloudUser: CloudUserSnapshot?
+    ): Boolean {
+        if (cloudUser == null) return true
+        return localDirty && localUpdatedAt >= cloudUser.updatedAt
+    }
+
+    /**
      * Filters local pending items against pulled cloud timestamps so a stale offline
      * device NEVER overwrites a newer cloud edit (`local.updatedAt >= cloud.updatedAt`).
      */
@@ -344,8 +360,17 @@ object OfflineFirstSyncCoordinator {
                 c == null || row.lastUpdatedMs >= c.lastUpdatedMs
             }
 
+        val shouldPushUser = SyncMergeEngine.shouldPushLocalUserProfile(
+            localDirty = UserPreferencesManager.isProfileDirty(appContext),
+            localUpdatedAt = UserPreferencesManager.getProfileUpdatedAt(appContext),
+            cloudUser = initialCloud.user
+        )
         val pushBatch = CloudPushBatch(
-            user = buildLocalUserSnapshot(appContext, uid, user.email.orEmpty(), now),
+            user = if (shouldPushUser) {
+                buildLocalUserSnapshot(appContext, uid, user.email.orEmpty(), now)
+            } else {
+                null
+            },
             categories = pendingCategories,
             recipes = pendingRecipes,
             scheduledMeals = pendingMeals,
@@ -364,6 +389,10 @@ object OfflineFirstSyncCoordinator {
                 message = STATUS_SAVED_LOCALLY_PENDING,
                 role = UserPreferencesManager.getUserRole(appContext)
             )
+        }
+
+        if (shouldPushUser) {
+            UserPreferencesManager.markProfileSynced(appContext, now)
         }
 
         // Mark pushed rows SYNCED before Step 2 Pull

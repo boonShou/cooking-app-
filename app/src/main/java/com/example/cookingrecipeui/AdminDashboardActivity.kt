@@ -476,7 +476,7 @@ class AdminDashboardActivity : AppCompatActivity() {
             }
             appendLine()
             appendLine("How to fix in Firebase Console (30 seconds):")
-            appendLine("1. Open Firebase Console → project cookingrecipeui → Firestore Database → Rules.")
+            appendLine("1. Open Firebase Console → your Firebase project → Firestore Database → Rules.")
             appendLine("2. Copy the ENTIRE local firestore.rules file from your Android project and click Publish.")
             appendLine("3. In Firestore → Data → users → ${uid ?: "{your UID}"}, confirm field role = \"ADMIN\" (uppercase).")
             appendLine("4. Tap Refresh in Admin Dashboard.")

@@ -459,4 +459,55 @@ class DualSqlSyncAndBackupTest {
         assertEquals(1, snapshot.cookingMistakes.size)
         assertEquals(2, snapshot.cookingMistakes.first().count)
     }
+
+    // ─────────────────────────────────────────────────────────────────────────────
+    // 7. Fresh-Device User Profile Protection Guard
+    // ─────────────────────────────────────────────────────────────────────────────
+
+    @Test
+    fun shouldPushLocalUserProfile_preventsFreshDeviceOverwriteAndAllowsNewOrNewerProfile() {
+        val cloudUser = CloudUserSnapshot(
+            uid = "uid_1",
+            displayName = "Chef Aina",
+            email = "aina@example.com",
+            role = UserPreferencesManager.ROLE_CHEF,
+            updatedAt = 10_000L
+        )
+
+        // Brand-new account with no cloud user row yet -> must push to create FK parent row
+        assertTrue(
+            SyncMergeEngine.shouldPushLocalUserProfile(
+                localDirty = false,
+                localUpdatedAt = 0L,
+                cloudUser = null
+            )
+        )
+
+        // Fresh device login (not edited locally) -> MUST NOT overwrite existing cloud profile
+        assertFalse(
+            SyncMergeEngine.shouldPushLocalUserProfile(
+                localDirty = false,
+                localUpdatedAt = 99_999L,
+                cloudUser = cloudUser
+            )
+        )
+
+        // Stale offline local profile edit older than cloud -> MUST NOT overwrite newer cloud profile
+        assertFalse(
+            SyncMergeEngine.shouldPushLocalUserProfile(
+                localDirty = true,
+                localUpdatedAt = 5_000L,
+                cloudUser = cloudUser
+            )
+        )
+
+        // Legitimate newer local profile edit -> MUST push to cloud
+        assertTrue(
+            SyncMergeEngine.shouldPushLocalUserProfile(
+                localDirty = true,
+                localUpdatedAt = 12_000L,
+                cloudUser = cloudUser
+            )
+        )
+    }
 }
